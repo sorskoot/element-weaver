@@ -15,6 +15,9 @@ The goal is to survive as long as possible and achieve the highest score.
 - Desktop controls: press Space to rotate the current domino preview 60° clockwise; mouse-wheel rotation remains available.
 - Built with Wonderland Engine
 
+`npm run build` and `npm run watch` package `Tiles.wlp` before the main scene. Both `Tiles.bin` and the main
+game files are required. After changing tile assets, restart the watcher to rebuild the prefab.
+
 ## Core Design Pillars
 
 1. Relaxing VR interaction.
@@ -99,7 +102,13 @@ Factors:
 - Multiple groups removed in a single placement.
 - Multiple colors matched in a single placement.
 
-Exact score values should remain configurable.
+Standard scoring is configured in `js/config/StandardGameRules.ts`:
+
+- Each legal placement earns 10 points. Clearing the board adds 300. Neither award is multiplied.
+- Each matched tile earns 20 points, plus 50 per tile from the fifth onward within each group.
+- Completing a second group of a different type in the same turn adds 50 points once.
+- Apply the current multiplier to the combined match points and group bonuses once per turn. A matching turn
+  raises the next multiplier by one, up to 10x. A legal non-match resets it to 1x. Invalid attempts change nothing.
 
 ## Balancing
 
@@ -130,7 +139,8 @@ These should only be explored after the core game has been thoroughly tested.
 ### Endless
 
 - Primary game mode.
-- Continue until no valid placement remains.
+- Continue until no adjacent empty pair remains after resolving all matches, regardless of the current rotation.
+- The final score appears with Replay and Menu actions. Replay resets the score, multiplier, board and both pieces.
 - Highest score wins.
 
 ## Progression
@@ -149,7 +159,11 @@ Visible during gameplay:
 - Current domino.
 - Next domino preview.
 
-The score and multiplier HUD is shown during gameplay, replacing the main menu in the same world-space UI root. Both readouts are left-aligned in the table's top-left corner, inset from its edges and outside the tile placement area. The HUD is display-only: its raycast collider is disabled during gameplay so hover and placement input reaches the board beneath it. The collider is enabled in the main menu for button interaction. The current and next domino previews are handled separately.
+The score and multiplier HUD replaces the main menu in the same world-space UI root. Both readouts are left-aligned
+in the table's top-left corner, inset from its edges and outside the tile placement area. The HUD is display-only:
+its raycast collider is disabled during gameplay so hover and placement input reaches the board beneath it. The
+collider is enabled in the main menu and on the results screen. The current preview appears over a legal pair;
+the next preview shows the queued domino in its starting orientation.
 
 Optional polish:
 

@@ -2,6 +2,7 @@ import {Component, InputComponent, Object3D} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
+import {GameFlowService, GameState} from '../services/GameFlowService.ts';
 import {vec3} from 'gl-matrix';
 
 export class InputHelper extends Component {
@@ -91,7 +92,11 @@ export class InputHelper extends Component {
     }
 
     private onKeyDown = (event: KeyboardEvent): void => {
-        if (event.code !== 'Space' || event.defaultPrevented) {
+        if (
+            event.code !== 'Space' ||
+            event.defaultPrevented ||
+            serviceLocator.get(GameFlowService).gameState.value !== GameState.Playing
+        ) {
             return;
         }
 

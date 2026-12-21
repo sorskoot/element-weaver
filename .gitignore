@@ -105,6 +105,7 @@ dist
 
 deploy/
 deploy-prod/
+js/tiles.js
 imgui.ini
 
 .autosave

@@ -10,6 +10,20 @@
             ],
             "prefab": true
         },
+        "scripting": {
+            "components": {
+                "output": "Tiles-bundle.js",
+                "entryPoint": "js/tiles.js",
+                "sourcePaths": ["js/components"]
+            },
+            "application": {
+                "output": "Tiles-app.js",
+                "bundling": "esbuild"
+            }
+        },
+        "physx": {
+            "enable": true
+        },
         "runtime": {
             "visualizePhysX": false
         }
@@ -4497,7 +4511,7 @@
                 "file": "assets\\models\\tile_wood.fbx"
             },
             "translation": [
-                2.0,
+                0.0,
                 0.0,
                 0.0
             ],

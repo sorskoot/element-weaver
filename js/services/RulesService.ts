@@ -3,7 +3,7 @@ import {GameRulesConfig} from '../types/GameRulesConfig.ts';
 import {WeightedTile} from '../types/HexTile.ts';
 
 export class RulesService  {
-    private rules: GameRulesConfig;
+    public readonly rules: GameRulesConfig;
 
     public get doubleChance(): number {
         return this.rules.doubleChance;
@@ -13,7 +13,7 @@ export class RulesService  {
         return this.rules.tilePool;
     }
 
-    constructor(){
+    public constructor() {
         //TK: At some point we might use different sets of rules, for now we hardcode to the standard rules
         this.rules = standardRules;
     }

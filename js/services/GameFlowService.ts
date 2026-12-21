@@ -10,11 +10,30 @@ export enum GameState {
 }
 
 export class GameFlowService {
-    gameState = signal<GameState>(GameState.Menu);
-    constructor(private gamePlayService: GamePlayService) {}
+    public readonly tileStatus = signal<'loading' | 'ready' | 'failed'>('loading');
+    private readonly state = signal<GameState>(GameState.Menu);
+    public readonly gameState: ReadonlySignal<GameState> = this.state;
+    private resultsTimer?: ReturnType<typeof setTimeout>;
 
-    startGame(): void {
+    public constructor(private readonly gamePlayService: GamePlayService, gameOverDelayMs: number) {
+        gamePlayService.onGameOver.add(() => {
+            // Leave the last placement visible briefly before clearing the table for the results.
+            this.resultsTimer = setTimeout(() => {
+                this.gamePlayService.clearBoard();
+                this.state.value = GameState.GameOver;
+            }, gameOverDelayMs);
+        });
+    }
+
+    public startGame(): void {
+        clearTimeout(this.resultsTimer);
         this.gamePlayService.newGame();
-        this.gameState.value = GameState.Playing;
+        this.state.value = GameState.Playing;
+    }
+
+    public returnToMenu(): void {
+        clearTimeout(this.resultsTimer);
+        this.gamePlayService.clearBoard();
+        this.state.value = GameState.Menu;
     }
 }

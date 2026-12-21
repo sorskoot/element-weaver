@@ -15,11 +15,11 @@ const gameModel = new GameModel();
 const configModel = new ConfigModel();
 const configService = new ConfigService(configModel);
 const elementDistributionService = new ElementDistributionService();
-const scoreService = new ScoreService();
 const rulesService = new RulesService();
+const scoreService = new ScoreService(rulesService.rules.scoring);
 const dominoService = new DominoService(rulesService);
-const gamePlayService = new GamePlayService(dominoService, scoreService, gameModel);
-const gameFlowService = new GameFlowService(gamePlayService);
+const gamePlayService = new GamePlayService(dominoService, scoreService, gameModel, rulesService.rules.matchSize);
+const gameFlowService = new GameFlowService(gamePlayService, rulesService.rules.timing.gameOverDelayMs);
 const tileInteractionService = new TileInteractionService(gamePlayService);
 const tilePlayService = new TilePlayService(gamePlayService, tileInteractionService);
 

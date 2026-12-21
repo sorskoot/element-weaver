@@ -10,6 +10,8 @@ export const standardRules: GameRulesConfig = {
         perMatchedTile: 20,
         largeMatchStartsAt: 5,
         largeMatchBonusPerTile: 50,
+        additionalGroupBonus: 50,
+        maxMultiplier: 10,
         clearBoardBonus: 300,
     },
     timing: {

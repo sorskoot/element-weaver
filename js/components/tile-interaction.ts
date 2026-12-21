@@ -38,30 +38,30 @@ export class TileInteraction extends Component {
         this.cursorTarget.onClick.remove(this.onClick);
     }
 
-    private onHover = (cursor: Object3D) => {
+    private onHover = (target: Object3D, cursor: object) => {
         const tileData = this.object.getComponent(TileData);
         if (!tileData) {
             console.error('TileInteraction component requires a TileData component on the same object.');
             return;
         }
-        this.tileInteractionService.emitTileHover(tileData.tileId);
+        this.tileInteractionService.emitTileHover(tileData.tileId, cursor);
     };
 
-    private onUnhover = (cursor: Object3D) => {
+    private onUnhover = (target: Object3D, cursor: object) => {
         const tileData = this.object.getComponent(TileData);
         if (!tileData) {
             console.error('TileInteraction component requires a TileData component on the same object.');
             return;
         }
-        this.tileInteractionService.emitTileUnhover(tileData.tileId);
+        this.tileInteractionService.emitTileUnhover(tileData.tileId, cursor);
     };
 
-    private onClick = (cursor: Object3D) => {
+    private onClick = (target: Object3D, cursor: object) => {
         const tileData = this.object.getComponent(TileData);
         if (!tileData) {
             console.error('TileInteraction component requires a TileData component on the same object.');
             return;
         }
-        this.tileInteractionService.emitTileClick(tileData.tileId);
+        this.tileInteractionService.emitTileClick(tileData.tileId, cursor);
     };
 }

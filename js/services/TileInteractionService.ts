@@ -1,39 +1,42 @@
-import {ReadonlySignal, Signal, signal} from '@preact/signals-core';
+import {signal} from '@preact/signals-core';
 import {HexagonTile} from '../classes/HexagonTile.ts';
 import {EventEmitter} from '../utils/Events.ts';
 import {GamePlayService} from './GamePlayService.ts';
 
 export class TileInteractionService {
-    onTileHover = new EventEmitter<[string, {x: number; y: number}, HexagonTile]>();
-    onTileClick = new EventEmitter<[string, {x: number; y: number}, HexagonTile]>();
-    onTileUnhover = new EventEmitter<[string]>();
-    currentHoveredTile: Signal<HexagonTile | null> = signal(null);
+    public readonly onTileClick = new EventEmitter<[string]>();
+    public readonly currentHoveredTile = signal<HexagonTile | null>(null);
+    private readonly hovered = new Map<object, HexagonTile>();
 
-    constructor(private gamePlayService: GamePlayService) {}
-
-    emitTileHover(tileId: string): void {
-        const tile = this.gamePlayService.getPlaceholder(tileId);
-        const tilePos = tile?.to2D();
-        if (tilePos && tile) {
-            this.onTileHover.emit(tileId, tilePos, tile);
-            this.currentHoveredTile.value = tile;
-        } else {
-            this.currentHoveredTile.value = null;
-        }
+    public constructor(private readonly gamePlayService: GamePlayService) {
+        gamePlayService.onBoardCleared.add(this.clear);
+        gamePlayService.onGameOver.add(this.clear);
     }
 
-    emitTileClick(tileId: string): void {
-        const tile = this.gamePlayService.getPlaceholder(tileId);
-        const tilePos = tile?.to2D();
-        if (tilePos && tile) {
-            this.onTileClick.emit(tileId, tilePos, tile);
-            this.currentHoveredTile.value = null;
-            this.currentHoveredTile.value = tile;
-        }
-    }
-
-    emitTileUnhover(tileId: string): void {
-        this.onTileUnhover.emit(tileId);
+    private clear = (): void => {
+        this.hovered.clear();
         this.currentHoveredTile.value = null;
+    };
+
+    public emitTileHover(tileId: string, cursor: object): void {
+        const tile = this.gamePlayService.getPlaceholder(tileId);
+        if (tile) {
+            this.hovered.delete(cursor);
+            this.hovered.set(cursor, tile);
+            this.currentHoveredTile.value = tile;
+        }
+    }
+
+    public emitTileClick(tileId: string, cursor: object): void {
+        if (this.hovered.get(cursor)?.id === tileId && this.currentHoveredTile.value?.id === tileId) {
+            this.onTileClick.emit(tileId);
+        }
+    }
+
+    public emitTileUnhover(tileId: string, cursor: object): void {
+        if (this.hovered.get(cursor)?.id === tileId) {
+            this.hovered.delete(cursor);
+            this.currentHoveredTile.value = [...this.hovered.values()].at(-1) ?? null;
+        }
     }
 }

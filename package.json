@@ -7,6 +7,9 @@
     "module": "js/index.js",
     "scripts": {
         "pack-assets": "assetpack",
+        "build:tiles": "wonderland-editor --package --windowless --project Tiles.wlp",
+        "prebuild": "npm run build:tiles",
+        "prewatch": "npm run build:tiles",
         "build": "wonderland-editor --package --windowless --project ElementWeaver.wlp",
         "watch": "wonderland-editor --package --windowless -w -s --project ElementWeaver.wlp"
     },

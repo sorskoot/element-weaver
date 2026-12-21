@@ -44,7 +44,7 @@ const App = (props: {comp: MainMenuRootUI}) => {
                     justifyContent={Justify.Center}
                     alignItems={Align.Center}
                 >
-                    {gameState === GameState.Menu && <MainMenu />}
+                    {(gameState === GameState.Menu || gameState === GameState.GameOver) && <MainMenu />}
                     {gameState === GameState.Playing && <Hud />}
                 </Container>
             </MenuThemeContext.Provider>
@@ -72,19 +72,24 @@ export class MainMenuRootUI extends ReactUiBase {
         }
         super.update();
         this.unsubscribeGameState = gameFlowService.gameState.subscribe((state) => {
-            this.setUiVisible(state === GameState.Menu || state === GameState.Playing);
-            this.setUiInteractive(state === GameState.Menu);
+            this.setUiVisible(state === GameState.Playing || this.isMenuVisible());
+            this.setUiInteractive(this.isMenuVisible());
         });
     }
 
     public override onActivate(): void {
         super.onActivate();
-        this.setUiInteractive(gameFlowService.gameState.value === GameState.Menu);
+        this.setUiInteractive(this.isMenuVisible());
     }
 
     public override updateLayout(): void {
         super.updateLayout();
-        this.setUiInteractive(gameFlowService.gameState.value === GameState.Menu);
+        this.setUiInteractive(this.isMenuVisible());
+    }
+
+    private isMenuVisible(): boolean {
+        const state = gameFlowService.gameState.value;
+        return state === GameState.Menu || state === GameState.GameOver;
     }
 
     private setUiInteractive(interactive: boolean): void {

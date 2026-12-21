@@ -1,148 +1,101 @@
 import {Component, Object3D} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
-import {NATURE_TILES} from '../config/TileDefinitions.ts';
+import {vec3} from 'gl-matrix';
 import {GamePlayService} from '../services/GamePlayService.ts';
+import {TileInteractionService} from '../services/TileInteractionService.ts';
 import {DominoPiece} from '../types/DominoPiece.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
-import {HexTileElements, HexTilePiece} from '../types/HexTile.ts';
 import {TilePrefabs} from './tile-prefabs.ts';
-import {TileMaterials} from './tile-materials.ts';
-import {TileInteractionService} from '../services/TileInteractionService.ts';
-import {quat, vec3} from 'gl-matrix';
-import {EWUtils} from '../utils/EWUtils.ts';
-import {Mathf} from '@sorskoot/wonderland-components';
-
-const tempQuat = quat.create();
 
 export class TilePreview extends Component {
-    static TypeName = 'tile-preview';
+    public static TypeName = 'tile-preview';
 
     @property.object({required: true})
     declare public tilePrefabsObject: Object3D;
     declare private tilePrefabs: TilePrefabs;
+    private tiles: Object3D[] = [];
+    private readonly positions = [vec3.create(), vec3.create()];
+    private visible = false;
+    private elapsed = 0;
+    private unsubscribeHover?: () => void;
 
-    private previewTileObject1?: Object3D;
-    private previewTileObject2?: Object3D;
-    private hoveringTileId?: string | null = null;
-
-    private get gamePlayService() {
-        return serviceLocator.get<GamePlayService>(GamePlayService);
+    private get gameplay(): GamePlayService {
+        return serviceLocator.get(GamePlayService);
     }
 
-    private get tileInteractionService() {
-        return serviceLocator.get<TileInteractionService>(TileInteractionService);
+    public start(): void {
+        const prefabs = this.tilePrefabsObject?.getComponent(TilePrefabs);
+        if (!prefabs) {
+            throw new Error('tile-preview: missing TilePrefabs component');
+        }
+        this.tilePrefabs = prefabs;
     }
 
-    private readonly defaultScale = [1, 1, 1];
-    private currentPos1 = vec3.create();
-    private currentPos2 = vec3.create();
-
-    start() {
-        this.tilePrefabs = this.tilePrefabsObject.getComponent(TilePrefabs)!;
+    public onActivate(): void {
+        this.gameplay.onTilePreviewChanged.add(this.showPiece);
+        this.gameplay.onTileRotated.add(this.onRotated);
+        this.gameplay.onBoardCleared.add(this.clear);
+        this.gameplay.onGameOver.add(this.clear);
+        this.unsubscribeHover = serviceLocator.get(TileInteractionService).currentHoveredTile.subscribe(this.refresh);
     }
 
-    onActivate() {
-        this.gamePlayService.onTilePreviewChanged.add(this.onTilePreviewChanged);
-        this.gamePlayService.onTileRotated.add(this.onTileRotated);
-        this.tileInteractionService.onTileHover.add(this.onTileHover);
-        //this.tileInteractionService.onTileClick.add(this.onTileUnhover);
-        this.tileInteractionService.onTileUnhover.add(this.onTileUnhover);
+    public onDeactivate(): void {
+        this.gameplay.onTilePreviewChanged.remove(this.showPiece);
+        this.gameplay.onTileRotated.remove(this.onRotated);
+        this.gameplay.onBoardCleared.remove(this.clear);
+        this.gameplay.onGameOver.remove(this.clear);
+        this.unsubscribeHover?.();
+        this.engine.canvas.style.cursor = 'default';
     }
 
-    onDeactivate() {
-        this.gamePlayService.onTilePreviewChanged.remove(this.onTilePreviewChanged);
-        this.gamePlayService.onTileRotated.remove(this.onTileRotated);
-        this.tileInteractionService.onTileHover.remove(this.onTileHover);
-        //this.tileInteractionService.onTileClick.remove(this.onTileUnhover);
-        this.tileInteractionService.onTileUnhover.remove(this.onTileUnhover);
-    }
-
-    private v = 0;
-    update(dt: number) {
-        if (!this.previewTileObject1 || !this.previewTileObject2) {
+    public update(dt: number): void {
+        if (!this.visible) {
             return;
         }
-        this.currentPos1[1] = Math.sin(this.v * 5) * 0.2 + 0.25;
-        this.previewTileObject1!.setPositionLocal(this.currentPos1);
-        this.currentPos2[1] = Math.sin(this.v * 5) * 0.2 + 0.25;
-        this.previewTileObject2!.setPositionLocal(this.currentPos2);
-        this.v += dt;
+        this.elapsed += dt;
+        const height = Math.sin(this.elapsed * 5) * 0.2 + 0.25;
+        for (let i = 0; i < this.tiles.length; i++) {
+            this.positions[i][1] = height;
+            this.tiles[i].setPositionLocal(this.positions[i]);
+        }
     }
 
-    private onTilePreviewChanged = (currentPiece: DominoPiece, nextPiece: DominoPiece) => {
-        if(this.previewTileObject1 && !this.previewTileObject1.isDestroyed) {
-            this.previewTileObject1?.destroy();
+    private clear = (): void => {
+        for (const tile of this.tiles) {
+            tile.destroy();
         }
-        if(this.previewTileObject2 && !this.previewTileObject2.isDestroyed) {
-            this.previewTileObject2?.destroy();
-        }
-
-        const t = NATURE_TILES.find((nt) => nt.id === currentPiece.first)!;
-        this.previewTileObject1 = this.tilePrefabs.spawn(t.prefab)!;
-        this.previewTileObject1.resetPosition();
-        this.previewTileObject1.parent = this.object;
-        this.previewTileObject1.setScalingWorld([0, 0, 0]);
-
-        const t2 = NATURE_TILES.find((nt) => nt.id === currentPiece.second)!;
-        this.previewTileObject2 = this.tilePrefabs.spawn(t2.prefab)!;
-        this.previewTileObject2.resetPosition();
-        this.previewTileObject2.parent = this.object;
-        this.previewTileObject2.setScalingWorld([0, 0, 0]);
-
-        //this.previewMaterials?.setMaterials(tileData.);
-        const rotation = EWUtils.rotationToDegrees(currentPiece.direction);
-        quat.fromEuler(tempQuat, 0, rotation, 0);
-        this.previewTileObject1!.setRotationLocal(tempQuat);
-        this.previewTileObject2!.setRotationLocal(tempQuat);
+        this.tiles = [];
+        this.visible = false;
+        this.engine.canvas.style.cursor = 'default';
     };
 
-    private onTileRotated = (currentPiece: DominoPiece) => {
-        if(!this.hoveringTileId){
-            return;
-        }
-        const pos= this.gamePlayService.getTilePositions(this.hoveringTileId);
-        if(!pos) {
-            // invalid placement
-            return;
-        }
-        this.currentPos2 = [pos[1].x,0.4, pos[1].y];
-        this.previewTileObject2!.setPositionLocal(this.currentPos2);
-        const rotation = EWUtils.rotationToDegrees(currentPiece.direction);
-        quat.fromEuler(tempQuat, 0, rotation, 0);
-        this.previewTileObject1!.setRotationLocal(tempQuat);
-        this.previewTileObject2!.setRotationLocal(tempQuat);
-    }
-
-    private onTileHover = (tileId: string, tilePos: {x: number; y: number}) => {
-        this.engine.canvas.style.cursor = 'none';
-        this.hoveringTileId = tileId;
-        if (!this.previewTileObject1 || !this.previewTileObject2) {
-            return; // don't show if no preview
-        }
-        const pos= this.gamePlayService.getTilePositions(tileId);
-        if(!pos) {
-            // invalid placement
-            return;
-        }
-
-        this.previewTileObject1!.setScalingLocal(this.defaultScale);
-        this.currentPos1 = [pos[0].x, 0.4, pos[0].y];
-        this.previewTileObject1!.setPositionLocal(this.currentPos1);
-        // const x2D = 1 * Math.sqrt(3) * (1 + -1 / 2);
-        // const y2D = 1 * (3 / 2) * -1;
-        this.currentPos2 = [pos[1].x,0.4, pos[1].y];
-        this.previewTileObject2!.setPositionLocal(this.currentPos2);
-        this.previewTileObject2!.setScalingLocal(this.defaultScale);
+    private showPiece = (piece: DominoPiece): void => {
+        this.clear();
+        this.tiles = [piece.first, piece.second].map((kind) =>
+            this.tilePrefabs.spawnTile(kind, this.object, piece.direction)
+        );
+        this.refresh();
     };
 
-    private onTileUnhover = (tileId: string) => {
-            this.engine.canvas.style.cursor = 'default';
-        this.hoveringTileId = null;
-        if (!this.previewTileObject1 || !this.previewTileObject2) {
-            return; // don't hide if no preview
+    private onRotated = (piece: DominoPiece): void => {
+        for (const tile of this.tiles) {
+            this.tilePrefabs.rotateTile(tile, piece.direction);
         }
-        this.previewTileObject1!.setScalingWorld([0, 0, 0]);
-        this.previewTileObject2!.setScalingWorld([0, 0, 0]);
+        this.refresh();
     };
 
+    private refresh = (): void => {
+        const anchor = serviceLocator.get(TileInteractionService).currentHoveredTile.value;
+        const pair = anchor && this.gameplay.getPlacement(anchor.id);
+        this.visible = !!pair;
+        this.engine.canvas.style.cursor = pair ? 'none' : anchor ? 'not-allowed' : 'default';
+        this.tiles.forEach((tile, index) => {
+            tile.setScalingLocal(pair ? [1, 1, 1] : [0, 0, 0]);
+            if (pair) {
+                const pos = pair[index].to2D();
+                vec3.set(this.positions[index], pos.x, 0.25, pos.y);
+                tile.setPositionLocal(this.positions[index]);
+            }
+        });
+    };
 }

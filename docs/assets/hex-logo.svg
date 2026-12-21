@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <defs>
+        <polygon id="hex" points="0,-11 9.53,-5.5 9.53,5.5 0,11 -9.53,5.5 -9.53,-5.5" />
+    </defs>
+    <use href="#hex" x="22.5" y="21" fill="#5bb361" stroke="#393457" stroke-width="2" />
+    <use href="#hex" x="41.5" y="21" fill="#11adc1" stroke="#393457" stroke-width="2" />
+    <use href="#hex" x="32" y="37.5" fill="#f99252" stroke="#393457" stroke-width="2" />
+    <use href="#hex" x="13" y="37.5" fill="#f7e476" stroke="#393457" stroke-width="2" opacity="0.9" />
+    <use href="#hex" x="51" y="37.5" fill="#cb4d68" stroke="#393457" stroke-width="2" opacity="0.9" />
+</svg>

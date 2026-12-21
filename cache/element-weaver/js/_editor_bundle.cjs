@@ -120,19 +120,19 @@
           return start;
         if (!end)
           end = start;
-        var p3 = start, again;
+        var p2 = start, again;
         do {
           again = false;
-          if (!p3.steiner && (equals6(p3, p3.next) || area(p3.prev, p3, p3.next) === 0)) {
-            removeNode(p3);
-            p3 = end = p3.prev;
-            if (p3 === p3.next)
+          if (!p2.steiner && (equals6(p2, p2.next) || area(p2.prev, p2, p2.next) === 0)) {
+            removeNode(p2);
+            p2 = end = p2.prev;
+            if (p2 === p2.next)
               break;
             again = true;
           } else {
-            p3 = p3.next;
+            p2 = p2.next;
           }
-        } while (again || p3 !== end);
+        } while (again || p2 !== end);
         return end;
       }
       function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
@@ -173,11 +173,11 @@
           return false;
         var ax = a2.x, bx = b2.x, cx = c2.x, ay = a2.y, by = b2.y, cy = c2.y;
         var x0 = ax < bx ? ax < cx ? ax : cx : bx < cx ? bx : cx, y0 = ay < by ? ay < cy ? ay : cy : by < cy ? by : cy, x1 = ax > bx ? ax > cx ? ax : cx : bx > cx ? bx : cx, y1 = ay > by ? ay > cy ? ay : cy : by > cy ? by : cy;
-        var p3 = c2.next;
-        while (p3 !== a2) {
-          if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && pointInTriangle(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0)
+        var p2 = c2.next;
+        while (p2 !== a2) {
+          if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && pointInTriangle(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0)
             return false;
-          p3 = p3.next;
+          p2 = p2.next;
         }
         return true;
       }
@@ -188,42 +188,42 @@
         var ax = a2.x, bx = b2.x, cx = c2.x, ay = a2.y, by = b2.y, cy = c2.y;
         var x0 = ax < bx ? ax < cx ? ax : cx : bx < cx ? bx : cx, y0 = ay < by ? ay < cy ? ay : cy : by < cy ? by : cy, x1 = ax > bx ? ax > cx ? ax : cx : bx > cx ? bx : cx, y1 = ay > by ? ay > cy ? ay : cy : by > cy ? by : cy;
         var minZ = zOrder(x0, y0, minX, minY, invSize), maxZ = zOrder(x1, y1, minX, minY, invSize);
-        var p3 = ear.prevZ, n = ear.nextZ;
-        while (p3 && p3.z >= minZ && n && n.z <= maxZ) {
-          if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && p3 !== a2 && p3 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0)
+        var p2 = ear.prevZ, n2 = ear.nextZ;
+        while (p2 && p2.z >= minZ && n2 && n2.z <= maxZ) {
+          if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a2 && p2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0)
             return false;
-          p3 = p3.prevZ;
-          if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a2 && n !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0)
+          p2 = p2.prevZ;
+          if (n2.x >= x0 && n2.x <= x1 && n2.y >= y0 && n2.y <= y1 && n2 !== a2 && n2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, n2.x, n2.y) && area(n2.prev, n2, n2.next) >= 0)
             return false;
-          n = n.nextZ;
+          n2 = n2.nextZ;
         }
-        while (p3 && p3.z >= minZ) {
-          if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && p3 !== a2 && p3 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0)
+        while (p2 && p2.z >= minZ) {
+          if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a2 && p2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0)
             return false;
-          p3 = p3.prevZ;
+          p2 = p2.prevZ;
         }
-        while (n && n.z <= maxZ) {
-          if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a2 && n !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0)
+        while (n2 && n2.z <= maxZ) {
+          if (n2.x >= x0 && n2.x <= x1 && n2.y >= y0 && n2.y <= y1 && n2 !== a2 && n2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, n2.x, n2.y) && area(n2.prev, n2, n2.next) >= 0)
             return false;
-          n = n.nextZ;
+          n2 = n2.nextZ;
         }
         return true;
       }
       function cureLocalIntersections(start, triangles, dim) {
-        var p3 = start;
+        var p2 = start;
         do {
-          var a2 = p3.prev, b2 = p3.next.next;
-          if (!equals6(a2, b2) && intersects(a2, p3, p3.next, b2) && locallyInside(a2, b2) && locallyInside(b2, a2)) {
+          var a2 = p2.prev, b2 = p2.next.next;
+          if (!equals6(a2, b2) && intersects(a2, p2, p2.next, b2) && locallyInside(a2, b2) && locallyInside(b2, a2)) {
             triangles.push(a2.i / dim | 0);
-            triangles.push(p3.i / dim | 0);
+            triangles.push(p2.i / dim | 0);
             triangles.push(b2.i / dim | 0);
-            removeNode(p3);
-            removeNode(p3.next);
-            p3 = start = b2;
+            removeNode(p2);
+            removeNode(p2.next);
+            p2 = start = b2;
           }
-          p3 = p3.next;
-        } while (p3 !== start);
-        return filterPoints(p3);
+          p2 = p2.next;
+        } while (p2 !== start);
+        return filterPoints(p2);
       }
       function splitEarcut(start, triangles, dim, minX, minY, invSize) {
         var a2 = start;
@@ -272,61 +272,61 @@
         return filterPoints(bridge, bridge.next);
       }
       function findHoleBridge(hole, outerNode) {
-        var p3 = outerNode, hx = hole.x, hy = hole.y, qx = -Infinity, m2;
+        var p2 = outerNode, hx = hole.x, hy = hole.y, qx = -Infinity, m2;
         do {
-          if (hy <= p3.y && hy >= p3.next.y && p3.next.y !== p3.y) {
-            var x2 = p3.x + (hy - p3.y) * (p3.next.x - p3.x) / (p3.next.y - p3.y);
+          if (hy <= p2.y && hy >= p2.next.y && p2.next.y !== p2.y) {
+            var x2 = p2.x + (hy - p2.y) * (p2.next.x - p2.x) / (p2.next.y - p2.y);
             if (x2 <= hx && x2 > qx) {
               qx = x2;
-              m2 = p3.x < p3.next.x ? p3 : p3.next;
+              m2 = p2.x < p2.next.x ? p2 : p2.next;
               if (x2 === hx)
                 return m2;
             }
           }
-          p3 = p3.next;
-        } while (p3 !== outerNode);
+          p2 = p2.next;
+        } while (p2 !== outerNode);
         if (!m2)
           return null;
         var stop = m2, mx = m2.x, my = m2.y, tanMin = Infinity, tan;
-        p3 = m2;
+        p2 = m2;
         do {
-          if (hx >= p3.x && p3.x >= mx && hx !== p3.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p3.x, p3.y)) {
-            tan = Math.abs(hy - p3.y) / (hx - p3.x);
-            if (locallyInside(p3, hole) && (tan < tanMin || tan === tanMin && (p3.x > m2.x || p3.x === m2.x && sectorContainsSector(m2, p3)))) {
-              m2 = p3;
+          if (hx >= p2.x && p2.x >= mx && hx !== p2.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p2.x, p2.y)) {
+            tan = Math.abs(hy - p2.y) / (hx - p2.x);
+            if (locallyInside(p2, hole) && (tan < tanMin || tan === tanMin && (p2.x > m2.x || p2.x === m2.x && sectorContainsSector(m2, p2)))) {
+              m2 = p2;
               tanMin = tan;
             }
           }
-          p3 = p3.next;
-        } while (p3 !== stop);
+          p2 = p2.next;
+        } while (p2 !== stop);
         return m2;
       }
-      function sectorContainsSector(m2, p3) {
-        return area(m2.prev, m2, p3.prev) < 0 && area(p3.next, m2, m2.next) < 0;
+      function sectorContainsSector(m2, p2) {
+        return area(m2.prev, m2, p2.prev) < 0 && area(p2.next, m2, m2.next) < 0;
       }
       function indexCurve(start, minX, minY, invSize) {
-        var p3 = start;
+        var p2 = start;
         do {
-          if (p3.z === 0)
-            p3.z = zOrder(p3.x, p3.y, minX, minY, invSize);
-          p3.prevZ = p3.prev;
-          p3.nextZ = p3.next;
-          p3 = p3.next;
-        } while (p3 !== start);
-        p3.prevZ.nextZ = null;
-        p3.prevZ = null;
-        sortLinked(p3);
+          if (p2.z === 0)
+            p2.z = zOrder(p2.x, p2.y, minX, minY, invSize);
+          p2.prevZ = p2.prev;
+          p2.nextZ = p2.next;
+          p2 = p2.next;
+        } while (p2 !== start);
+        p2.prevZ.nextZ = null;
+        p2.prevZ = null;
+        sortLinked(p2);
       }
       function sortLinked(list) {
-        var i2, p3, q, e2, tail, numMerges, pSize, qSize, inSize = 1;
+        var i2, p2, q, e2, tail, numMerges, pSize, qSize, inSize = 1;
         do {
-          p3 = list;
+          p2 = list;
           list = null;
           tail = null;
           numMerges = 0;
-          while (p3) {
+          while (p2) {
             numMerges++;
-            q = p3;
+            q = p2;
             pSize = 0;
             for (i2 = 0; i2 < inSize; i2++) {
               pSize++;
@@ -336,9 +336,9 @@
             }
             qSize = inSize;
             while (pSize > 0 || qSize > 0 && q) {
-              if (pSize !== 0 && (qSize === 0 || !q || p3.z <= q.z)) {
-                e2 = p3;
-                p3 = p3.nextZ;
+              if (pSize !== 0 && (qSize === 0 || !q || p2.z <= q.z)) {
+                e2 = p2;
+                p2 = p2.nextZ;
                 pSize--;
               } else {
                 e2 = q;
@@ -352,7 +352,7 @@
               e2.prevZ = tail;
               tail = e2;
             }
-            p3 = q;
+            p2 = q;
           }
           tail.nextZ = null;
           inSize *= 2;
@@ -373,12 +373,12 @@
         return x2 | y2 << 1;
       }
       function getLeftmost(start) {
-        var p3 = start, leftmost = start;
+        var p2 = start, leftmost = start;
         do {
-          if (p3.x < leftmost.x || p3.x === leftmost.x && p3.y < leftmost.y)
-            leftmost = p3;
-          p3 = p3.next;
-        } while (p3 !== start);
+          if (p2.x < leftmost.x || p2.x === leftmost.x && p2.y < leftmost.y)
+            leftmost = p2;
+          p2 = p2.next;
+        } while (p2 !== start);
         return leftmost;
       }
       function pointInTriangle(ax, ay, bx, by, cx, cy, px, py) {
@@ -390,54 +390,54 @@
         (area(a2.prev, a2, b2.prev) || area(a2, b2.prev, b2)) || // does not create opposite-facing sectors
         equals6(a2, b2) && area(a2.prev, a2, a2.next) > 0 && area(b2.prev, b2, b2.next) > 0);
       }
-      function area(p3, q, r2) {
-        return (q.y - p3.y) * (r2.x - q.x) - (q.x - p3.x) * (r2.y - q.y);
+      function area(p2, q, r2) {
+        return (q.y - p2.y) * (r2.x - q.x) - (q.x - p2.x) * (r2.y - q.y);
       }
-      function equals6(p1, p22) {
-        return p1.x === p22.x && p1.y === p22.y;
+      function equals6(p1, p2) {
+        return p1.x === p2.x && p1.y === p2.y;
       }
-      function intersects(p1, q1, p22, q2) {
-        var o1 = sign(area(p1, q1, p22));
+      function intersects(p1, q1, p2, q2) {
+        var o1 = sign(area(p1, q1, p2));
         var o2 = sign(area(p1, q1, q2));
-        var o3 = sign(area(p22, q2, p1));
-        var o4 = sign(area(p22, q2, q1));
+        var o3 = sign(area(p2, q2, p1));
+        var o4 = sign(area(p2, q2, q1));
         if (o1 !== o2 && o3 !== o4)
           return true;
-        if (o1 === 0 && onSegment(p1, p22, q1))
+        if (o1 === 0 && onSegment(p1, p2, q1))
           return true;
         if (o2 === 0 && onSegment(p1, q2, q1))
           return true;
-        if (o3 === 0 && onSegment(p22, p1, q2))
+        if (o3 === 0 && onSegment(p2, p1, q2))
           return true;
-        if (o4 === 0 && onSegment(p22, q1, q2))
+        if (o4 === 0 && onSegment(p2, q1, q2))
           return true;
         return false;
       }
-      function onSegment(p3, q, r2) {
-        return q.x <= Math.max(p3.x, r2.x) && q.x >= Math.min(p3.x, r2.x) && q.y <= Math.max(p3.y, r2.y) && q.y >= Math.min(p3.y, r2.y);
+      function onSegment(p2, q, r2) {
+        return q.x <= Math.max(p2.x, r2.x) && q.x >= Math.min(p2.x, r2.x) && q.y <= Math.max(p2.y, r2.y) && q.y >= Math.min(p2.y, r2.y);
       }
       function sign(num) {
         return num > 0 ? 1 : num < 0 ? -1 : 0;
       }
       function intersectsPolygon(a2, b2) {
-        var p3 = a2;
+        var p2 = a2;
         do {
-          if (p3.i !== a2.i && p3.next.i !== a2.i && p3.i !== b2.i && p3.next.i !== b2.i && intersects(p3, p3.next, a2, b2))
+          if (p2.i !== a2.i && p2.next.i !== a2.i && p2.i !== b2.i && p2.next.i !== b2.i && intersects(p2, p2.next, a2, b2))
             return true;
-          p3 = p3.next;
-        } while (p3 !== a2);
+          p2 = p2.next;
+        } while (p2 !== a2);
         return false;
       }
       function locallyInside(a2, b2) {
         return area(a2.prev, a2, a2.next) < 0 ? area(a2, b2, a2.next) >= 0 && area(a2, a2.prev, b2) >= 0 : area(a2, b2, a2.prev) < 0 || area(a2, a2.next, b2) < 0;
       }
       function middleInside(a2, b2) {
-        var p3 = a2, inside = false, px = (a2.x + b2.x) / 2, py = (a2.y + b2.y) / 2;
+        var p2 = a2, inside = false, px = (a2.x + b2.x) / 2, py = (a2.y + b2.y) / 2;
         do {
-          if (p3.y > py !== p3.next.y > py && p3.next.y !== p3.y && px < (p3.next.x - p3.x) * (py - p3.y) / (p3.next.y - p3.y) + p3.x)
+          if (p2.y > py !== p2.next.y > py && p2.next.y !== p2.y && px < (p2.next.x - p2.x) * (py - p2.y) / (p2.next.y - p2.y) + p2.x)
             inside = !inside;
-          p3 = p3.next;
-        } while (p3 !== a2);
+          p2 = p2.next;
+        } while (p2 !== a2);
         return inside;
       }
       function splitPolygon(a2, b2) {
@@ -453,25 +453,25 @@
         return b22;
       }
       function insertNode(i2, x2, y2, last) {
-        var p3 = new Node(i2, x2, y2);
+        var p2 = new Node(i2, x2, y2);
         if (!last) {
-          p3.prev = p3;
-          p3.next = p3;
+          p2.prev = p2;
+          p2.next = p2;
         } else {
-          p3.next = last.next;
-          p3.prev = last;
-          last.next.prev = p3;
-          last.next = p3;
+          p2.next = last.next;
+          p2.prev = last;
+          last.next.prev = p2;
+          last.next = p2;
         }
-        return p3;
+        return p2;
       }
-      function removeNode(p3) {
-        p3.next.prev = p3.prev;
-        p3.prev.next = p3.next;
-        if (p3.prevZ)
-          p3.prevZ.nextZ = p3.nextZ;
-        if (p3.nextZ)
-          p3.nextZ.prevZ = p3.prevZ;
+      function removeNode(p2) {
+        p2.next.prev = p2.prev;
+        p2.prev.next = p2.next;
+        if (p2.prevZ)
+          p2.prevZ.nextZ = p2.nextZ;
+        if (p2.nextZ)
+          p2.nextZ.prevZ = p2.prevZ;
       }
       function Node(i2, x2, y2) {
         this.i = i2;
@@ -1268,11 +1268,11 @@
             return result;
           }
           function countChildren(children) {
-            var n = 0;
+            var n2 = 0;
             mapChildren(children, function() {
-              n++;
+              n2++;
             });
-            return n;
+            return n2;
           }
           function forEachChildren(children, forEachFunc, forEachContext) {
             mapChildren(children, function() {
@@ -18907,6 +18907,7 @@
     CoroutineManager: () => CoroutineManager,
     DieAfterTime: () => DieAfterTime,
     Easing: () => Easing,
+    FadeCancelledError: () => FadeCancelledError,
     FadeToBlack: () => FadeToBlack,
     Flipbook: () => Flipbook,
     InputManager: () => InputManager,
@@ -19029,8 +19030,8 @@
     return { type: 18, default: null, required: opts?.required ?? false };
   }, audioClip(opts) {
     return { type: 19, default: null, required: opts?.required ?? false };
-  }, color(r2 = 0, g = 0, b2 = 0, a2 = 1) {
-    return { type: 12, default: new Float32Array([r2, g, b2, a2]) };
+  }, color(r2 = 0, g2 = 0, b2 = 0, a2 = 1) {
+    return { type: 12, default: new Float32Array([r2, g2, b2, a2]) };
   }, vector2(x2 = 0, y2 = 0) {
     return { type: 13, default: new Float32Array([x2, y2]) };
   }, vector3(x2 = 0, y2 = 0, z = 0) {
@@ -19355,7 +19356,7 @@
             switch (tag) {
               case 2:
               case 3:
-                let num = value.reduce((acc, n) => (acc << 8n) + BigInt(n), 0n);
+                let num = value.reduce((acc, n2) => (acc << 8n) + BigInt(n2), 0n);
                 return tag == 3 && (num = -1n - num), num;
               case 64:
                 return value;
@@ -19620,18 +19621,18 @@
   }
   function _setupDefaults(ctor) {
     for (let name in ctor.Properties) {
-      let p3 = ctor.Properties[name];
-      if (p3.type === 5)
-        p3.values?.length ? (typeof p3.default != "number" && (p3.default = p3.values.indexOf(p3.default)), (p3.default < 0 || p3.default >= p3.values.length) && (p3.default = 0)) : p3.default = void 0;
-      else if ((p3.type === 12 || p3.type === 13 || p3.type === 14 || p3.type === 15) && Array.isArray(p3.default))
-        p3.default = Float32Array.from(p3.default);
-      else if (p3.type === 17 && p3.record)
-        p3.default = new p3.record(), resetComponentProperties(p3.default);
-      else if (p3.default === void 0) {
-        let cloner = p3.cloner ?? defaultPropertyCloner;
-        p3.default = cloner.clone(p3.type, ComponentDefaults.get(p3.type));
+      let p2 = ctor.Properties[name];
+      if (p2.type === 5)
+        p2.values?.length ? (typeof p2.default != "number" && (p2.default = p2.values.indexOf(p2.default)), (p2.default < 0 || p2.default >= p2.values.length) && (p2.default = 0)) : p2.default = void 0;
+      else if ((p2.type === 12 || p2.type === 13 || p2.type === 14 || p2.type === 15) && Array.isArray(p2.default))
+        p2.default = Float32Array.from(p2.default);
+      else if (p2.type === 17 && p2.record)
+        p2.default = new p2.record(), resetComponentProperties(p2.default);
+      else if (p2.default === void 0) {
+        let cloner = p2.cloner ?? defaultPropertyCloner;
+        p2.default = cloner.clone(p2.type, ComponentDefaults.get(p2.type));
       }
-      ctor.prototype[name] = p3.default;
+      ctor.prototype[name] = p2.default;
     }
   }
   function _setPropertyOrder(ctor) {
@@ -20565,13 +20566,13 @@
     get sleepOnActivate() {
       return !!this.engine.wasm._wl_physx_component_get_sleepOnActivate(this._id);
     }
-    addForce(f2, m2 = 0, localForce = false, p3, local = false) {
+    addForce(f2, m2 = 0, localForce = false, p2, local = false) {
       let wasm = this.engine.wasm;
-      if (!p3) {
+      if (!p2) {
         wasm._wl_physx_component_addForce(this._id, f2[0], f2[1], f2[2], m2, localForce);
         return;
       }
-      wasm._wl_physx_component_addForceAt(this._id, f2[0], f2[1], f2[2], m2, localForce, p3[0], p3[1], p3[2], local);
+      wasm._wl_physx_component_addForceAt(this._id, f2[0], f2[1], f2[2], m2, localForce, p2[0], p2[1], p2[2], local);
     }
     addTorque(f2, m2 = 0) {
       this.engine.wasm._wl_physx_component_addTorque(this._id, f2[0], f2[1], f2[2], m2);
@@ -21137,36 +21138,59 @@
   var ShootBase = class extends Component3 {
     haptics = true;
     handedness = 0;
-    initialized = false;
+    /** The session the select listener is attached to */
+    _session = null;
+    /**
+     * True while a `select` listener is attached to the current XR session.
+     * @deprecated Read-only status derived from the bound session; it can no longer be set.
+     */
+    get initialized() {
+      return this._session !== null;
+    }
     start() {
-      this.initialized = false;
-      this.engine.onXRSessionStart.add((session) => {
-        if (this.initialized)
-          return;
-        session.addEventListener("select", (e2) => {
-          if (!this.active)
-            return;
-          if (e2.inputSource.handedness === handedness[this.handedness]) {
-            if (this.haptics) {
-              this.pulse(e2.inputSource.gamepad);
-            }
-            this.shoot(this.object.getPositionWorld(), this.object.getRotationWorld());
-          }
-        });
-        this.initialized = true;
-      });
+      this.engine.onXRSessionStart.add(this._onSessionStart);
+      this.engine.onXRSessionEnd.add(this._onSessionEnd);
+    }
+    onDestroy() {
+      this.engine.onXRSessionStart.remove(this._onSessionStart);
+      this.engine.onXRSessionEnd.remove(this._onSessionEnd);
+      this._unbind();
     }
     pulse(gamepad) {
-      var actuator;
-      if (!gamepad || !gamepad.hapticActuators) {
+      const actuator = gamepad?.hapticActuators?.[0];
+      if (!actuator) {
         return;
       }
-      actuator = gamepad.hapticActuators[0];
-      if (!actuator)
-        return;
       actuator.pulse(1, 100);
     }
     shoot(transform, rotation) {
+    }
+    _onSessionStart = (session) => {
+      if (this._session === session) {
+        return;
+      }
+      this._unbind();
+      session.addEventListener("select", this._onSelect);
+      this._session = session;
+    };
+    _onSessionEnd = () => {
+      this._unbind();
+    };
+    _onSelect = (e2) => {
+      if (this.isDestroyed || !this.active) {
+        return;
+      }
+      if (e2.inputSource.handedness !== handedness[this.handedness]) {
+        return;
+      }
+      if (this.haptics) {
+        this.pulse(e2.inputSource.gamepad);
+      }
+      this.shoot(this.object.getPositionWorld(), this.object.getRotationWorld());
+    };
+    _unbind() {
+      this._session?.removeEventListener("select", this._onSelect);
+      this._session = null;
     }
   };
   __publicField(ShootBase, "TypeName", "shoot-base");
@@ -22869,39 +22893,39 @@
     return out;
   }
   function rotateX2(out, a2, b2, rad) {
-    var p3 = [], r2 = [];
-    p3[0] = a2[0] - b2[0];
-    p3[1] = a2[1] - b2[1];
-    p3[2] = a2[2] - b2[2];
-    r2[0] = p3[0];
-    r2[1] = p3[1] * Math.cos(rad) - p3[2] * Math.sin(rad);
-    r2[2] = p3[1] * Math.sin(rad) + p3[2] * Math.cos(rad);
+    var p2 = [], r2 = [];
+    p2[0] = a2[0] - b2[0];
+    p2[1] = a2[1] - b2[1];
+    p2[2] = a2[2] - b2[2];
+    r2[0] = p2[0];
+    r2[1] = p2[1] * Math.cos(rad) - p2[2] * Math.sin(rad);
+    r2[2] = p2[1] * Math.sin(rad) + p2[2] * Math.cos(rad);
     out[0] = r2[0] + b2[0];
     out[1] = r2[1] + b2[1];
     out[2] = r2[2] + b2[2];
     return out;
   }
   function rotateY2(out, a2, b2, rad) {
-    var p3 = [], r2 = [];
-    p3[0] = a2[0] - b2[0];
-    p3[1] = a2[1] - b2[1];
-    p3[2] = a2[2] - b2[2];
-    r2[0] = p3[2] * Math.sin(rad) + p3[0] * Math.cos(rad);
-    r2[1] = p3[1];
-    r2[2] = p3[2] * Math.cos(rad) - p3[0] * Math.sin(rad);
+    var p2 = [], r2 = [];
+    p2[0] = a2[0] - b2[0];
+    p2[1] = a2[1] - b2[1];
+    p2[2] = a2[2] - b2[2];
+    r2[0] = p2[2] * Math.sin(rad) + p2[0] * Math.cos(rad);
+    r2[1] = p2[1];
+    r2[2] = p2[2] * Math.cos(rad) - p2[0] * Math.sin(rad);
     out[0] = r2[0] + b2[0];
     out[1] = r2[1] + b2[1];
     out[2] = r2[2] + b2[2];
     return out;
   }
   function rotateZ2(out, a2, b2, rad) {
-    var p3 = [], r2 = [];
-    p3[0] = a2[0] - b2[0];
-    p3[1] = a2[1] - b2[1];
-    p3[2] = a2[2] - b2[2];
-    r2[0] = p3[0] * Math.cos(rad) - p3[1] * Math.sin(rad);
-    r2[1] = p3[0] * Math.sin(rad) + p3[1] * Math.cos(rad);
-    r2[2] = p3[2];
+    var p2 = [], r2 = [];
+    p2[0] = a2[0] - b2[0];
+    p2[1] = a2[1] - b2[1];
+    p2[2] = a2[2] - b2[2];
+    r2[0] = p2[0] * Math.cos(rad) - p2[1] * Math.sin(rad);
+    r2[1] = p2[0] * Math.sin(rad) + p2[1] * Math.cos(rad);
+    r2[2] = p2[2];
     out[0] = r2[0] + b2[0];
     out[1] = r2[1] + b2[1];
     out[2] = r2[2] + b2[2];
@@ -24547,6 +24571,12 @@
     TransitionType2[TransitionType2["FadeFromBlack"] = 1] = "FadeFromBlack";
     TransitionType2[TransitionType2["None"] = 2] = "None";
   })(TransitionType || (TransitionType = {}));
+  var FadeCancelledError = class extends Error {
+    constructor(message = "fade-to-black: fade was cancelled") {
+      super(message);
+      this.name = "FadeCancelledError";
+    }
+  };
   var FadeToBlack = class extends Component3 {
     /**
      * The object that will be faded
@@ -24566,9 +24596,8 @@
     _fadeMaterial;
     /** Current alpha value */
     _alphaValue = 1;
-    /** Promise resolver function */
-    _resolve = () => {
-    };
+    /** The fade callers are currently awaiting, if any */
+    _pending = null;
     /**
      * Initialize the component
      */
@@ -24612,15 +24641,44 @@
     /**
      * Start a transition with the specified type and initial alpha
      * @param type Type of transition to start
-     * @param initialAlpha Initial alpha value
+     * @param initialAlpha Alpha to start from when no fade is running
      * @returns Promise that resolves when transition is complete
      */
     _startTransition(type, initialAlpha) {
+      if (this._transitionInProgress === type && this._pending) {
+        return this._pending.promise;
+      }
+      if (this._transitionInProgress === TransitionType.None) {
+        this._alphaValue = initialAlpha;
+      } else {
+        this._settle(new FadeCancelledError("fade-to-black: fade was reversed"));
+      }
       this._transitionInProgress = type;
       this._setObjectsActive();
-      this._alphaValue = initialAlpha;
-      this._fadeMaterial.setColor(this.fadeColor);
-      return new Promise((resolve) => this._resolve = resolve);
+      this._updateMaterialColor();
+      let resolve;
+      let reject;
+      const promise = new Promise((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      this._pending = { promise, resolve, reject };
+      return promise;
+    }
+    /**
+     * Settle the pending fade: resolve it, or reject it with the given error.
+     */
+    _settle(error) {
+      const pending = this._pending;
+      this._pending = null;
+      if (!pending) {
+        return;
+      }
+      if (error) {
+        pending.reject(error);
+      } else {
+        pending.resolve();
+      }
     }
     /**
      * Set objects active based on current transition state
@@ -24639,23 +24697,35 @@
       if (this._transitionInProgress === TransitionType.None) {
         return;
       }
+      let finished = false;
       if (this._transitionInProgress === TransitionType.FadeToBlack) {
         this._alphaValue += dt / this.fadeTransitionTime;
         if (this._alphaValue >= 1) {
           this._alphaValue = 1;
-          this._transitionInProgress = TransitionType.None;
-          this._resolve();
+          finished = true;
         }
-      } else if (this._transitionInProgress === TransitionType.FadeFromBlack) {
+      } else {
         this._alphaValue -= dt / this.fadeTransitionTime;
         if (this._alphaValue <= 0) {
           this._alphaValue = 0;
-          wlUtils.setActive(this.object, false);
-          this._transitionInProgress = TransitionType.None;
-          this._resolve();
+          finished = true;
         }
       }
       this._updateMaterialColor();
+      if (finished) {
+        if (this._transitionInProgress === TransitionType.FadeFromBlack) {
+          wlUtils.setActive(this.object, false);
+        }
+        this._transitionInProgress = TransitionType.None;
+        this._settle();
+      }
+    }
+    /**
+     * Reject a pending fade so callers awaiting it are not left hanging.
+     */
+    onDestroy() {
+      this._transitionInProgress = TransitionType.None;
+      this._settle(new FadeCancelledError("fade-to-black: component was destroyed"));
     }
     /**
      * Updates the material color with the current alpha value
@@ -24734,18 +24804,18 @@
       this._teleportPlayer(newPosition);
     }
     _teleportPlayer(newPosition) {
-      const p3 = this._tempVec;
+      const p2 = this._tempVec;
       const p1 = this._tempVec0;
-      this.eyeLeft.getPositionWorld(p3);
+      this.eyeLeft.getPositionWorld(p2);
       this.eyeRight.getPositionWorld(p1);
-      vec3_exports.add(p3, p3, p1);
-      vec3_exports.scale(p3, p3, 0.5);
+      vec3_exports.add(p2, p2, p1);
+      vec3_exports.scale(p2, p2, 0.5);
       this.playerRoot.getPositionWorld(p1);
-      vec3_exports.sub(p3, p1, p3);
-      p3[0] += newPosition[0];
-      p3[1] = newPosition[1];
-      p3[2] += newPosition[2];
-      this.playerRoot.setPositionWorld(p3);
+      vec3_exports.sub(p2, p1, p2);
+      p2[0] += newPosition[0];
+      p2[1] = newPosition[1];
+      p2[2] += newPosition[2];
+      this.playerRoot.setPositionWorld(p2);
     }
     _rotatePlayer(rotationToAdd) {
       this.playerRoot.resetRotation();
@@ -25116,6 +25186,10 @@
      * Update method called every frame.
      * Handles the animation timing and calls onLerpUpdate with the current lerp value.
      *
+     * Time is carried across boundaries: time left over after the start delay, a loop
+     * or a ping-pong turn counts toward the next segment. When a `Once` animation
+     * completes, the final pose is applied before the completion callback runs.
+     *
      * @param deltaTime - Time in seconds since the last frame
      */
     update(deltaTime) {
@@ -25124,67 +25198,67 @@
       }
       if (this._isDelayed) {
         this._delayTimer += deltaTime;
-        if (this._delayTimer >= this.startDelay) {
-          this._isDelayed = false;
+        if (this._delayTimer < this.startDelay) {
+          return;
         }
-        return;
+        deltaTime = this._delayTimer - this.startDelay;
+        this._isDelayed = false;
       }
-      this._elapsedTime += deltaTime * this._direction;
-      this._lerpValue = this._elapsedTime / this.duration;
-      if (this._lerpValue >= 1) {
-        switch (this.style) {
-          case SimpleAnimationStyle.Loop:
-            this._lerpValue = 0;
-            this._elapsedTime = 0;
-            break;
-          case SimpleAnimationStyle.PingPong:
-            this._lerpValue = 1;
-            this._direction = -1;
-            break;
-          default:
-            this._lerpValue = 1;
-            this._isLerping = false;
-            this._notifyComplete();
-            break;
+      const duration = this.duration;
+      let completed = false;
+      switch (this.style) {
+        case SimpleAnimationStyle.Loop:
+          this._elapsedTime = (this._elapsedTime + deltaTime) % duration;
+          this._lerpValue = this._elapsedTime / duration;
+          break;
+        case SimpleAnimationStyle.PingPong: {
+          this._elapsedTime = (this._elapsedTime + deltaTime) % (2 * duration);
+          const forward = this._elapsedTime <= duration;
+          this._direction = forward ? 1 : -1;
+          this._lerpValue = forward ? this._elapsedTime / duration : 2 - this._elapsedTime / duration;
+          break;
         }
-      } else if (this._lerpValue <= 0) {
-        switch (this.style) {
-          case SimpleAnimationStyle.PingPong:
-            this._lerpValue = 0;
-            this._direction = 1;
-            break;
-          default:
-            this._lerpValue = 0;
-            this._isLerping = false;
-            this._notifyComplete();
-            break;
-        }
+        default:
+          this._elapsedTime = Math.min(this._elapsedTime + deltaTime, duration);
+          this._lerpValue = this._elapsedTime / duration;
+          completed = this._elapsedTime >= duration;
+          break;
       }
-      let easedValue;
+      this.onLerpUpdate(this._ease(this._lerpValue));
+      if (completed) {
+        this._isLerping = false;
+        this._notifyComplete();
+      }
+    }
+    /**
+     * Applies the configured easing method to a normalized value.
+     * @private
+     */
+    _ease(value) {
       switch (this.method) {
         case SimpleAnimationLerpType.EaseIn:
-          easedValue = lerp6(0, 1, this._lerpValue, Easing.InCubic);
-          break;
+          return lerp6(0, 1, value, Easing.InCubic);
         case SimpleAnimationLerpType.EaseOut:
-          easedValue = lerp6(0, 1, this._lerpValue, Easing.OutCubic);
-          break;
+          return lerp6(0, 1, value, Easing.OutCubic);
         case SimpleAnimationLerpType.EaseInOut:
-          easedValue = lerp6(0, 1, this._lerpValue, Easing.InOutCubic);
-          break;
+          return lerp6(0, 1, value, Easing.InOutCubic);
         case SimpleAnimationLerpType.Linear:
         default:
-          easedValue = lerp6(0, 1, this._lerpValue, Easing.Linear);
-          break;
+          return lerp6(0, 1, value, Easing.Linear);
       }
-      this.onLerpUpdate(easedValue);
     }
     /**
      * Start or restart the animation
      *
-     * @param onComplete - Optional callback function that will be called when the animation completes
+     * @param onComplete - Optional callback function that will be called when the animation
+     * completes, after the final pose has been applied. It may restart the animation.
      * @returns Reference to this component for method chaining
+     * @throws Error when `duration` is not greater than 0
      */
     startLerp(onComplete) {
+      if (!(this.duration > 0)) {
+        throw new Error(`${this.constructor.TypeName}: duration must be greater than 0`);
+      }
       this._reset();
       this._isLerping = true;
       this._onComplete = onComplete;
@@ -25220,9 +25294,9 @@
      * @private
      */
     _notifyComplete() {
-      if (this._onComplete) {
-        this._onComplete();
-      }
+      const onComplete = this._onComplete;
+      this._onComplete = void 0;
+      onComplete?.();
     }
     /**
      * Override this method in derived classes to implement specific animation behavior
@@ -25404,6 +25478,7 @@
      */
     onLerpUpdate(value) {
       quat_exports.fromEuler(tempQuat, this.from[0] + (this.to[0] - this.from[0]) * value, this.from[1] + (this.to[1] - this.from[1]) * value, this.from[2] + (this.to[2] - this.from[2]) * value);
+      quat_exports.multiply(tempQuat, this._startRotation, tempQuat);
       this.object.setRotationLocal(tempQuat);
     }
   };
@@ -25517,14 +25592,13 @@
       return this._keyStatus.get(action);
     }
     /**
-     * Records a key event
+     * Records the state of a key for the current frame. Recording `None` clears it, so a
+     * released key stops reading as Released (ADR-0004).
      * @param key The key that was acted upon
      * @param event The type of event that occurred
      */
     recordKey(key, event) {
-      if (event !== KeyEventType.None) {
-        this._keyStatus.set(key, event);
-      }
+      this._keyStatus.set(key, event);
     }
     /**
      * Resets all key statuses to None
@@ -25567,7 +25641,12 @@
       [KeyType.Button1, this._spaceCodes],
       [KeyType.Back, this._escapeCodes]
     ]);
-    _pressedKeys = {};
+    /** Physical key codes currently held, per action */
+    _heldCodes = /* @__PURE__ */ new Map();
+    /** Actions that received a new key press since the last update */
+    _pressedSinceUpdate = /* @__PURE__ */ new Set();
+    /** The state last reported to the InputManager, per action */
+    _reported = /* @__PURE__ */ new Map();
     /**
      * Initialize the component and setup the singleton instance
      */
@@ -25589,35 +25668,27 @@
       }
     }
     /**
-     * Process the keyboard states each frame and update the InputManager.
-     * Implements the state machine for key presses:
-     * Pressed -> Down -> StayDown (stays in this state until released)
-     * Up -> None (key is removed from tracking)
+     * Reports one state per action to the InputManager (see the class description).
      *
      * @param delta Time since last frame in seconds
      */
     update(delta) {
-      const toBeDeleted = [];
-      for (const key in this._pressedKeys) {
-        if (this._pressedKeys.hasOwnProperty(key)) {
-          const keyType = Number(key);
-          const keyState = this._pressedKeys[keyType];
-          if (keyState === _KeyboardController.KeyPressState.Pressed) {
-            this._inputManager.recordKey(keyType, KeyEventType.Triggered);
-            this._pressedKeys[keyType] = _KeyboardController.KeyPressState.Down;
-          } else if (keyState === _KeyboardController.KeyPressState.Down) {
-            this._inputManager.recordKey(keyType, KeyEventType.Pressed);
-            this._pressedKeys[keyType] = _KeyboardController.KeyPressState.StayDown;
-          } else if (keyState === _KeyboardController.KeyPressState.Up) {
-            this._inputManager.recordKey(keyType, KeyEventType.Released);
-            toBeDeleted.push(keyType);
-            this._pressedKeys[keyType] = _KeyboardController.KeyPressState.None;
-          }
+      for (const keyType of this._keyboardMap.keys()) {
+        const held = (this._heldCodes.get(keyType)?.size ?? 0) > 0;
+        const pressed = this._pressedSinceUpdate.has(keyType);
+        const previous = this._reported.get(keyType) ?? KeyEventType.None;
+        const wasDown = previous === KeyEventType.Triggered || previous === KeyEventType.Pressed;
+        let next;
+        if (wasDown) {
+          next = held ? KeyEventType.Pressed : KeyEventType.Released;
+        } else if (held || pressed) {
+          next = KeyEventType.Triggered;
+        } else {
+          next = KeyEventType.None;
         }
+        this._report(keyType, next);
       }
-      toBeDeleted.forEach((keyType) => {
-        delete this._pressedKeys[keyType];
-      });
+      this._pressedSinceUpdate.clear();
     }
     /**
      * Register event listeners when component is activated
@@ -25625,13 +25696,30 @@
     onActivate() {
       window.addEventListener("keydown", this._onKeyDown);
       window.addEventListener("keyup", this._onKeyUp);
+      window.addEventListener("blur", this._onBlur);
     }
     /**
-     * Remove event listeners when component is deactivated
+     * Remove event listeners and clear all actions when component is deactivated
      */
     onDeactivate() {
       window.removeEventListener("keydown", this._onKeyDown);
       window.removeEventListener("keyup", this._onKeyUp);
+      window.removeEventListener("blur", this._onBlur);
+      this._heldCodes.clear();
+      this._pressedSinceUpdate.clear();
+      for (const keyType of this._keyboardMap.keys()) {
+        this._report(keyType, KeyEventType.None);
+      }
+    }
+    /**
+     * Records a state with the InputManager when it changed.
+     */
+    _report(keyType, state) {
+      if ((this._reported.get(keyType) ?? KeyEventType.None) === state) {
+        return;
+      }
+      this._reported.set(keyType, state);
+      this._inputManager?.recordKey(keyType, state);
     }
     /**
      * Maps a keyboard code to the corresponding input type
@@ -25652,10 +25740,18 @@
      */
     _onKeyDown = (event) => {
       const keyType = this._getTypeFromCode(event.code);
-      if (keyType === void 0 || this._pressedKeys[keyType]) {
+      if (keyType === void 0) {
         return;
       }
-      this._pressedKeys[keyType] = _KeyboardController.KeyPressState.Pressed;
+      let codes = this._heldCodes.get(keyType);
+      if (!codes) {
+        codes = /* @__PURE__ */ new Set();
+        this._heldCodes.set(keyType, codes);
+      }
+      if (!codes.has(event.code)) {
+        codes.add(event.code);
+        this._pressedSinceUpdate.add(keyType);
+      }
     };
     /**
      * Event handler for keyup events
@@ -25663,9 +25759,15 @@
      */
     _onKeyUp = (event) => {
       const keyType = this._getTypeFromCode(event.code);
-      if (keyType !== void 0 && this._pressedKeys[keyType] && this._pressedKeys[keyType] !== _KeyboardController.KeyPressState.Up) {
-        this._pressedKeys[keyType] = _KeyboardController.KeyPressState.Up;
+      if (keyType !== void 0) {
+        this._heldCodes.get(keyType)?.delete(event.code);
       }
+    };
+    /**
+     * Releases every key when the window loses focus, since key up events will not arrive.
+     */
+    _onBlur = () => {
+      this._heldCodes.clear();
     };
     /**
      * Clean up when component is destroyed
@@ -25718,17 +25820,33 @@
     }
     update(dt) {
       this._gameTime += dt;
-      if (this._schedules.size > 0) {
-        const toRemove = [];
-        this._schedules.forEach((schedule, id) => {
-          if (this._gameTime >= schedule.trigger) {
-            schedule.callback();
-            toRemove.push(id);
-          }
-        });
-        toRemove.forEach((id) => {
-          this._schedules.delete(id);
-        });
+      if (this._schedules.size === 0) {
+        return;
+      }
+      const due = [];
+      this._schedules.forEach((schedule, id) => {
+        if (this._gameTime >= schedule.trigger) {
+          due.push(id);
+        }
+      });
+      const errors = [];
+      for (const id of due) {
+        const schedule = this._schedules.get(id);
+        if (!schedule) {
+          continue;
+        }
+        this._schedules.delete(id);
+        try {
+          schedule.callback();
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      if (errors.length === 1) {
+        throw errors[0];
+      }
+      if (errors.length > 1) {
+        throw new AggregateError(errors, "TimerController: scheduled callbacks failed");
       }
     }
     /**
@@ -25777,12 +25895,17 @@
 
   // node_modules/@sorskoot/wonderland-components/dist/utils/rng.js
   var FRAC = 23283064365386963e-26;
+  var MULTIPLIER = 2091639;
+  var CARRY_LIMIT = MULTIPLIER;
   var RNG = class {
     _seed = 0;
     _s0 = 0;
     _s1 = 0;
     _s2 = 0;
     _c = 0;
+    constructor() {
+      this.setSeed(Math.floor(Math.random() * 4294967295) + 1);
+    }
     getSeed() {
       return this._seed;
     }
@@ -25805,7 +25928,7 @@
      * @returns Pseudorandom value [0,1), uniformly distributed
      */
     getUniform() {
-      let t2 = 2091639 * this._s0 + this._c * FRAC;
+      let t2 = MULTIPLIER * this._s0 + this._c * FRAC;
       this._s0 = this._s1;
       this._s1 = this._s2;
       this._c = t2 | 0;
@@ -25838,13 +25961,13 @@
      * @returns A normally distributed pseudorandom value
      */
     getNormal(mean = 0, stddev = 1) {
-      let u, v2, r2;
+      let u2, v2, r2;
       do {
-        u = 2 * this.getUniform() - 1;
+        u2 = 2 * this.getUniform() - 1;
         v2 = 2 * this.getUniform() - 1;
-        r2 = u * u + v2 * v2;
+        r2 = u2 * u2 + v2 * v2;
       } while (r2 > 1 || r2 == 0);
-      let gauss = u * Math.sqrt(-2 * Math.log(r2) / r2);
+      let gauss = u2 * Math.sqrt(-2 * Math.log(r2) / r2);
       return mean + gauss * stddev;
     }
     /**
@@ -25864,23 +25987,20 @@
       return array[Math.floor(this.getUniform() * array.length)];
     }
     /**
-     * Gets random unique items from an array
+     * Gets random unique items from an array. Duplicate values (compared with
+     * SameValueZero, so repeated object references count once) are only returned once.
      * @param array the array to get items from
-     * @param amount the amount of items to get
-     * @returns the random item; null if the array is empty
+     * @param amount the amount of items to get; capped at the number of unique values
+     * @returns the randomly picked unique items; an empty array if there are none
      */
     getItems(array, amount) {
-      if (!array.length) {
+      const unique = Array.from(new Set(array));
+      const count = Math.min(Math.max(Math.floor(amount) || 0, 0), unique.length);
+      if (count === 0) {
         return [];
       }
-      if (amount > array.length) {
-        amount = array.length;
-      }
-      const result = /* @__PURE__ */ new Set();
-      while (result.size < amount) {
-        result.add(array[Math.floor(this.getUniform() * array.length)]);
-      }
-      return Array.from(result);
+      this.shuffleArray(unique);
+      return unique.slice(0, count);
     }
     /**
      * @param {Array} array Array to randomize
@@ -25944,8 +26064,27 @@
     }
     /**
      * Set a previously retrieved state.
+     * @throws Error when the state is not a valid Alea state: three fractions in [0, 1)
+     * followed by an integer carry in [0, CARRY_LIMIT), and not all zero (a state that
+     * never advances).
      */
     setState(state) {
+      if (state.length < 4) {
+        throw new Error("RNG.setState: state must contain four values");
+      }
+      for (let i2 = 0; i2 < 3; i2++) {
+        const v2 = state[i2];
+        if (typeof v2 !== "number" || !(v2 >= 0 && v2 < 1)) {
+          throw new Error(`RNG.setState: state[${i2}] must be a number in [0, 1)`);
+        }
+      }
+      const carry = state[3];
+      if (!Number.isInteger(carry) || carry < 0 || carry >= CARRY_LIMIT) {
+        throw new Error(`RNG.setState: state[3] must be an integer in [0, ${CARRY_LIMIT})`);
+      }
+      if (state[0] === 0 && state[1] === 0 && state[2] === 0 && carry === 0) {
+        throw new Error("RNG.setState: an all-zero state is invalid");
+      }
       this._s0 = state[0];
       this._s1 = state[1];
       this._s2 = state[2];
@@ -26153,7 +26292,8 @@
       if (typeof DEBUG !== "undefined") {
         this.debugFlagPresent = true;
       }
-      if (false) {
+      const inEditor = true;
+      if (!inEditor && typeof window !== "undefined" && typeof window.location?.href === "string" && window.location.href.includes("sorskoot_debugger")) {
         this.debugFlagPresent = true;
       }
       var r2 = "border-radius: 8px; padding: 2px 4px; color: white;";
@@ -26364,15 +26504,12 @@
   function hapticFeedback(object, strength, duration) {
     const input = object.getComponent("input");
     if (input && input.xrInputSource) {
-      const gamepad = input.xrInputSource.gamepad;
-      if (gamepad && gamepad.hapticActuators) {
-        const hapticActiator = gamepad.hapticActuators[0];
-        hapticActiator.pulse(strength, duration);
-      }
+      const actuator = input.xrInputSource.gamepad?.hapticActuators?.[0];
+      actuator?.pulse(strength, duration);
     }
   }
   function vibrateDevice(amount = 10) {
-    if (navigator.userActivation.hasBeenActive) {
+    if (navigator.userActivation?.hasBeenActive) {
       if ("vibrate" in navigator) {
         try {
           navigator.vibrate(amount);
@@ -26392,8 +26529,8 @@
     maximumFractionDigits: 0,
     useGrouping: true
   });
-  function formatNumber(n) {
-    return formatter.format(n);
+  function formatNumber(n2) {
+    return formatter.format(n2);
   }
   function timeSinceEpoch() {
     const timestamp = Math.floor(Date.now() / 1e3);
@@ -26905,8 +27042,8 @@
     var n01 = gradP[X + perm[Y + 1]].dot2(x2, y2 - 1);
     var n10 = gradP[X + 1 + perm[Y]].dot2(x2 - 1, y2);
     var n11 = gradP[X + 1 + perm[Y + 1]].dot2(x2 - 1, y2 - 1);
-    var u = fade(x2);
-    return lerp7(lerp7(n00, n10, u), lerp7(n01, n11, u), fade(y2));
+    var u2 = fade(x2);
+    return lerp7(lerp7(n00, n10, u2), lerp7(n01, n11, u2), fade(y2));
   }
   function perlin3(x2, y2, z) {
     var X = Math.floor(x2), Y = Math.floor(y2), Z = Math.floor(z);
@@ -26924,10 +27061,10 @@
     var n101 = gradP[X + 1 + perm[Y + perm[Z + 1]]].dot3(x2 - 1, y2, z - 1);
     var n110 = gradP[X + 1 + perm[Y + 1 + perm[Z]]].dot3(x2 - 1, y2 - 1, z);
     var n111 = gradP[X + 1 + perm[Y + 1 + perm[Z + 1]]].dot3(x2 - 1, y2 - 1, z - 1);
-    var u = fade(x2);
+    var u2 = fade(x2);
     var v2 = fade(y2);
     var w2 = fade(z);
-    return lerp7(lerp7(lerp7(n000, n100, u), lerp7(n001, n101, u), w2), lerp7(lerp7(n010, n110, u), lerp7(n011, n111, u), w2), v2);
+    return lerp7(lerp7(lerp7(n000, n100, u2), lerp7(n001, n101, u2), w2), lerp7(lerp7(n010, n110, u2), lerp7(n011, n111, u2), w2), v2);
   }
   var Noise = {
     simplex2,
@@ -27065,8 +27202,8 @@
      */
     dispatch(...payload) {
       const modifyState = this._modifyCount;
-      const n = this._receivers.length;
-      for (let i2 = 0; i2 < n; ++i2) {
+      const n2 = this._receivers.length;
+      for (let i2 = 0; i2 < n2; ++i2) {
         const { receiver, scope } = this._receivers[i2];
         if (receiver.apply(scope, payload) === STOP_PROPAGATION) {
           return STOP_PROPAGATION;
@@ -27082,8 +27219,8 @@
      */
     remove(receiver) {
       let index = null;
-      const n = this._receivers.length;
-      for (let i2 = 0; i2 < n; ++i2) {
+      const n2 = this._receivers.length;
+      for (let i2 = 0; i2 < n2; ++i2) {
         if (this._receivers[i2].receiver === receiver) {
           index = i2;
           break;
@@ -27148,7 +27285,7 @@
         SL.register(token, this);
       }
     };
-    const staticNames = Object.getOwnPropertyNames(token).filter((n) => n !== "prototype" && n !== "name" && n !== "length");
+    const staticNames = Object.getOwnPropertyNames(token).filter((n2) => n2 !== "prototype" && n2 !== "name" && n2 !== "length");
     for (const name of staticNames) {
       try {
         const desc = Object.getOwnPropertyDescriptor(token, name);
@@ -27354,15 +27491,56 @@
   // node_modules/@sorskoot/wonderland-components/dist/coroutines/Coroutine.js
   var Coroutine = class {
     generator;
+    _running = false;
+    _stopped = false;
+    _stopAfterStep = false;
     constructor(generator) {
       this.generator = generator;
     }
+    /** True once the coroutine has been stopped; it never advances again. */
+    get stopped() {
+      return this._stopped;
+    }
+    /**
+     * Advances the generator by one step.
+     * @returns false when the coroutine finished or was stopped and should be removed.
+     */
     update(deltaTime) {
-      const result = this.generator.next(deltaTime);
-      if (result.done) {
+      if (this._stopped) {
         return false;
       }
-      return true;
+      let done;
+      this._running = true;
+      try {
+        done = this.generator.next(deltaTime).done;
+      } finally {
+        this._running = false;
+      }
+      if (this._stopAfterStep) {
+        this._stopAfterStep = false;
+        if (!done) {
+          this.generator.return();
+        }
+        return false;
+      }
+      return !done;
+    }
+    /**
+     * Stops the coroutine by calling the generator's `return()`, so its `finally` blocks
+     * run (ADR-0003). Cleanup must be synchronous: a `yield` inside `finally` is not
+     * resumed. Errors thrown by `finally` blocks propagate to the caller. Calling it from
+     * inside the coroutine's own step defers `return()` until that step finishes.
+     */
+    stop() {
+      if (this._stopped) {
+        return;
+      }
+      this._stopped = true;
+      if (this._running) {
+        this._stopAfterStep = true;
+        return;
+      }
+      this.generator.return();
     }
   };
 
@@ -27375,11 +27553,30 @@
       this.coroutines.set(id, coroutine);
       return id;
     }
+    /**
+     * Stops a coroutine and removes it. The generator's `return()` is called, so its
+     * `finally` blocks run (ADR-0003); see {@link Coroutine.stop}. Unknown or finished ids
+     * are ignored. The coroutine is removed even if a `finally` block throws.
+     */
     stopCoroutine(id) {
+      const coroutine = this.coroutines.get(id);
+      if (!coroutine) {
+        return;
+      }
       this.coroutines.delete(id);
+      coroutine.stop();
     }
+    /**
+     * Advances every coroutine that was running when the update started. Coroutines
+     * added during this update first advance on the next update; coroutines stopped
+     * during this update are not advanced.
+     */
     update(deltaTime) {
-      for (const [id, coroutine] of this.coroutines.entries()) {
+      const running = Array.from(this.coroutines.entries());
+      for (const [id, coroutine] of running) {
+        if (this.coroutines.get(id) !== coroutine) {
+          continue;
+        }
         if (!coroutine.update(deltaTime)) {
           this.coroutines.delete(id);
         }
@@ -27401,20 +27598,22 @@
     }
   }
   function* waitForPromise(promise) {
-    let isResolved = false;
+    let isSettled = false;
+    let isRejected = false;
     let result;
     let error;
     promise.then((res) => {
-      isResolved = true;
+      isSettled = true;
       result = res;
     }, (err) => {
-      isResolved = true;
+      isSettled = true;
+      isRejected = true;
       error = err;
     });
-    while (!isResolved) {
+    while (!isSettled) {
       yield;
     }
-    if (error) {
+    if (isRejected) {
       throw error;
     }
     return result;
@@ -28080,9 +28279,9 @@
     }
     update() {
       if (this.engine.xr && this._arTouchDown && this._input && this.engine.xr.session.inputSources[0].handedness === "none" && this.engine.xr.session.inputSources[0].gamepad) {
-        const p3 = this.engine.xr.session.inputSources[0].gamepad.axes;
-        this._direction[0] = p3[0];
-        this._direction[1] = -p3[1];
+        const p2 = this.engine.xr.session.inputSources[0].gamepad.axes;
+        this._direction[0] = p2[0];
+        this._direction[1] = -p2[1];
         this._direction[2] = -1;
         this.applyTransformAndProjectDirection();
       } else if (this.engine.xr && this._input && this._input.xrInputSource) {
@@ -28612,9 +28811,9 @@
             continue;
           const wristSpace = inputSource.hand.get("wrist");
           if (wristSpace) {
-            const p3 = this.engine.xr.frame.getJointPose(wristSpace, this.engine.xr.currentReferenceSpace);
-            if (p3) {
-              setXRRigidTransformLocal(this.object, p3.transform);
+            const p2 = this.engine.xr.frame.getJointPose(wristSpace, this.engine.xr.currentReferenceSpace);
+            if (p2) {
+              setXRRigidTransformLocal(this.object, p2.transform);
             }
           }
           this.object.getRotationLocal(invRotation);
@@ -29012,7 +29211,7 @@
       this.emitter.notify({ id, state: PlayState.Ready });
     }
     async loadBatch(...pair) {
-      return Promise.all(pair.map((p3) => this.load(p3[0], p3[1])));
+      return Promise.all(pair.map((p2) => this.load(p2[0], p2[1])));
     }
     play(id, config) {
       if (this._instanceCounter[id] == -1) {
@@ -30075,22 +30274,22 @@
     }
     _teleportPlayer(newPosition, rotationToAdd) {
       this.camRoot.rotateAxisAngleRad([0, 1, 0], rotationToAdd);
-      const p3 = this._tempVec;
+      const p2 = this._tempVec;
       const p1 = this._tempVec0;
       if (this.session) {
-        this.eyeLeft.getPositionWorld(p3);
+        this.eyeLeft.getPositionWorld(p2);
         this.eyeRight.getPositionWorld(p1);
-        vec3_exports.add(p3, p3, p1);
-        vec3_exports.scale(p3, p3, 0.5);
+        vec3_exports.add(p2, p2, p1);
+        vec3_exports.scale(p2, p2, 0.5);
       } else {
-        this.cam.getPositionWorld(p3);
+        this.cam.getPositionWorld(p2);
       }
       this.camRoot.getPositionWorld(p1);
-      vec3_exports.sub(p3, p1, p3);
-      p3[0] += newPosition[0];
-      p3[1] = newPosition[1];
-      p3[2] += newPosition[2];
-      this.camRoot.setPositionWorld(p3);
+      vec3_exports.sub(p2, p1, p2);
+      p2[0] += newPosition[0];
+      p2[1] = newPosition[1];
+      p2[2] += newPosition[2];
+      this.camRoot.setPositionWorld(p2);
     }
   };
   __publicField(TeleportComponent, "TypeName", "teleport");
@@ -30582,28 +30781,28 @@
       return x2 < a2 && x2 > b2;
     return x2 > a2 && x2 < b2;
   }
-  function isPointLocalOnXRPlanePolygon(p3, plane) {
+  function isPointLocalOnXRPlanePolygon(p2, plane) {
     const points = plane.polygon;
     if (points.length < 3)
       return false;
-    const pX = p3[0];
-    const pZ = p3[2];
+    const pX = p2[0];
+    const pZ = p2[2];
     let intersections = 0;
-    for (let n = 0, l2 = points.length - 1; n < points.length; ++n) {
+    for (let n2 = 0, l2 = points.length - 1; n2 < points.length; ++n2) {
       const aX = points[l2].x;
       const aZ = points[l2].z;
-      const s2 = (points[n].z - aZ) / (points[n].x - aX);
+      const s2 = (points[n2].z - aZ) / (points[n2].x - aX);
       const x2 = Math.abs((pZ - aZ) / s2);
-      if (x2 >= 0 && x2 <= 1 && within(x2 + pX, aX, points[n].x))
+      if (x2 >= 0 && x2 <= 1 && within(x2 + pX, aX, points[n2].x))
         ++intersections;
-      l2 = n;
+      l2 = n2;
     }
     return (intersections & 1) == 0;
   }
-  function isPointWorldOnXRPlanePolygon(object, p3, plane) {
+  function isPointWorldOnXRPlanePolygon(object, p2, plane) {
     if (plane.polygon.length < 3)
       return false;
-    isPointLocalOnXRPlanePolygon(object.transformPointInverseWorld(tempVec34, p3), plane);
+    isPointLocalOnXRPlanePolygon(object.transformPointInverseWorld(tempVec34, p2), plane);
   }
   function planeMeshFromContour(engine, points, meshToUpdate = null) {
     const vertexCount = points.length;
@@ -31986,28 +32185,33 @@
   var DominoService = class {
     constructor(rulesService2) {
       this.rulesService = rulesService2;
+      const kinds = new Set(rulesService2.tilePool.filter((tile) => tile.weight > 0).map((tile) => tile.id));
+      if (!kinds.size || kinds.size < 2 && rulesService2.doubleChance < 1) {
+        throw new Error("DominoService: insufficient weighted tile types for the configured double chance.");
+      }
     }
     id = 1;
     nextPiece() {
       const first = this.pickTile();
-      const second = rng.getUniform() < this.rulesService.doubleChance ? first : this.pickTile();
+      const second = rng.getUniform() < this.rulesService.doubleChance ? first : this.pickTile(first);
       return {
-        id: this.id,
+        id: this.id++,
         first,
         second,
         direction: rng.getUniformInt(0, 5)
       };
     }
-    pickTile() {
-      const total = this.rulesService.tilePool.reduce((sum, entry) => sum + entry.weight, 0);
+    pickTile(exclude) {
+      const pool = this.rulesService.tilePool.filter((tile) => tile.id !== exclude && tile.weight > 0);
+      const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
       let cursor = rng.getUniform() * total;
-      for (const entry of this.rulesService.tilePool) {
+      for (const entry of pool) {
         cursor -= entry.weight;
-        if (cursor <= 0) {
+        if (cursor < 0) {
           return entry.id;
         }
       }
-      return this.rulesService.tilePool[this.rulesService.tilePool.length - 1].id;
+      return pool[pool.length - 1].id;
     }
   };
 
@@ -32040,6 +32244,8 @@
       perMatchedTile: 20,
       largeMatchStartsAt: 5,
       largeMatchBonusPerTile: 50,
+      additionalGroupBonus: 50,
+      maxMultiplier: 10,
       clearBoardBonus: 300
     },
     timing: {
@@ -32390,6 +32596,96 @@
     }
   };
 
+  // js/config/LayoutDefinitions.ts
+  var BOARD_RADIUS = 3;
+  var layout = (value) => ({ ...value, radius: BOARD_RADIUS, blocked: value.blocked ?? [] });
+  var GROVE_LAYOUTS = [
+    layout({
+      id: "cozy-grove",
+      name: "Cozy Grove",
+      subtitle: "the open meadow",
+      description: "A wide open clearing, perfect for learning the rhythm of the grove.",
+      difficulty: 1,
+      accent: "#A8C39A",
+      icon: "G"
+    })
+    // layout({
+    //     id: 'stream-path',
+    //     name: 'Stream Path',
+    //     subtitle: 'a river runs through',
+    //     description: 'A winding stream cuts diagonally across the grove. Work around it.',
+    //     difficulty: 2,
+    //     blocked: [
+    //         [-3, 3],
+    //         [-2, 2],
+    //         [-1, 1],
+    //         [0, 0],
+    //         [1, -1],
+    //         [2, -2],
+    //         [3, -3],
+    //     ].map(([q, r]) => ({q, r})),
+    //     accent: '#9FC8DC',
+    //     icon: 'S',
+    // }),
+    // layout({
+    //     id: 'garden-patch',
+    //     name: 'Garden Patch',
+    //     subtitle: 'planted corners',
+    //     description: 'Stone planters occupy four corners of the grove. Bloom in the cross.',
+    //     difficulty: 3,
+    //     blocked: [
+    //         [-3, 0],
+    //         [-3, 1],
+    //         [-2, 1],
+    //         [0, -3],
+    //         [1, -3],
+    //         [1, -2],
+    //         [3, -1],
+    //         [3, 0],
+    //         [2, 0],
+    //         [0, 3],
+    //         [-1, 3],
+    //         [-1, 2],
+    //     ].map(([q, r]) => ({q, r})),
+    //     accent: '#EDC765',
+    //     icon: 'P',
+    // }),
+    // layout({
+    //     id: 'stone-circle',
+    //     name: 'Stone Circle',
+    //     subtitle: 'ancient ring',
+    //     description: 'A ring of standing stones surrounds the grove. Only the inner sanctum is yours.',
+    //     difficulty: 4,
+    //     blocked: cellsInRadius(BOARD_RADIUS).filter(
+    //         ({q, r}) => Math.max(Math.abs(q), Math.abs(r), Math.abs(-q - r)) === BOARD_RADIUS
+    //     ),
+    //     accent: '#C9A26A',
+    //     icon: 'O',
+    // }),
+    // layout({
+    //     id: 'winding-path',
+    //     name: 'Winding Path',
+    //     subtitle: 'the long way round',
+    //     description: 'A zigzag of stones forces long, winding placements. The hardest grove.',
+    //     difficulty: 5,
+    //     blocked: [
+    //         [-3, 1],
+    //         [-2, 1],
+    //         [-2, 0],
+    //         [-1, -1],
+    //         [0, -1],
+    //         [0, -2],
+    //         [1, 0],
+    //         [1, 1],
+    //         [2, 1],
+    //         [2, -1],
+    //         [3, -1],
+    //     ].map(([q, r]) => ({q, r})),
+    //     accent: '#D8A2BC',
+    //     icon: 'W',
+    //}),
+  ];
+
   // js/utils/Events.ts
   var EventEmitter = class {
     listeners = [];
@@ -32464,198 +32760,149 @@
 
   // js/services/GamePlayService.ts
   var GamePlayService = class {
-    constructor(dominoService2, scoreService2, gameModel2) {
+    constructor(dominoService2, scoreService2, gameModel2, matchSize) {
       this.dominoService = dominoService2;
       this.scoreService = scoreService2;
       this.gameModel = gameModel2;
-      this.currentPiece = dominoService2.nextPiece();
-      this.nextPiece = dominoService2.nextPiece();
+      this.matchSize = matchSize;
     }
-    onNewGame = new EventEmitter();
+    onBoardCleared = new EventEmitter();
     onTilesChanged = new EventEmitter();
     onTilesRemoved = new EventEmitter();
     onTileRotated = new EventEmitter();
     onTilePreviewChanged = new EventEmitter();
     onPlaceholdersUpdated = new EventEmitter();
-    //private nextTile?: HexTilePiece;
-    currentPiece;
-    nextPiece;
-    newGame() {
-      console.log("Starting a new game...");
+    onGameOver = new EventEmitter();
+    queue;
+    clearBoard() {
+      this.queue = void 0;
       this.gameModel.clearGrid();
-      this.onNewGame.emit();
-      const changedTileIds = [];
-      const addedTileId = this.gameModel.addPlaceholderTile(0, 0, 0);
-      changedTileIds.push(addedTileId);
-      this.surroundWithPlaceholders();
-      this.surroundWithPlaceholders();
-      this.surroundWithPlaceholders();
-      this.surroundWithPlaceholders(true);
+      this.onBoardCleared.emit();
+    }
+    newGame() {
+      this.clearBoard();
+      this.scoreService.clearScore();
+      for (let x2 = -BOARD_RADIUS; x2 <= BOARD_RADIUS; x2++) {
+        for (let z = -BOARD_RADIUS; z <= BOARD_RADIUS; z++) {
+          const y2 = -x2 - z;
+          if (Math.abs(y2) <= BOARD_RADIUS) {
+            this.gameModel.addPlaceholderTile(x2, y2, z);
+          }
+        }
+      }
       this.onPlaceholdersUpdated.emit();
-      this.currentPiece = this.dominoService.nextPiece();
-      this.nextPiece = this.dominoService.nextPiece();
-      this.onTilePreviewChanged.emit(this.currentPiece, this.nextPiece);
+      this.queue = { current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece() };
+      this.onTilePreviewChanged.emit(this.queue.current, this.queue.next);
     }
     getAllPlaceholderTiles() {
       return this.gameModel.getAllPlaceholderTiles();
     }
-    isBlockedPlaceholder(tileId) {
-      return this.gameModel.isBlocked(tileId);
-    }
-    getTilePositions(placeHolderId) {
-      const tile = this.getPlaceholder(placeHolderId);
-      if (!tile) {
-        throw new Error(`Placeholder tile with ID ${placeHolderId} not found.`);
-      }
-      const p22 = tile.neighbors()[this.currentPiece.direction];
-      const tile2 = this.gameModel.getPlaceholderAt(p22.x, p22.y, p22.z);
-      if (!tile2) {
-        return;
-      }
-      return [
-        tile.to2D(),
-        tile2.to2D()
-      ];
-    }
     getPlaceholder(tileId) {
       return this.gameModel.getPlaceholderById(tileId);
     }
-    getTile(tileId) {
-      return this.gameModel.getTileById(tileId);
+    getPlacement(anchorId) {
+      const anchor = this.getPlaceholder(anchorId);
+      if (!anchor || !this.queue) {
+        return;
+      }
+      return this.findPair(anchor, this.queue.current.direction);
+    }
+    findPair(anchor, direction2) {
+      if (this.gameModel.isBlocked(anchor.id) || this.gameModel.getTileById(anchor.id)) {
+        return;
+      }
+      const { x: x2, y: y2, z } = anchor.neighbors()[direction2];
+      const other = this.gameModel.getPlaceholderAt(x2, y2, z);
+      if (other && !this.gameModel.isBlocked(other.id) && !this.gameModel.getTileById(other.id)) {
+        return [anchor, other];
+      }
+    }
+    hasLegalMove() {
+      return this.getAllPlaceholderTiles().some((anchor) => {
+        for (let direction2 = 0; direction2 < 6; direction2++) {
+          if (this.findPair(anchor, direction2)) {
+            return true;
+          }
+        }
+        return false;
+      });
     }
     placeTile(tile) {
-      const tile2Pos = tile.neighbors()[this.currentPiece.direction];
-      if (!this.canPlace({ x: tile.x, y: tile.y, z: tile.z }, tile2Pos)) {
+      const pair = this.getPlacement(tile.id);
+      if (!pair || !this.queue) {
         return false;
       }
-      const id1 = this.gameModel.addTile(tile.x, tile.y, tile.z, {
-        id: `${tile.x},${tile.y},${tile.z}`,
-        type: "piece" /* piece */,
-        tileId: this.currentPiece.first,
-        rotation: this.currentPiece.direction
+      const { current, next } = this.queue;
+      const placed = pair.map((cell, index) => {
+        const data = {
+          id: cell.id,
+          type: "piece" /* piece */,
+          tileId: index === 0 ? current.first : current.second,
+          rotation: current.direction
+        };
+        this.gameModel.addTile(cell.x, cell.y, cell.z, data);
+        return data;
       });
-      const id2 = this.gameModel.addTile(tile2Pos.x, tile2Pos.y, tile2Pos.z, {
-        id: `${tile2Pos.x},${tile2Pos.y},${tile2Pos.z}`,
-        type: "piece" /* piece */,
-        tileId: this.currentPiece.second,
-        rotation: this.currentPiece.direction
-      });
-      const changedTileIds = [id1, id2];
-      this.onTilesChanged.emit(changedTileIds);
-      this.checkPlacedDomino(id1, id2);
-      this.currentPiece = this.nextPiece;
-      this.nextPiece = this.dominoService.nextPiece();
-      this.onTilePreviewChanged.emit(this.currentPiece, this.nextPiece);
+      const groups = [this.collectMatchingGroup(pair[0], current.first)];
+      if (current.first !== current.second) {
+        groups.push(this.collectMatchingGroup(pair[1], current.second));
+      }
+      const matches2 = groups.filter((group) => group.length >= this.matchSize);
+      const removed = matches2.flat();
+      for (const id of removed) {
+        this.gameModel.removeTile(id);
+      }
+      this.queue = this.hasLegalMove() ? { current: next, next: this.dominoService.nextPiece() } : void 0;
+      this.scoreService.scoreTurn(matches2.map((group) => group.length), this.gameModel.getAllTiles().length === 0);
+      this.onTilesChanged.emit(placed);
+      if (removed.length) {
+        this.onTilesRemoved.emit(removed);
+      }
+      if (this.queue) {
+        this.onTilePreviewChanged.emit(this.queue.current, this.queue.next);
+      } else {
+        this.onGameOver.emit();
+      }
       return true;
     }
-    getTileDataById(tileId) {
-      return this.gameModel.getTileDataById(tileId);
-    }
     rotatePreviewTileCounterClockwise() {
-      if (this.currentPiece) {
-        this.currentPiece.direction = (this.currentPiece.direction + 1) % 6;
-        this.onTileRotated.emit(this.currentPiece);
-      }
+      this.rotate(-1);
     }
     rotatePreviewTileClockwise() {
-      if (this.currentPiece) {
-        this.currentPiece.direction = (this.currentPiece.direction + 5) % 6;
-        this.onTileRotated.emit(this.currentPiece);
-      }
+      this.rotate(1);
     }
-    /**`
-     * Surrounds all piece tiles with placeholder tiles if empty spots exist.
-     * @returns An array of IDs of the added placeholder tiles.
-     */
-    surroundWithPlaceholders(blocked = false) {
-      const allTiles = this.gameModel.getAllPlaceholderTiles();
-      for (const tile of allTiles) {
-        const neighbors = tile.neighbors();
-        for (const neighbor of neighbors) {
-          const neighborTile = this.gameModel.getPlaceholderAt(neighbor.x, neighbor.y, neighbor.z);
-          if (!neighborTile) {
-            this.gameModel.addPlaceholderTile(neighbor.x, neighbor.y, neighbor.z, blocked);
+    rotate(step) {
+      if (!this.queue) {
+        return;
+      }
+      const { current } = this.queue;
+      current.direction = (current.direction + step + 6) % 6;
+      this.onTileRotated.emit(current);
+    }
+    collectMatchingGroup(start, kind) {
+      const group = /* @__PURE__ */ new Set([start.id]);
+      const pending = [start];
+      for (const tile of pending) {
+        for (const { x: x2, y: y2, z } of tile.neighbors()) {
+          const neighbor = this.gameModel.getTileAt(x2, y2, z);
+          if (!neighbor || group.has(neighbor.id)) {
+            continue;
+          }
+          const data = this.gameModel.getTileDataById(neighbor.id);
+          if (data?.type === "piece" /* piece */ && data.tileId === kind) {
+            group.add(neighbor.id);
+            pending.push(neighbor);
           }
         }
       }
-    }
-    checkPlacedDomino(hexTileAId, hexTileBId) {
-      const hexTileA = this.gameModel.getTileById(hexTileAId);
-      const hexTileB = this.gameModel.getTileById(hexTileBId);
-      const visited = /* @__PURE__ */ new Set();
-      const data1 = this.gameModel.getTileDataById(hexTileAId);
-      if (data1?.type !== "piece" /* piece */) {
-        throw new Error(`Tile ${hexTileAId} is not a piece tile.`);
-      }
-      const data2 = this.gameModel.getTileDataById(hexTileBId);
-      if (data2?.type !== "piece" /* piece */) {
-        throw new Error(`Tile ${hexTileBId} is not a piece tile.`);
-      }
-      const totalMatches = this.collectMatchingGroup(hexTileA, visited, data1.tileId);
-      if (totalMatches.length >= 3) {
-        this.handleMatch(totalMatches);
-      }
-      if (data1.tileId !== data2.tileId) {
-        const totalMatchesB = this.collectMatchingGroup(hexTileB, visited, data2.tileId);
-        if (totalMatchesB.length >= 3) {
-          this.handleMatch(totalMatchesB);
-        }
-      }
-    }
-    collectMatchingGroup(startTile, checkedInstanceIds, definitionId) {
-      const groupInstanceIds = [];
-      const pendingTiles = [startTile];
-      while (pendingTiles.length > 0) {
-        const tile = pendingTiles.pop();
-        if (!tile || checkedInstanceIds.has(tile.id)) {
-          continue;
-        }
-        const tileData = this.gameModel.getTileDataById(tile.id);
-        if (!tileData || tileData.type !== "piece" /* piece */ || tileData.tileId !== definitionId) {
-          continue;
-        }
-        checkedInstanceIds.add(tile.id);
-        groupInstanceIds.push(tile.id);
-        for (const neighborPosition of tile.neighbors()) {
-          const neighborTile = this.gameModel.getTileAt(
-            neighborPosition.x,
-            neighborPosition.y,
-            neighborPosition.z
-          );
-          if (neighborTile && !checkedInstanceIds.has(neighborTile.id) && neighborTile.type === "piece" /* piece */) {
-            pendingTiles.push(neighborTile);
-          }
-        }
-      }
-      return groupInstanceIds;
-    }
-    canPlace(tileA, tileB) {
-      let spot1 = false;
-      let spot2 = false;
-      const existingTileA = this.gameModel.getTileAt(tileA.x, tileA.y, tileA.z);
-      if (!existingTileA) {
-        const placeholder = this.gameModel.getPlaceholderAt(tileA.x, tileA.y, tileA.z);
-        this.gameModel.isBlocked(placeholder.id) ? spot1 = false : spot1 = true;
-      }
-      const existingTileB = this.gameModel.getTileAt(tileB.x, tileB.y, tileB.z);
-      if (!existingTileB) {
-        const placeholder = this.gameModel.getPlaceholderAt(tileB.x, tileB.y, tileB.z);
-        this.gameModel.isBlocked(placeholder.id) ? spot2 = false : spot2 = true;
-      }
-      return spot1 && spot2;
-    }
-    handleMatch(matches2) {
-      for (const tile of matches2) {
-        this.gameModel.removeTile(tile);
-      }
-      this.onTilesRemoved.emit(matches2);
+      return [...group];
     }
   };
 
   // node_modules/@preact/signals-core/dist/signals-core.module.js
   var i = Symbol.for("preact-signals");
   function t() {
-    if (!(v > 1)) {
+    if (!(e > 1)) {
       var i2, t2 = false;
       !function() {
         var i3 = c;
@@ -32663,60 +32910,72 @@
         while (void 0 !== i3) {
           var t3 = i3.S;
           if (t3.v === i3.v) {
-            for (var n2 = t3.t; void 0 !== n2; n2 = n2.x)
-              if (n2.i === i3.i)
-                n2.i = t3.i;
+            for (var n3 = t3.t; void 0 !== n3; n3 = n3.x)
+              if (n3.i === i3.i)
+                n3.i = t3.i;
           }
           i3 = i3.o;
         }
       }();
-      while (void 0 !== h) {
-        var n = h;
-        h = void 0;
-        s++;
-        while (void 0 !== n) {
-          var r2 = n.u;
-          n.u = void 0;
-          n.f &= -3;
-          if (!(8 & n.f) && w(n))
+      while (void 0 !== v) {
+        var n2 = v;
+        v = void 0;
+        h++;
+        while (void 0 !== n2) {
+          var r2 = n2.u;
+          n2.u = void 0;
+          n2.f &= -3;
+          if (!(8 & n2.f) && w(n2))
             try {
-              n.c();
-            } catch (n2) {
+              n2.c();
+            } catch (n3) {
               if (!t2) {
-                i2 = n2;
+                i2 = n3;
                 t2 = true;
               }
             }
-          n = r2;
+          n2 = r2;
         }
       }
-      s = 0;
-      v--;
+      h = 0;
+      e--;
       if (t2)
         throw i2;
     } else
-      v--;
+      e--;
+  }
+  function n(i2) {
+    if (e > 0)
+      return i2();
+    u = ++s;
+    e++;
+    try {
+      return i2();
+    } finally {
+      t();
+    }
   }
   var r;
   var o = void 0;
   function f(i2) {
-    var t2 = o, n = r;
+    var t2 = o, n2 = r;
     o = void 0;
     r = void 0;
     try {
       return i2();
     } finally {
       o = t2;
-      r = n;
+      r = n2;
     }
   }
-  var h = void 0;
-  var v = 0;
-  var s = 0;
+  var v = void 0;
   var e = 0;
+  var h = 0;
+  var s = 0;
+  var u = 0;
   var c = void 0;
-  var d = 0;
-  function a(i2) {
+  var a = 0;
+  function d(i2) {
     if (void 0 !== o) {
       var t2 = i2.n;
       if (void 0 === t2 || t2.t !== o) {
@@ -32758,12 +33017,12 @@
     return true;
   };
   l.prototype.S = function(i2) {
-    var t2 = this, n = this.t;
-    if (n !== i2 && void 0 === i2.e) {
-      i2.x = n;
+    var t2 = this, n2 = this.t;
+    if (n2 !== i2 && void 0 === i2.e) {
+      i2.x = n2;
       this.t = i2;
-      if (void 0 !== n)
-        n.e = i2;
+      if (void 0 !== n2)
+        n2.e = i2;
       else
         f(function() {
           var i3;
@@ -32774,13 +33033,13 @@
   l.prototype.U = function(i2) {
     var t2 = this;
     if (void 0 !== this.t) {
-      var n = i2.e, r2 = i2.x;
-      if (void 0 !== n) {
-        n.x = r2;
+      var n2 = i2.e, r2 = i2.x;
+      if (void 0 !== n2) {
+        n2.x = r2;
         i2.e = void 0;
       }
       if (void 0 !== r2) {
-        r2.e = n;
+        r2.e = n2;
         i2.x = void 0;
       }
       if (i2 === this.t) {
@@ -32795,10 +33054,10 @@
   };
   l.prototype.subscribe = function(i2) {
     var t2 = this;
-    return j(function() {
-      var n = t2.value;
+    return x(function() {
+      var n2 = t2.value;
       f(function() {
-        return i2(n);
+        return i2(n2);
       });
     }, { name: "sub" });
   };
@@ -32818,29 +33077,29 @@
     });
   };
   Object.defineProperty(l.prototype, "value", { get: function() {
-    var i2 = a(this);
+    var i2 = d(this);
     if (void 0 !== i2)
       i2.i = this.i;
     return this.v;
   }, set: function(i2) {
     if (i2 !== this.v) {
-      if (s > 100)
+      if (h > 100)
         throw new Error("Cycle detected");
       !function(i3) {
-        if (0 !== v && 0 === s) {
-          if (i3.l !== e) {
-            i3.l = e;
+        if (0 !== e && 0 === h) {
+          if (i3.l !== u) {
+            i3.l = u;
             c = { S: i3, v: i3.v, i: i3.i, o: c };
           }
         }
       }(this);
       this.v = i2;
       this.i++;
-      d++;
-      v++;
+      a++;
+      e++;
       try {
-        for (var n = this.t; void 0 !== n; n = n.x)
-          n.t.N();
+        for (var n2 = this.t; void 0 !== n2; n2 = n2.x)
+          n2.t.N();
       } finally {
         t();
       }
@@ -32855,11 +33114,11 @@
         return true;
     return false;
   }
-  function _(i2) {
+  function b(i2) {
     for (var t2 = i2.s; void 0 !== t2; t2 = t2.n) {
-      var n = t2.S.n;
-      if (void 0 !== n)
-        t2.r = n;
+      var n2 = t2.S.n;
+      if (void 0 !== n2)
+        t2.r = n2;
       t2.S.n = t2;
       t2.i = -1;
       if (void 0 === t2.n) {
@@ -32868,8 +33127,8 @@
       }
     }
   }
-  function b(i2) {
-    var t2 = i2.s, n = void 0;
+  function _(i2) {
+    var t2 = i2.s, n2 = void 0;
     while (void 0 !== t2) {
       var r2 = t2.p;
       if (-1 === t2.i) {
@@ -32879,32 +33138,32 @@
         if (void 0 !== t2.n)
           t2.n.p = r2;
       } else
-        n = t2;
+        n2 = t2;
       t2.S.n = t2.r;
       if (void 0 !== t2.r)
         t2.r = void 0;
       t2 = r2;
     }
-    i2.s = n;
+    i2.s = n2;
   }
-  function p2(i2, t2) {
+  function j(i2, t2) {
     l.call(this, void 0, t2);
     this.x = i2;
     this.s = void 0;
-    this.g = d - 1;
+    this.g = a - 1;
     this.f = 4;
   }
-  p2.prototype = new l();
-  p2.prototype.h = function() {
+  j.prototype = new l();
+  j.prototype.h = function() {
     this.f &= -3;
     if (1 & this.f)
       return false;
     if (32 == (36 & this.f))
       return true;
     this.f &= -5;
-    if (this.g === d)
+    if (this.g === a)
       return true;
-    this.g = d;
+    this.g = a;
     this.f |= 1;
     if (this.i > 0 && !w(this)) {
       this.f &= -2;
@@ -32912,7 +33171,7 @@
     }
     var i2 = o;
     try {
-      _(this);
+      b(this);
       o = this;
       var t2 = this.x();
       if (16 & this.f || this.v !== t2 || 0 === this.i) {
@@ -32926,11 +33185,11 @@
       this.i++;
     }
     o = i2;
-    b(this);
+    _(this);
     this.f &= -2;
     return true;
   };
-  p2.prototype.S = function(i2) {
+  j.prototype.S = function(i2) {
     if (void 0 === this.t) {
       this.f |= 36;
       for (var t2 = this.s; void 0 !== t2; t2 = t2.n)
@@ -32938,7 +33197,7 @@
     }
     l.prototype.S.call(this, i2);
   };
-  p2.prototype.U = function(i2) {
+  j.prototype.U = function(i2) {
     if (void 0 !== this.t) {
       l.prototype.U.call(this, i2);
       if (void 0 === this.t) {
@@ -32948,17 +33207,17 @@
       }
     }
   };
-  p2.prototype.N = function() {
+  j.prototype.N = function() {
     if (!(2 & this.f)) {
       this.f |= 6;
       for (var i2 = this.t; void 0 !== i2; i2 = i2.x)
         i2.t.N();
     }
   };
-  Object.defineProperty(p2.prototype, "value", { get: function() {
+  Object.defineProperty(j.prototype, "value", { get: function() {
     if (1 & this.f)
       throw new Error("Cycle detected");
-    var i2 = a(this);
+    var i2 = d(this);
     this.h();
     if (void 0 !== i2)
       i2.i = this.i;
@@ -32966,16 +33225,17 @@
       throw this.v;
     return this.v;
   } });
-  function S(i2) {
-    var n = i2.m;
-    i2.m = void 0;
-    if ("function" == typeof n) {
-      v++;
+  function O(i2) {
+    var n2 = i2.j;
+    i2.j = void 0;
+    if ("function" == typeof n2) {
+      e++;
       var r2 = o;
       o = void 0;
       try {
-        n();
+        n2();
       } catch (t2) {
+        i2.x = void 0;
         i2.f &= -2;
         i2.f |= 8;
         m(i2);
@@ -32989,23 +33249,25 @@
   function m(i2) {
     for (var t2 = i2.s; void 0 !== t2; t2 = t2.n)
       t2.S.U(t2);
-    i2.x = void 0;
     i2.s = void 0;
-    S(i2);
+    O(i2);
   }
-  function x(i2) {
+  function g(i2) {
     if (o !== this)
       throw new Error("Out-of-order effect");
-    b(this);
+    _(this);
     o = i2;
     this.f &= -2;
-    if (8 & this.f)
-      m(this);
-    t();
+    try {
+      if (8 & this.f)
+        m(this);
+    } finally {
+      t();
+    }
   }
-  function E(i2, t2) {
+  function S(i2, t2) {
     this.x = i2;
-    this.m = void 0;
+    this.j = void 0;
     this.s = void 0;
     this.u = void 0;
     this.f = 32;
@@ -33013,7 +33275,7 @@
     if (r)
       r.push(this);
   }
-  E.prototype.c = function() {
+  S.prototype.c = function() {
     var i2 = this.S();
     try {
       if (8 & this.f)
@@ -33022,60 +33284,76 @@
         return;
       var t2 = this.x();
       if ("function" == typeof t2)
-        this.m = t2;
+        this.j = t2;
     } finally {
       i2();
     }
   };
-  E.prototype.S = function() {
+  S.prototype.S = function() {
     if (1 & this.f)
       throw new Error("Cycle detected");
     this.f |= 1;
     this.f &= -9;
-    S(this);
-    _(this);
-    v++;
+    O(this);
+    b(this);
+    e++;
     var i2 = o;
     o = this;
-    return x.bind(this, i2);
+    return g.bind(this, i2);
   };
-  E.prototype.N = function() {
+  S.prototype.N = function() {
     if (!(2 & this.f)) {
       this.f |= 2;
-      this.u = h;
-      h = this;
+      this.u = v;
+      v = this;
     }
   };
-  E.prototype.d = function() {
+  S.prototype.d = function() {
+    this.x = void 0;
     this.f |= 8;
     if (!(1 & this.f))
       m(this);
   };
-  E.prototype.dispose = function() {
+  S.prototype.dispose = function() {
     this.d();
   };
-  function j(i2, t2) {
-    var n = new E(i2, t2);
+  function x(i2, t2) {
+    var n2 = new S(i2, t2);
     try {
-      n.c();
+      n2.c();
     } catch (i3) {
-      n.d();
+      n2.d();
       throw i3;
     }
-    var r2 = n.d.bind(n);
+    var r2 = n2.d.bind(n2);
     r2[Symbol.dispose] = r2;
     return r2;
   }
 
   // js/services/GameFlowService.ts
   var GameFlowService = class {
-    constructor(gamePlayService2) {
+    constructor(gamePlayService2, gameOverDelayMs) {
       this.gamePlayService = gamePlayService2;
+      gamePlayService2.onGameOver.add(() => {
+        this.resultsTimer = setTimeout(() => {
+          this.gamePlayService.clearBoard();
+          this.state.value = "game-over" /* GameOver */;
+        }, gameOverDelayMs);
+      });
     }
-    gameState = y("menu" /* Menu */);
+    tileStatus = y("loading");
+    state = y("menu" /* Menu */);
+    gameState = this.state;
+    resultsTimer;
     startGame() {
+      clearTimeout(this.resultsTimer);
       this.gamePlayService.newGame();
-      this.gameState.value = "playing" /* Playing */;
+      this.state.value = "playing" /* Playing */;
+    }
+    returnToMenu() {
+      clearTimeout(this.resultsTimer);
+      this.gamePlayService.clearBoard();
+      this.state.value = "menu" /* Menu */;
     }
   };
 
@@ -33083,33 +33361,34 @@
   var TileInteractionService = class {
     constructor(gamePlayService2) {
       this.gamePlayService = gamePlayService2;
+      gamePlayService2.onBoardCleared.add(this.clear);
+      gamePlayService2.onGameOver.add(this.clear);
     }
-    onTileHover = new EventEmitter();
     onTileClick = new EventEmitter();
-    onTileUnhover = new EventEmitter();
     currentHoveredTile = y(null);
-    emitTileHover(tileId) {
-      const tile = this.gamePlayService.getPlaceholder(tileId);
-      const tilePos = tile?.to2D();
-      if (tilePos && tile) {
-        this.onTileHover.emit(tileId, tilePos, tile);
-        this.currentHoveredTile.value = tile;
-      } else {
-        this.currentHoveredTile.value = null;
-      }
-    }
-    emitTileClick(tileId) {
-      const tile = this.gamePlayService.getPlaceholder(tileId);
-      const tilePos = tile?.to2D();
-      if (tilePos && tile) {
-        this.onTileClick.emit(tileId, tilePos, tile);
-        this.currentHoveredTile.value = null;
-        this.currentHoveredTile.value = tile;
-      }
-    }
-    emitTileUnhover(tileId) {
-      this.onTileUnhover.emit(tileId);
+    hovered = /* @__PURE__ */ new Map();
+    clear = () => {
+      this.hovered.clear();
       this.currentHoveredTile.value = null;
+    };
+    emitTileHover(tileId, cursor) {
+      const tile = this.gamePlayService.getPlaceholder(tileId);
+      if (tile) {
+        this.hovered.delete(cursor);
+        this.hovered.set(cursor, tile);
+        this.currentHoveredTile.value = tile;
+      }
+    }
+    emitTileClick(tileId, cursor) {
+      if (this.hovered.get(cursor)?.id === tileId && this.currentHoveredTile.value?.id === tileId) {
+        this.onTileClick.emit(tileId);
+      }
+    }
+    emitTileUnhover(tileId, cursor) {
+      if (this.hovered.get(cursor)?.id === tileId) {
+        this.hovered.delete(cursor);
+        this.currentHoveredTile.value = [...this.hovered.values()].at(-1) ?? null;
+      }
     }
   };
 
@@ -33181,30 +33460,29 @@
 
   // js/services/ScoreService.ts
   var ScoreService = class {
+    constructor(config) {
+      this.config = config;
+    }
     score = y(0);
     multiplier = y(1);
-    constructor() {
-    }
     clearScore() {
-      this.score.value = 0;
-      this.resetMultiplier();
+      n(() => {
+        this.score.value = 0;
+        this.multiplier.value = 1;
+      });
     }
-    addScore(matchedTiles, spirit) {
-      if (matchedTiles == 0) {
-        if (!spirit) {
-          this.resetMultiplier();
-        }
-        return;
+    scoreTurn(groupSizes, cleared) {
+      const rules = this.config;
+      let matchPoints = Math.max(0, groupSizes.length - 1) * rules.additionalGroupBonus;
+      for (const size of groupSizes) {
+        const bonusTiles = Math.max(0, size - rules.largeMatchStartsAt + 1);
+        matchPoints += size * rules.perMatchedTile + bonusTiles * rules.largeMatchBonusPerTile;
       }
-      let baseScore = matchedTiles * 10;
-      this.score.value += baseScore * this.multiplier.value;
-      if (this.multiplier.value < 10) {
-        this.multiplier.value += 1;
-      }
-      console.log(`Adding score for ${matchedTiles}(${baseScore}) matched tiles. Spirit: ${spirit}`);
-    }
-    resetMultiplier() {
-      this.multiplier.value = 1;
+      n(() => {
+        const fixedPoints = rules.placement + (cleared ? rules.clearBoardBonus : 0);
+        this.score.value += fixedPoints + matchPoints * this.multiplier.value;
+        this.multiplier.value = groupSizes.length ? Math.min(this.multiplier.value + 1, rules.maxMultiplier) : 1;
+      });
     }
   };
 
@@ -33213,11 +33491,11 @@
   var configModel = new ConfigModel();
   var configService = new ConfigService(configModel);
   var elementDistributionService = new ElementDistributionService();
-  var scoreService = new ScoreService();
   var rulesService = new RulesService();
+  var scoreService = new ScoreService(rulesService.rules.scoring);
   var dominoService = new DominoService(rulesService);
-  var gamePlayService = new GamePlayService(dominoService, scoreService, gameModel);
-  var gameFlowService = new GameFlowService(gamePlayService);
+  var gamePlayService = new GamePlayService(dominoService, scoreService, gameModel, rulesService.rules.matchSize);
+  var gameFlowService = new GameFlowService(gamePlayService, rulesService.rules.timing.gameOverDelayMs);
   var tileInteractionService = new TileInteractionService(gamePlayService);
   var tilePlayService = new TilePlayService(gamePlayService, tileInteractionService);
   function registerServices() {
@@ -33240,14 +33518,6 @@
     HexGrid: () => HexGrid
   });
 
-  // js/utils/EWUtils.ts
-  function rotationToDegrees(rotation) {
-    return (6 - rotation) * 60;
-  }
-  var EWUtils = {
-    rotationToDegrees
-  };
-
   // js/components/tile-data.ts
   var tile_data_exports = {};
   __export(tile_data_exports, {
@@ -33266,19 +33536,57 @@
   __export(tile_prefabs_exports, {
     TilePrefabs: () => TilePrefabs
   });
+
+  // js/utils/EWUtils.ts
+  function rotationToDegrees(rotation) {
+    return (6 - rotation) * 60;
+  }
+  var EWUtils = {
+    rotationToDegrees
+  };
+
+  // js/components/tile-prefabs.ts
   var TilePrefabs = class extends PrefabsBase {
     PrefabBinName() {
       return "Tiles.bin";
+    }
+    async start() {
+      const flow = serviceLocator.get(GameFlowService);
+      flow.tileStatus.value = "loading";
+      try {
+        await super.start();
+        for (const name of ["Placeholder", ...NATURE_TILES.map((tile) => tile.prefab)]) {
+          if (!this.prefabs.findByName(name).length) {
+            throw new Error(`tile-prefabs: missing ${name} in Tiles.bin`);
+          }
+        }
+        flow.tileStatus.value = "ready";
+      } catch (error) {
+        flow.tileStatus.value = "failed";
+        throw error;
+      }
+    }
+    spawnTile(kind, parent, direction2) {
+      const definition = NATURE_TILES.find((tile) => tile.id === kind);
+      const object = definition && this.spawn(definition.prefab);
+      if (!object) {
+        throw new Error(`tile-prefabs: cannot spawn ${kind}`);
+      }
+      object.parent = parent;
+      this.rotateTile(object, direction2);
+      return object;
+    }
+    rotateTile(object, direction2) {
+      object.setRotationLocal(quat_exports.fromEuler(quat_exports.create(), 0, EWUtils.rotationToDegrees(direction2), 0));
     }
   };
   __publicField(TilePrefabs, "TypeName", "tile-prefabs");
   __publicField(TilePrefabs, "InheritProperties", true);
 
   // js/components/hex-grid.ts
-  var tempQuat5 = quat_exports.create();
   var HexGrid = class extends Component3 {
     hexTiles = /* @__PURE__ */ new Map();
-    placeholderTiles = /* @__PURE__ */ new Map();
+    placeholders = [];
     get gamePlayService() {
       return serviceLocator.get(GamePlayService);
     }
@@ -33286,112 +33594,67 @@
       engine.registerComponent(TileData);
       engine.registerComponent(SelfDestruct);
     }
-    init() {
-      this.tilePrefabs = this.tilePrefabsObject.getComponent(TilePrefabs);
+    start() {
+      const prefabs = this.tilePrefabsObject?.getComponent(TilePrefabs);
+      if (!prefabs) {
+        throw new Error("hex-grid: missing TilePrefabs component");
+      }
+      this.tilePrefabs = prefabs;
     }
     onActivate() {
-      this.gamePlayService.onNewGame.add(this.onNewGame);
+      this.gamePlayService.onBoardCleared.add(this.clear);
       this.gamePlayService.onTilesChanged.add(this.onTilesChanged);
       this.gamePlayService.onPlaceholdersUpdated.add(this.onPlaceholdersUpdated);
       this.gamePlayService.onTilesRemoved.add(this.onTilesRemoved);
     }
     onDeactivate() {
-      this.gamePlayService.onNewGame.remove(this.onNewGame);
+      this.gamePlayService.onBoardCleared.remove(this.clear);
       this.gamePlayService.onTilesChanged.remove(this.onTilesChanged);
       this.gamePlayService.onPlaceholdersUpdated.remove(this.onPlaceholdersUpdated);
       this.gamePlayService.onTilesRemoved.remove(this.onTilesRemoved);
     }
-    onNewGame = () => {
-      this.hexTiles.forEach((tile) => {
-        if (tile && !tile.isDestroyed) {
-          tile.destroy();
+    clear = () => {
+      for (const object of [...this.hexTiles.values(), ...this.placeholders]) {
+        if (!object.isDestroyed) {
+          object.destroy();
         }
-      });
+      }
       this.hexTiles.clear();
-      this.placeholderTiles.forEach((tile) => {
-        if (tile && !tile.isDestroyed) {
-          tile.destroy();
-        }
-      });
-      this.placeholderTiles.clear();
+      this.placeholders.length = 0;
     };
     onPlaceholdersUpdated = () => {
-      this.placeholderTiles.forEach((tile) => {
-        if (tile && !tile.isDestroyed) {
-          tile.destroy();
+      for (const tile of this.gamePlayService.getAllPlaceholderTiles()) {
+        const object = this.tilePrefabs.spawn("Placeholder", null, false);
+        if (!object) {
+          throw new Error("hex-grid: cannot spawn Placeholder");
         }
-      });
-      this.placeholderTiles.clear();
-      const allTiles = this.gamePlayService.getAllPlaceholderTiles();
-      for (const tile of allTiles) {
-        const tileId = tile.id;
-        const newTile = this.tilePrefabs.spawn("Placeholder");
-        newTile.addComponent(TileData, { tileId });
-        newTile.resetPosition();
-        newTile.parent = this.object;
+        object.parent = this.object;
+        object.addComponent(TileData, { tileId: tile.id });
         const pos = tile.to2D();
-        newTile.setPositionLocal([pos.x, 0, pos.y]);
-        wlUtils.setActive(newTile, true);
-        if (this.gamePlayService.isBlockedPlaceholder(tileId)) {
-          const comps = wlUtils.getComponentsOfTypeRecursive(newTile, MeshComponent);
-          comps.forEach((comp) => {
-            comp.active = false;
-          });
-        }
-        this.placeholderTiles.set(tileId, newTile);
+        object.setPositionLocal([pos.x, 0, pos.y]);
+        wlUtils.setActive(object, true);
+        this.placeholders.push(object);
       }
     };
-    //TK: Maybe this should be changed in to tiles that are placed
-    // and tiles that are removed, and a separate event for when the placeholders are changed
-    onTilesChanged = (changedTileIds) => {
-      for (const tileId of changedTileIds) {
-        const existingTile = this.hexTiles.get(tileId);
-        if (existingTile && !existingTile.isDestroyed) {
-          existingTile.setScalingWorld([0, 0, 0]);
-          existingTile.addComponent(SelfDestruct, { delay: 500 });
-          this.hexTiles.delete(tileId);
+    onTilesChanged = (placed) => {
+      for (const piece of placed) {
+        const position = this.gamePlayService.getPlaceholder(piece.id)?.to2D();
+        if (!position) {
+          throw new Error(`hex-grid: missing cell ${piece.id}`);
         }
-        const tile = this.gamePlayService.getTile(tileId);
-        if (tile) {
-          let newTile;
-          if (tile.type === "placeholder") {
-            return;
-          } else {
-            const tileData = this.gamePlayService.getTileDataById(tileId);
-            if (tileData && tileData.type === "piece") {
-              const t2 = NATURE_TILES.find((nt) => nt.id === tileData.tileId);
-              if (!t2) {
-                console.error(`No tile definition found for tileId: ${tileId}`);
-                return;
-              }
-              newTile = this.tilePrefabs.spawn(t2.prefab);
-              const rotation = EWUtils.rotationToDegrees(tileData.rotation);
-              quat_exports.fromEuler(tempQuat5, 0, rotation, 0);
-              newTile.setRotationLocal(tempQuat5);
-            } else {
-              return;
-            }
-          }
-          newTile.addComponent(TileData, { tileId });
-          newTile.resetPosition();
-          newTile.parent = this.object;
-          const pos = tile.to2D();
-          newTile.setPositionLocal([pos.x, 0, pos.y]);
-          wlUtils.setActive(newTile, true);
-          this.hexTiles.set(tileId, newTile);
+        const previous = this.hexTiles.get(piece.id);
+        if (previous && !previous.isDestroyed) {
+          previous.destroy();
         }
+        const object = this.tilePrefabs.spawnTile(piece.tileId, this.object, piece.rotation);
+        object.addComponent(TileData, { tileId: piece.id });
+        object.setPositionLocal([position.x, 0, position.y]);
+        this.hexTiles.set(piece.id, object);
       }
     };
     onTilesRemoved = (matches2) => {
-      let delay = 0.05;
-      matches2.forEach((tileId) => {
-        const existingTile = this.hexTiles.get(tileId);
-        console.log(tileId);
-        if (existingTile && !existingTile.isDestroyed) {
-          existingTile.addComponent(SelfDestruct, { lifeTime: delay });
-          this.hexTiles.delete(tileId);
-          delay += 0.1;
-        }
+      matches2.forEach((id, index) => {
+        this.hexTiles.get(id)?.addComponent(SelfDestruct, { lifeTime: 0.05 + index * 0.1 });
       });
     };
   };
@@ -33456,7 +33719,7 @@
       this.gamePlayService.rotatePreviewTileClockwise();
     }
     onKeyDown = (event) => {
-      if (event.code !== "Space" || event.defaultPrevented) {
+      if (event.code !== "Space" || event.defaultPrevented || serviceLocator.get(GameFlowService).gameState.value !== "playing" /* Playing */) {
         return;
       }
       const target = event.target;
@@ -33527,29 +33790,29 @@
       this.cursorTarget.onUnhover.remove(this.onUnhover);
       this.cursorTarget.onClick.remove(this.onClick);
     }
-    onHover = (cursor) => {
+    onHover = (target, cursor) => {
       const tileData = this.object.getComponent(TileData);
       if (!tileData) {
         console.error("TileInteraction component requires a TileData component on the same object.");
         return;
       }
-      this.tileInteractionService.emitTileHover(tileData.tileId);
+      this.tileInteractionService.emitTileHover(tileData.tileId, cursor);
     };
-    onUnhover = (cursor) => {
+    onUnhover = (target, cursor) => {
       const tileData = this.object.getComponent(TileData);
       if (!tileData) {
         console.error("TileInteraction component requires a TileData component on the same object.");
         return;
       }
-      this.tileInteractionService.emitTileUnhover(tileData.tileId);
+      this.tileInteractionService.emitTileUnhover(tileData.tileId, cursor);
     };
-    onClick = (cursor) => {
+    onClick = (target, cursor) => {
       const tileData = this.object.getComponent(TileData);
       if (!tileData) {
         console.error("TileInteraction component requires a TileData component on the same object.");
         return;
       }
-      this.tileInteractionService.emitTileClick(tileData.tileId);
+      this.tileInteractionService.emitTileClick(tileData.tileId, cursor);
     };
   };
   __publicField(TileInteraction, "TypeName", "tile-interaction");
@@ -33593,61 +33856,45 @@
   __export(tile_preview_next_exports, {
     TilePreviewNext: () => TilePreviewNext
   });
-  var tempQuat6 = quat_exports.create();
   var TilePreviewNext = class extends Component3 {
-    previewTileObject;
-    previewMaterials;
-    get gamePlayService() {
+    tiles = [];
+    get gameplay() {
       return serviceLocator.get(GamePlayService);
     }
-    defaultScale = [1, 1, 1];
-    currentPos = vec3_exports.create();
     start() {
-      this.tilePrefabs = this.tilePrefabsObject.getComponent(TilePrefabs);
+      const prefabs = this.tilePrefabsObject?.getComponent(TilePrefabs);
+      if (!prefabs) {
+        throw new Error("tile-preview-next: missing TilePrefabs component");
+      }
+      this.tilePrefabs = prefabs;
     }
     onActivate() {
-      this.gamePlayService.onTilePreviewChanged.add(this.onTilePreviewChanged);
+      this.gameplay.onTilePreviewChanged.add(this.showPiece);
+      this.gameplay.onBoardCleared.add(this.clear);
+      this.gameplay.onGameOver.add(this.clear);
     }
     onDeactivate() {
-      this.gamePlayService.onTilePreviewChanged.remove(this.onTilePreviewChanged);
+      this.gameplay.onTilePreviewChanged.remove(this.showPiece);
+      this.gameplay.onBoardCleared.remove(this.clear);
+      this.gameplay.onGameOver.remove(this.clear);
     }
-    // private v = 0;
-    // update(dt: number) {
-    //     if (!this.previewTileObject) {
-    //         return;
-    //     }
-    //     this.currentPos[1] = Math.sin(this.v * 10) * 0.05 + 0.2;
-    //     this.previewTileObject!.setPositionLocal(this.currentPos);
-    //     this.v += dt;
-    // }
-    onTilePreviewChanged = (currentPiece, nextPiece) => {
-      if (this.object.childrenCount > 0) {
-        let children = [...this.object.children];
-        children.forEach((child) => {
-          if (!child.isDestroyed) {
-            child.destroy();
-          }
-        });
+    clear = () => {
+      for (const tile of this.tiles) {
+        tile.destroy();
       }
-      const t2 = NATURE_TILES.find((nt) => nt.id === nextPiece.first);
-      const tile1 = this.tilePrefabs.spawn(t2.prefab);
-      tile1.resetPosition();
-      tile1.parent = this.object;
-      const t22 = NATURE_TILES.find((nt) => nt.id === nextPiece.second);
-      const tile2 = this.tilePrefabs.spawn(t22.prefab);
-      tile2.resetPosition();
-      const x2D = 1 * Math.sqrt(3) * (1 + -1 / 2);
-      const y2D = 1 * (3 / 2) * -1;
-      tile2.translateLocal([x2D, 0, y2D]);
-      tile2.parent = this.object;
+      this.tiles = [];
     };
-    // private createPreviewTileObject() {
-    //     this.previewTileObject = this.tilePrefabs.spawn('Tile')!;
-    //     this.previewMaterials = this.previewTileObject.getComponent(TileMaterials)!;
-    //     this.previewTileObject.resetPosition();
-    //     this.previewTileObject.parent = this.object;
-    //     this.previewTileObject.setScalingWorld([0, 0, 0]);
-    // }
+    showPiece = (current, next) => {
+      this.clear();
+      const { x: x2, y: y2, z } = new HexagonTile(0, 0, 0).neighbors()[next.direction];
+      const offset2 = new HexagonTile(x2, y2, z).to2D();
+      this.tiles = [next.first, next.second].map((kind, index) => {
+        const tile = this.tilePrefabs.spawnTile(kind, this.object, next.direction);
+        const factor = index - 0.5;
+        tile.setPositionLocal([offset2.x * factor, 0, offset2.y * factor]);
+        return tile;
+      });
+    };
   };
   __publicField(TilePreviewNext, "TypeName", "tile-preview-next");
   __decorateClass([
@@ -33659,114 +33906,99 @@
   __export(tile_preview_exports, {
     TilePreview: () => TilePreview
   });
-  var tempQuat7 = quat_exports.create();
   var TilePreview = class extends Component3 {
-    previewTileObject1;
-    previewTileObject2;
-    hoveringTileId = null;
-    get gamePlayService() {
+    tiles = [];
+    positions = [vec3_exports.create(), vec3_exports.create()];
+    visible = false;
+    elapsed = 0;
+    unsubscribeHover;
+    get gameplay() {
       return serviceLocator.get(GamePlayService);
     }
-    get tileInteractionService() {
-      return serviceLocator.get(TileInteractionService);
-    }
-    defaultScale = [1, 1, 1];
-    currentPos1 = vec3_exports.create();
-    currentPos2 = vec3_exports.create();
     start() {
-      this.tilePrefabs = this.tilePrefabsObject.getComponent(TilePrefabs);
+      const prefabs = this.tilePrefabsObject?.getComponent(TilePrefabs);
+      if (!prefabs) {
+        throw new Error("tile-preview: missing TilePrefabs component");
+      }
+      this.tilePrefabs = prefabs;
     }
     onActivate() {
-      this.gamePlayService.onTilePreviewChanged.add(this.onTilePreviewChanged);
-      this.gamePlayService.onTileRotated.add(this.onTileRotated);
-      this.tileInteractionService.onTileHover.add(this.onTileHover);
-      this.tileInteractionService.onTileUnhover.add(this.onTileUnhover);
+      this.gameplay.onTilePreviewChanged.add(this.showPiece);
+      this.gameplay.onTileRotated.add(this.onRotated);
+      this.gameplay.onBoardCleared.add(this.clear);
+      this.gameplay.onGameOver.add(this.clear);
+      this.unsubscribeHover = serviceLocator.get(TileInteractionService).currentHoveredTile.subscribe(this.refresh);
     }
     onDeactivate() {
-      this.gamePlayService.onTilePreviewChanged.remove(this.onTilePreviewChanged);
-      this.gamePlayService.onTileRotated.remove(this.onTileRotated);
-      this.tileInteractionService.onTileHover.remove(this.onTileHover);
-      this.tileInteractionService.onTileUnhover.remove(this.onTileUnhover);
-    }
-    v = 0;
-    update(dt) {
-      if (!this.previewTileObject1 || !this.previewTileObject2) {
-        return;
-      }
-      this.currentPos1[1] = Math.sin(this.v * 5) * 0.2 + 0.25;
-      this.previewTileObject1.setPositionLocal(this.currentPos1);
-      this.currentPos2[1] = Math.sin(this.v * 5) * 0.2 + 0.25;
-      this.previewTileObject2.setPositionLocal(this.currentPos2);
-      this.v += dt;
-    }
-    onTilePreviewChanged = (currentPiece, nextPiece) => {
-      if (this.previewTileObject1 && !this.previewTileObject1.isDestroyed) {
-        this.previewTileObject1?.destroy();
-      }
-      if (this.previewTileObject2 && !this.previewTileObject2.isDestroyed) {
-        this.previewTileObject2?.destroy();
-      }
-      const t2 = NATURE_TILES.find((nt) => nt.id === currentPiece.first);
-      this.previewTileObject1 = this.tilePrefabs.spawn(t2.prefab);
-      this.previewTileObject1.resetPosition();
-      this.previewTileObject1.parent = this.object;
-      this.previewTileObject1.setScalingWorld([0, 0, 0]);
-      const t22 = NATURE_TILES.find((nt) => nt.id === currentPiece.second);
-      this.previewTileObject2 = this.tilePrefabs.spawn(t22.prefab);
-      this.previewTileObject2.resetPosition();
-      this.previewTileObject2.parent = this.object;
-      this.previewTileObject2.setScalingWorld([0, 0, 0]);
-      const rotation = EWUtils.rotationToDegrees(currentPiece.direction);
-      quat_exports.fromEuler(tempQuat7, 0, rotation, 0);
-      this.previewTileObject1.setRotationLocal(tempQuat7);
-      this.previewTileObject2.setRotationLocal(tempQuat7);
-    };
-    onTileRotated = (currentPiece) => {
-      if (!this.hoveringTileId) {
-        return;
-      }
-      const pos = this.gamePlayService.getTilePositions(this.hoveringTileId);
-      if (!pos) {
-        return;
-      }
-      this.currentPos2 = [pos[1].x, 0.4, pos[1].y];
-      this.previewTileObject2.setPositionLocal(this.currentPos2);
-      const rotation = EWUtils.rotationToDegrees(currentPiece.direction);
-      quat_exports.fromEuler(tempQuat7, 0, rotation, 0);
-      this.previewTileObject1.setRotationLocal(tempQuat7);
-      this.previewTileObject2.setRotationLocal(tempQuat7);
-    };
-    onTileHover = (tileId, tilePos) => {
-      this.engine.canvas.style.cursor = "none";
-      this.hoveringTileId = tileId;
-      if (!this.previewTileObject1 || !this.previewTileObject2) {
-        return;
-      }
-      const pos = this.gamePlayService.getTilePositions(tileId);
-      if (!pos) {
-        return;
-      }
-      this.previewTileObject1.setScalingLocal(this.defaultScale);
-      this.currentPos1 = [pos[0].x, 0.4, pos[0].y];
-      this.previewTileObject1.setPositionLocal(this.currentPos1);
-      this.currentPos2 = [pos[1].x, 0.4, pos[1].y];
-      this.previewTileObject2.setPositionLocal(this.currentPos2);
-      this.previewTileObject2.setScalingLocal(this.defaultScale);
-    };
-    onTileUnhover = (tileId) => {
+      this.gameplay.onTilePreviewChanged.remove(this.showPiece);
+      this.gameplay.onTileRotated.remove(this.onRotated);
+      this.gameplay.onBoardCleared.remove(this.clear);
+      this.gameplay.onGameOver.remove(this.clear);
+      this.unsubscribeHover?.();
       this.engine.canvas.style.cursor = "default";
-      this.hoveringTileId = null;
-      if (!this.previewTileObject1 || !this.previewTileObject2) {
+    }
+    update(dt) {
+      if (!this.visible) {
         return;
       }
-      this.previewTileObject1.setScalingWorld([0, 0, 0]);
-      this.previewTileObject2.setScalingWorld([0, 0, 0]);
+      this.elapsed += dt;
+      const height = Math.sin(this.elapsed * 5) * 0.2 + 0.25;
+      for (let i2 = 0; i2 < this.tiles.length; i2++) {
+        this.positions[i2][1] = height;
+        this.tiles[i2].setPositionLocal(this.positions[i2]);
+      }
+    }
+    clear = () => {
+      for (const tile of this.tiles) {
+        tile.destroy();
+      }
+      this.tiles = [];
+      this.visible = false;
+      this.engine.canvas.style.cursor = "default";
+    };
+    showPiece = (piece) => {
+      this.clear();
+      this.tiles = [piece.first, piece.second].map(
+        (kind) => this.tilePrefabs.spawnTile(kind, this.object, piece.direction)
+      );
+      this.refresh();
+    };
+    onRotated = (piece) => {
+      for (const tile of this.tiles) {
+        this.tilePrefabs.rotateTile(tile, piece.direction);
+      }
+      this.refresh();
+    };
+    refresh = () => {
+      const anchor = serviceLocator.get(TileInteractionService).currentHoveredTile.value;
+      const pair = anchor && this.gameplay.getPlacement(anchor.id);
+      this.visible = !!pair;
+      this.engine.canvas.style.cursor = pair ? "none" : anchor ? "not-allowed" : "default";
+      this.tiles.forEach((tile, index) => {
+        tile.setScalingLocal(pair ? [1, 1, 1] : [0, 0, 0]);
+        if (pair) {
+          const pos = pair[index].to2D();
+          vec3_exports.set(this.positions[index], pos.x, 0.25, pos.y);
+          tile.setPositionLocal(this.positions[index]);
+        }
+      });
     };
   };
   __publicField(TilePreview, "TypeName", "tile-preview");
   __decorateClass([
     property.object({ required: true })
   ], TilePreview.prototype, "tilePrefabsObject", 2);
+
+  // js/tiles.js
+  var tiles_exports = {};
+  __export(tiles_exports, {
+    default: () => tiles_default
+  });
+  function tiles_default(engine) {
+    engine.registerComponent(CursorTarget);
+    engine.registerComponent(TileInteraction);
+    engine.registerComponent(TileMaterials);
+  }
 
   // js/ui/GameServicesProvider.tsx
   var GameServicesProvider_exports = {};
@@ -33818,26 +34050,26 @@
     if (hex[0] === "#") {
       hex = hex.slice(1);
     }
-    let r2, g, b2, a2 = 1;
+    let r2, g2, b2, a2 = 1;
     if (hex.length === 3) {
       r2 = parseInt(hex[0] + hex[0], 16) / 255;
-      g = parseInt(hex[1] + hex[1], 16) / 255;
+      g2 = parseInt(hex[1] + hex[1], 16) / 255;
       b2 = parseInt(hex[2] + hex[2], 16) / 255;
     } else if (hex.length === 6) {
       r2 = parseInt(hex.slice(0, 2), 16) / 255;
-      g = parseInt(hex.slice(2, 4), 16) / 255;
+      g2 = parseInt(hex.slice(2, 4), 16) / 255;
       b2 = parseInt(hex.slice(4, 6), 16) / 255;
     } else if (hex.length === 8) {
       r2 = parseInt(hex.slice(0, 2), 16) / 255;
-      g = parseInt(hex.slice(2, 4), 16) / 255;
+      g2 = parseInt(hex.slice(2, 4), 16) / 255;
       b2 = parseInt(hex.slice(4, 6), 16) / 255;
       a2 = parseInt(hex.slice(6, 8), 16) / 255;
     } else {
       throw new Error("Invalid hex color format");
     }
-    out = out !== null && out !== void 0 ? out : new Float32Array([r2, g, b2, a2]);
+    out = out !== null && out !== void 0 ? out : new Float32Array([r2, g2, b2, a2]);
     out[0] = r2;
-    out[1] = g;
+    out[1] = g2;
     out[2] = b2;
     out[3] = a2;
     return out;
@@ -33953,8 +34185,8 @@
             if (192 == (e2 & 224))
               d2 += String.fromCharCode((e2 & 31) << 6 | f2);
             else {
-              var g = a2[b2++] & 63;
-              e2 = 224 == (e2 & 240) ? (e2 & 15) << 12 | f2 << 6 | g : (e2 & 7) << 18 | f2 << 12 | g << 6 | a2[b2++] & 63;
+              var g2 = a2[b2++] & 63;
+              e2 = 224 == (e2 & 240) ? (e2 & 15) << 12 | f2 << 6 | g2 : (e2 & 7) << 18 | f2 << 12 | g2 << 6 | a2[b2++] & 63;
               65536 > e2 ? d2 += String.fromCharCode(e2) : (e2 -= 65536, d2 += String.fromCharCode(55296 | e2 >> 10, 56320 | e2 & 1023));
             }
           } else
@@ -33962,7 +34194,7 @@
         }
         return d2;
       }
-      var ia, ja, A, C, ka, D, E2, la, ma;
+      var ia, ja, A, C, ka, D, E, la, ma;
       function na() {
         var a2 = fa.buffer;
         ia = a2;
@@ -33971,7 +34203,7 @@
         h2.HEAP32 = D = new Int32Array(a2);
         h2.HEAPU8 = A = new Uint8Array(a2);
         h2.HEAPU16 = ka = new Uint16Array(a2);
-        h2.HEAPU32 = E2 = new Uint32Array(a2);
+        h2.HEAPU32 = E = new Uint32Array(a2);
         h2.HEAPF32 = la = new Float32Array(a2);
         h2.HEAPF64 = ma = new Float64Array(a2);
       }
@@ -34095,10 +34327,10 @@
           b2 += Ga[A[a2++]];
         return b2;
       }
-      var O = [];
+      var O2 = [];
       function Ha() {
-        for (; O.length; ) {
-          var a2 = O.pop();
+        for (; O2.length; ) {
+          var a2 = O2.pop();
           a2.M.$ = false;
           a2["delete"]();
         }
@@ -34188,12 +34420,12 @@
         a2.forEach(function(k) {
           Ya[k] = b2;
         });
-        var e2 = Array(b2.length), f2 = [], g = 0;
+        var e2 = Array(b2.length), f2 = [], g2 = 0;
         b2.forEach((k, m2) => {
           R.hasOwnProperty(k) ? e2[m2] = R[k] : (f2.push(k), U.hasOwnProperty(k) || (U[k] = []), U[k].push(() => {
             e2[m2] = R[k];
-            ++g;
-            g === f2.length && d2(e2);
+            ++g2;
+            g2 === f2.length && d2(e2);
           }));
         });
         0 === f2.length && d2(e2);
@@ -34245,14 +34477,14 @@
       function bb(a2, b2) {
         h2.hasOwnProperty(a2) ? (L("Cannot register public name '" + a2 + "' twice"), ab(h2, a2, a2), h2.hasOwnProperty(void 0) && L("Cannot register multiple overloads of a function with the same number of arguments (undefined)!"), h2[a2].S[void 0] = b2) : h2[a2] = b2;
       }
-      function cb(a2, b2, c2, d2, e2, f2, g, k) {
+      function cb(a2, b2, c2, d2, e2, f2, g2, k) {
         this.name = a2;
         this.constructor = b2;
         this.X = c2;
         this.W = d2;
         this.R = e2;
         this.pa = f2;
-        this.ba = g;
+        this.ba = g2;
         this.na = k;
         this.ja = [];
       }
@@ -34359,39 +34591,39 @@
       function ob(a2, b2, c2, d2, e2) {
         var f2 = b2.length;
         2 > f2 && L("argTypes array size mismatch! Must at least get return value and 'this' types!");
-        var g = null !== b2[1] && null !== c2, k = false;
+        var g2 = null !== b2[1] && null !== c2, k = false;
         for (c2 = 1; c2 < b2.length; ++c2)
           if (null !== b2[c2] && void 0 === b2[c2].V) {
             k = true;
             break;
           }
-        var m2 = "void" !== b2[0].name, l2 = f2 - 2, n = Array(l2), p3 = [], r2 = [];
+        var m2 = "void" !== b2[0].name, l2 = f2 - 2, n2 = Array(l2), p2 = [], r2 = [];
         return function() {
           arguments.length !== l2 && L("function " + a2 + " called with " + arguments.length + " arguments, expected " + l2 + " args!");
           r2.length = 0;
-          p3.length = g ? 2 : 1;
-          p3[0] = e2;
-          if (g) {
-            var u = b2[1].toWireType(r2, this);
-            p3[1] = u;
+          p2.length = g2 ? 2 : 1;
+          p2[0] = e2;
+          if (g2) {
+            var u2 = b2[1].toWireType(r2, this);
+            p2[1] = u2;
           }
           for (var t2 = 0; t2 < l2; ++t2)
-            n[t2] = b2[t2 + 2].toWireType(r2, arguments[t2]), p3.push(n[t2]);
-          t2 = d2.apply(null, p3);
+            n2[t2] = b2[t2 + 2].toWireType(r2, arguments[t2]), p2.push(n2[t2]);
+          t2 = d2.apply(null, p2);
           if (k)
             Wa(r2);
           else
-            for (var y2 = g ? 1 : 2; y2 < b2.length; y2++) {
-              var B = 1 === y2 ? u : n[y2 - 2];
+            for (var y2 = g2 ? 1 : 2; y2 < b2.length; y2++) {
+              var B = 1 === y2 ? u2 : n2[y2 - 2];
               null !== b2[y2].V && b2[y2].V(B);
             }
-          u = m2 ? b2[0].fromWireType(t2) : void 0;
-          return u;
+          u2 = m2 ? b2[0].fromWireType(t2) : void 0;
+          return u2;
         };
       }
       function pb(a2, b2) {
         for (var c2 = [], d2 = 0; d2 < a2; d2++)
-          c2.push(E2[b2 + 4 * d2 >> 2]);
+          c2.push(E[b2 + 4 * d2 >> 2]);
         return c2;
       }
       function qb(a2) {
@@ -34435,7 +34667,7 @@
             return c2 ? function(d2) {
               return D[d2 >> 2];
             } : function(d2) {
-              return E2[d2 >> 2];
+              return E[d2 >> 2];
             };
           default:
             throw new TypeError("Unknown integer type: " + a2);
@@ -34484,8 +34716,8 @@
         for (var e2 = 0; e2 < a2.length; ++e2) {
           var f2 = a2.charCodeAt(e2);
           if (55296 <= f2 && 57343 >= f2) {
-            var g = a2.charCodeAt(++e2);
-            f2 = 65536 + ((f2 & 1023) << 10) | g & 1023;
+            var g2 = a2.charCodeAt(++e2);
+            f2 = 65536 + ((f2 & 1023) << 10) | g2 & 1023;
           }
           D[b2 >> 2] = f2;
           b2 += 4;
@@ -34516,7 +34748,7 @@
       }
       function Db(a2, b2) {
         for (var c2 = Array(a2), d2 = 0; d2 < a2; ++d2)
-          c2[d2] = La(E2[b2 + 4 * d2 >> 2], "parameter " + d2);
+          c2[d2] = La(E[b2 + 4 * d2 >> 2], "parameter " + d2);
         return c2;
       }
       var Eb = [], Fb = [null, [], []];
@@ -34548,7 +34780,7 @@
       h2.flushPendingDeletes = Ha;
       h2.setDelayFunction = function(a2) {
         P = a2;
-        O.length && P && P(Ha);
+        O2.length && P && P(Ha);
       };
       Sa = h2.InternalError = Da("InternalError");
       X.prototype.isAliasOf = function(a2) {
@@ -34584,8 +34816,8 @@
       X.prototype.deleteLater = function() {
         this.M.O || $a(this);
         this.M.$ && !this.M.aa && L("Object already scheduled for deletion");
-        O.push(this);
-        1 === O.length && P && P(Ha);
+        O2.push(this);
+        1 === O2.length && P && P(Ha);
         this.M.$ = true;
         return this;
       };
@@ -34633,13 +34865,13 @@
           var d2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(a2.charAt(c2++));
           var e2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(a2.charAt(c2++));
           var f2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(a2.charAt(c2++));
-          var g = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(a2.charAt(c2++));
+          var g2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(a2.charAt(c2++));
           d2 = d2 << 2 | e2 >> 4;
           e2 = (e2 & 15) << 4 | f2 >> 2;
-          var k = (f2 & 3) << 6 | g;
+          var k = (f2 & 3) << 6 | g2;
           b2 += String.fromCharCode(d2);
           64 !== f2 && (b2 += String.fromCharCode(e2));
-          64 !== g && (b2 += String.fromCharCode(k));
+          64 !== g2 && (b2 += String.fromCharCode(k));
         } while (c2 < a2.length);
         return b2;
       }, Jb = {
@@ -34650,10 +34882,10 @@
           a2 = N(a2);
           b2 = La(b2, "wrapper");
           c2 = M(c2);
-          var d2 = [].slice, e2 = b2.N, f2 = e2.X, g = e2.R.X, k = e2.R.constructor;
+          var d2 = [].slice, e2 = b2.N, f2 = e2.X, g2 = e2.R.X, k = e2.R.constructor;
           a2 = Ba(a2, function() {
             e2.R.ja.forEach(function(l2) {
-              if (this[l2] === g[l2])
+              if (this[l2] === g2[l2])
                 throw new Fa("Pure virtual function " + l2 + " must be implemented in JavaScript");
             }.bind(this));
             Object.defineProperty(this, "__parent", { value: f2 });
@@ -34663,12 +34895,12 @@
             this === f2 && L("Pass correct 'this' to __construct");
             var l2 = k.implement.apply(void 0, [this].concat(d2.call(arguments)));
             Ma(l2);
-            var n = l2.M;
+            var n2 = l2.M;
             l2.notifyOnDestruction();
-            n.aa = true;
-            Object.defineProperties(this, { M: { value: n } });
+            n2.aa = true;
+            Object.defineProperties(this, { M: { value: n2 } });
             T(this);
-            l2 = n.O;
+            l2 = n2.O;
             l2 = Ia(e2, l2);
             Q.hasOwnProperty(l2) ? L("Tried to register registered instance: " + l2) : Q[l2] = this;
           };
@@ -34687,36 +34919,36 @@
         j: function(a2) {
           var b2 = Va[a2];
           delete Va[a2];
-          var c2 = b2.fa, d2 = b2.W, e2 = b2.ia, f2 = e2.map((g) => g.ta).concat(e2.map((g) => g.za));
-          V([a2], f2, (g) => {
+          var c2 = b2.fa, d2 = b2.W, e2 = b2.ia, f2 = e2.map((g2) => g2.ta).concat(e2.map((g2) => g2.za));
+          V([a2], f2, (g2) => {
             var k = {};
             e2.forEach((m2, l2) => {
-              var n = g[l2], p3 = m2.ra, r2 = m2.sa, u = g[l2 + e2.length], t2 = m2.ya, y2 = m2.Aa;
-              k[m2.oa] = { read: (B) => n.fromWireType(p3(r2, B)), write: (B, ba) => {
+              var n2 = g2[l2], p2 = m2.ra, r2 = m2.sa, u2 = g2[l2 + e2.length], t2 = m2.ya, y2 = m2.Aa;
+              k[m2.oa] = { read: (B) => n2.fromWireType(p2(r2, B)), write: (B, ba) => {
                 var I = [];
                 t2(
                   y2,
                   B,
-                  u.toWireType(I, ba)
+                  u2.toWireType(I, ba)
                 );
                 Wa(I);
               } };
             });
             return [{ name: b2.name, fromWireType: function(m2) {
-              var l2 = {}, n;
-              for (n in k)
-                l2[n] = k[n].read(m2);
+              var l2 = {}, n2;
+              for (n2 in k)
+                l2[n2] = k[n2].read(m2);
               d2(m2);
               return l2;
             }, toWireType: function(m2, l2) {
-              for (var n in k)
-                if (!(n in l2))
-                  throw new TypeError('Missing field:  "' + n + '"');
-              var p3 = c2();
-              for (n in k)
-                k[n].write(p3, l2[n]);
-              null !== m2 && m2.push(d2, p3);
-              return p3;
+              for (var n2 in k)
+                if (!(n2 in l2))
+                  throw new TypeError('Missing field:  "' + n2 + '"');
+              var p2 = c2();
+              for (n2 in k)
+                k[n2].write(p2, l2[n2]);
+              null !== m2 && m2.push(d2, p2);
+              return p2;
             }, argPackAdvance: 8, readValueFromPointer: Xa, V: d2 }];
           });
         },
@@ -34727,14 +34959,14 @@
           b2 = N(b2);
           W(a2, {
             name: b2,
-            fromWireType: function(g) {
-              return !!g;
+            fromWireType: function(g2) {
+              return !!g2;
             },
-            toWireType: function(g, k) {
+            toWireType: function(g2, k) {
               return k ? d2 : e2;
             },
             argPackAdvance: 8,
-            readValueFromPointer: function(g) {
+            readValueFromPointer: function(g2) {
               if (1 === c2)
                 var k = ja;
               else if (2 === c2)
@@ -34743,20 +34975,20 @@
                 k = D;
               else
                 throw new TypeError("Unknown boolean type size: " + b2);
-              return this.fromWireType(k[g >> f2]);
+              return this.fromWireType(k[g2 >> f2]);
             },
             V: null
           });
         },
-        f: function(a2, b2, c2, d2, e2, f2, g, k, m2, l2, n, p3, r2) {
-          n = N(n);
+        f: function(a2, b2, c2, d2, e2, f2, g2, k, m2, l2, n2, p2, r2) {
+          n2 = N(n2);
           f2 = Z(e2, f2);
-          k && (k = Z(g, k));
+          k && (k = Z(g2, k));
           l2 && (l2 = Z(m2, l2));
-          r2 = Z(p3, r2);
-          var u = Aa(n);
-          bb(u, function() {
-            nb("Cannot construct " + n + " due to unbound types", [d2]);
+          r2 = Z(p2, r2);
+          var u2 = Aa(n2);
+          bb(u2, function() {
+            nb("Cannot construct " + n2 + " due to unbound types", [d2]);
           });
           V([a2, b2, c2], d2 ? [d2] : [], function(t2) {
             t2 = t2[0];
@@ -34765,46 +34997,46 @@
               var B = y2.X;
             } else
               B = X.prototype;
-            t2 = Ba(u, function() {
+            t2 = Ba(u2, function() {
               if (Object.getPrototypeOf(this) !== ba)
-                throw new K("Use 'new' to construct " + n);
+                throw new K("Use 'new' to construct " + n2);
               if (void 0 === I.Y)
-                throw new K(n + " has no accessible constructor");
+                throw new K(n2 + " has no accessible constructor");
               var kb = I.Y[arguments.length];
               if (void 0 === kb)
-                throw new K("Tried to invoke ctor of " + n + " with invalid number of parameters (" + arguments.length + ") - expected (" + Object.keys(I.Y).toString() + ") parameters instead!");
+                throw new K("Tried to invoke ctor of " + n2 + " with invalid number of parameters (" + arguments.length + ") - expected (" + Object.keys(I.Y).toString() + ") parameters instead!");
               return kb.apply(this, arguments);
             });
             var ba = Object.create(B, { constructor: { value: t2 } });
             t2.prototype = ba;
-            var I = new cb(n, t2, ba, r2, y2, f2, k, l2);
-            y2 = new Y(n, I, true, false);
-            B = new Y(n + "*", I, false, false);
-            var lb = new Y(n + " const*", I, false, true);
+            var I = new cb(n2, t2, ba, r2, y2, f2, k, l2);
+            y2 = new Y(n2, I, true, false);
+            B = new Y(n2 + "*", I, false, false);
+            var lb = new Y(n2 + " const*", I, false, true);
             Qa[a2] = {
               pointerType: B,
               la: lb
             };
-            ib(u, t2);
+            ib(u2, t2);
             return [y2, B, lb];
           });
         },
-        d: function(a2, b2, c2, d2, e2, f2, g) {
+        d: function(a2, b2, c2, d2, e2, f2, g2) {
           var k = pb(c2, d2);
           b2 = N(b2);
           f2 = Z(e2, f2);
           V([], [a2], function(m2) {
             function l2() {
-              nb("Cannot call " + n + " due to unbound types", k);
+              nb("Cannot call " + n2 + " due to unbound types", k);
             }
             m2 = m2[0];
-            var n = m2.name + "." + b2;
+            var n2 = m2.name + "." + b2;
             b2.startsWith("@@") && (b2 = Symbol[b2.substring(2)]);
-            var p3 = m2.N.constructor;
-            void 0 === p3[b2] ? (l2.Z = c2 - 1, p3[b2] = l2) : (ab(p3, b2, n), p3[b2].S[c2 - 1] = l2);
+            var p2 = m2.N.constructor;
+            void 0 === p2[b2] ? (l2.Z = c2 - 1, p2[b2] = l2) : (ab(p2, b2, n2), p2[b2].S[c2 - 1] = l2);
             V([], k, function(r2) {
-              r2 = ob(n, [r2[0], null].concat(r2.slice(1)), null, f2, g);
-              void 0 === p3[b2].S ? (r2.Z = c2 - 1, p3[b2] = r2) : p3[b2].S[c2 - 1] = r2;
+              r2 = ob(n2, [r2[0], null].concat(r2.slice(1)), null, f2, g2);
+              void 0 === p2[b2].S ? (r2.Z = c2 - 1, p2[b2] = r2) : p2[b2].S[c2 - 1] = r2;
               return [];
             });
             return [];
@@ -34812,7 +35044,7 @@
         },
         p: function(a2, b2, c2, d2, e2, f2) {
           0 < b2 || x2();
-          var g = pb(
+          var g2 = pb(
             b2,
             c2
           );
@@ -34824,9 +35056,9 @@
             if (void 0 !== k.N.Y[b2 - 1])
               throw new K("Cannot register multiple constructors with identical number of parameters (" + (b2 - 1) + ") for class '" + k.name + "'! Overload resolution is currently only performed using the parameter count, not actual type info!");
             k.N.Y[b2 - 1] = () => {
-              nb("Cannot construct " + k.name + " due to unbound types", g);
+              nb("Cannot construct " + k.name + " due to unbound types", g2);
             };
-            V([], g, function(l2) {
+            V([], g2, function(l2) {
               l2.splice(1, 0, null);
               k.N.Y[b2 - 1] = ob(m2, l2, null, e2, f2);
               return [];
@@ -34834,22 +35066,22 @@
             return [];
           });
         },
-        a: function(a2, b2, c2, d2, e2, f2, g, k) {
+        a: function(a2, b2, c2, d2, e2, f2, g2, k) {
           var m2 = pb(c2, d2);
           b2 = N(b2);
           f2 = Z(e2, f2);
           V([], [a2], function(l2) {
-            function n() {
-              nb("Cannot call " + p3 + " due to unbound types", m2);
+            function n2() {
+              nb("Cannot call " + p2 + " due to unbound types", m2);
             }
             l2 = l2[0];
-            var p3 = l2.name + "." + b2;
+            var p2 = l2.name + "." + b2;
             b2.startsWith("@@") && (b2 = Symbol[b2.substring(2)]);
             k && l2.N.ja.push(b2);
-            var r2 = l2.N.X, u = r2[b2];
-            void 0 === u || void 0 === u.S && u.className !== l2.name && u.Z === c2 - 2 ? (n.Z = c2 - 2, n.className = l2.name, r2[b2] = n) : (ab(r2, b2, p3), r2[b2].S[c2 - 2] = n);
+            var r2 = l2.N.X, u2 = r2[b2];
+            void 0 === u2 || void 0 === u2.S && u2.className !== l2.name && u2.Z === c2 - 2 ? (n2.Z = c2 - 2, n2.className = l2.name, r2[b2] = n2) : (ab(r2, b2, p2), r2[b2].S[c2 - 2] = n2);
             V([], m2, function(t2) {
-              t2 = ob(p3, t2, l2, f2, g);
+              t2 = ob(p2, t2, l2, f2, g2);
               void 0 === r2[b2].S ? (t2.Z = c2 - 2, r2[b2] = t2) : r2[b2].S[c2 - 2] = t2;
               return [];
             });
@@ -34884,8 +35116,8 @@
           e2 = Za(c2);
           var f2 = (k) => k;
           if (0 === d2) {
-            var g = 32 - 8 * c2;
-            f2 = (k) => k << g >>> g;
+            var g2 = 32 - 8 * c2;
+            f2 = (k) => k << g2 >>> g2;
           }
           c2 = b2.includes("unsigned") ? function(k, m2) {
             return m2 >>> 0;
@@ -34897,8 +35129,8 @@
         b: function(a2, b2, c2) {
           function d2(f2) {
             f2 >>= 2;
-            var g = E2;
-            return new e2(ia, g[f2 + 1], g[f2]);
+            var g2 = E;
+            return new e2(ia, g2[f2 + 1], g2[f2]);
           }
           var e2 = [Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array][b2];
           c2 = N(c2);
@@ -34908,17 +35140,17 @@
           b2 = N(b2);
           var c2 = "std::string" === b2;
           W(a2, { name: b2, fromWireType: function(d2) {
-            var e2 = E2[d2 >> 2], f2 = d2 + 4;
+            var e2 = E[d2 >> 2], f2 = d2 + 4;
             if (c2)
-              for (var g = f2, k = 0; k <= e2; ++k) {
+              for (var g2 = f2, k = 0; k <= e2; ++k) {
                 var m2 = f2 + k;
                 if (k == e2 || 0 == A[m2]) {
-                  g = g ? z(A, g, m2 - g) : "";
+                  g2 = g2 ? z(A, g2, m2 - g2) : "";
                   if (void 0 === l2)
-                    var l2 = g;
+                    var l2 = g2;
                   else
-                    l2 += String.fromCharCode(0), l2 += g;
-                  g = m2 + 1;
+                    l2 += String.fromCharCode(0), l2 += g2;
+                  g2 = m2 + 1;
                 }
               }
             else {
@@ -34931,9 +35163,9 @@
             return l2;
           }, toWireType: function(d2, e2) {
             e2 instanceof ArrayBuffer && (e2 = new Uint8Array(e2));
-            var f2, g = "string" == typeof e2;
-            g || e2 instanceof Uint8Array || e2 instanceof Uint8ClampedArray || e2 instanceof Int8Array || L("Cannot pass non-string to std::string");
-            if (c2 && g) {
+            var f2, g2 = "string" == typeof e2;
+            g2 || e2 instanceof Uint8Array || e2 instanceof Uint8ClampedArray || e2 instanceof Int8Array || L("Cannot pass non-string to std::string");
+            if (c2 && g2) {
               var k = 0;
               for (f2 = 0; f2 < e2.length; ++f2) {
                 var m2 = e2.charCodeAt(f2);
@@ -34944,49 +35176,49 @@
               f2 = e2.length;
             k = Ib(4 + f2 + 1);
             m2 = k + 4;
-            E2[k >> 2] = f2;
-            if (c2 && g) {
-              if (g = m2, m2 = f2 + 1, f2 = A, 0 < m2) {
-                m2 = g + m2 - 1;
+            E[k >> 2] = f2;
+            if (c2 && g2) {
+              if (g2 = m2, m2 = f2 + 1, f2 = A, 0 < m2) {
+                m2 = g2 + m2 - 1;
                 for (var l2 = 0; l2 < e2.length; ++l2) {
-                  var n = e2.charCodeAt(l2);
-                  if (55296 <= n && 57343 >= n) {
-                    var p3 = e2.charCodeAt(++l2);
-                    n = 65536 + ((n & 1023) << 10) | p3 & 1023;
+                  var n2 = e2.charCodeAt(l2);
+                  if (55296 <= n2 && 57343 >= n2) {
+                    var p2 = e2.charCodeAt(++l2);
+                    n2 = 65536 + ((n2 & 1023) << 10) | p2 & 1023;
                   }
-                  if (127 >= n) {
-                    if (g >= m2)
+                  if (127 >= n2) {
+                    if (g2 >= m2)
                       break;
-                    f2[g++] = n;
+                    f2[g2++] = n2;
                   } else {
-                    if (2047 >= n) {
-                      if (g + 1 >= m2)
+                    if (2047 >= n2) {
+                      if (g2 + 1 >= m2)
                         break;
-                      f2[g++] = 192 | n >> 6;
+                      f2[g2++] = 192 | n2 >> 6;
                     } else {
-                      if (65535 >= n) {
-                        if (g + 2 >= m2)
+                      if (65535 >= n2) {
+                        if (g2 + 2 >= m2)
                           break;
-                        f2[g++] = 224 | n >> 12;
+                        f2[g2++] = 224 | n2 >> 12;
                       } else {
-                        if (g + 3 >= m2)
+                        if (g2 + 3 >= m2)
                           break;
-                        f2[g++] = 240 | n >> 18;
-                        f2[g++] = 128 | n >> 12 & 63;
+                        f2[g2++] = 240 | n2 >> 18;
+                        f2[g2++] = 128 | n2 >> 12 & 63;
                       }
-                      f2[g++] = 128 | n >> 6 & 63;
+                      f2[g2++] = 128 | n2 >> 6 & 63;
                     }
-                    f2[g++] = 128 | n & 63;
+                    f2[g2++] = 128 | n2 & 63;
                   }
                 }
-                f2[g] = 0;
+                f2[g2] = 0;
               }
-            } else if (g)
-              for (g = 0; g < f2; ++g)
-                l2 = e2.charCodeAt(g), 255 < l2 && (S2(m2), L("String has UTF-16 code units that do not fit in 8 bits")), A[m2 + g] = l2;
+            } else if (g2)
+              for (g2 = 0; g2 < f2; ++g2)
+                l2 = e2.charCodeAt(g2), 255 < l2 && (S2(m2), L("String has UTF-16 code units that do not fit in 8 bits")), A[m2 + g2] = l2;
             else
-              for (g = 0; g < f2; ++g)
-                A[m2 + g] = e2[g];
+              for (g2 = 0; g2 < f2; ++g2)
+                A[m2 + g2] = e2[g2];
             null !== d2 && d2.push(S2, k);
             return k;
           }, argPackAdvance: 8, readValueFromPointer: Xa, V: function(d2) {
@@ -34999,25 +35231,25 @@
             var d2 = tb;
             var e2 = ub;
             var f2 = vb;
-            var g = () => ka;
+            var g2 = () => ka;
             var k = 1;
           } else
-            4 === b2 && (d2 = wb, e2 = xb, f2 = yb, g = () => E2, k = 2);
+            4 === b2 && (d2 = wb, e2 = xb, f2 = yb, g2 = () => E, k = 2);
           W(a2, { name: c2, fromWireType: function(m2) {
-            for (var l2 = E2[m2 >> 2], n = g(), p3, r2 = m2 + 4, u = 0; u <= l2; ++u) {
-              var t2 = m2 + 4 + u * b2;
-              if (u == l2 || 0 == n[t2 >> k])
-                r2 = d2(r2, t2 - r2), void 0 === p3 ? p3 = r2 : (p3 += String.fromCharCode(0), p3 += r2), r2 = t2 + b2;
+            for (var l2 = E[m2 >> 2], n2 = g2(), p2, r2 = m2 + 4, u2 = 0; u2 <= l2; ++u2) {
+              var t2 = m2 + 4 + u2 * b2;
+              if (u2 == l2 || 0 == n2[t2 >> k])
+                r2 = d2(r2, t2 - r2), void 0 === p2 ? p2 = r2 : (p2 += String.fromCharCode(0), p2 += r2), r2 = t2 + b2;
             }
             S2(m2);
-            return p3;
+            return p2;
           }, toWireType: function(m2, l2) {
             "string" != typeof l2 && L("Cannot pass non-string to C++ string type " + c2);
-            var n = f2(l2), p3 = Ib(4 + n + b2);
-            E2[p3 >> 2] = n >> k;
-            e2(l2, p3 + 4, n + b2);
-            null !== m2 && m2.push(S2, p3);
-            return p3;
+            var n2 = f2(l2), p2 = Ib(4 + n2 + b2);
+            E[p2 >> 2] = n2 >> k;
+            e2(l2, p2 + 4, n2 + b2);
+            null !== m2 && m2.push(S2, p2);
+            return p2;
           }, argPackAdvance: 8, readValueFromPointer: Xa, V: function(m2) {
             S2(m2);
           } });
@@ -35025,8 +35257,8 @@
         k: function(a2, b2, c2, d2, e2, f2) {
           Va[a2] = { name: N(b2), fa: Z(c2, d2), W: Z(e2, f2), ia: [] };
         },
-        h: function(a2, b2, c2, d2, e2, f2, g, k, m2, l2) {
-          Va[a2].ia.push({ oa: N(b2), ta: c2, ra: Z(d2, e2), sa: f2, za: g, ya: Z(k, m2), Aa: l2 });
+        h: function(a2, b2, c2, d2, e2, f2, g2, k, m2, l2) {
+          Va[a2].ia.push({ oa: N(b2), ta: c2, ra: Z(d2, e2), sa: f2, za: g2, ya: Z(k, m2), Aa: l2 });
         },
         C: function(a2, b2) {
           b2 = N(b2);
@@ -35045,7 +35277,7 @@
           b2 = M(b2);
           c2 = Ab(c2);
           var f2 = [];
-          E2[d2 >> 2] = Ea(f2);
+          E[d2 >> 2] = Ea(f2);
           return a2(b2, c2, f2, e2);
         },
         t: function(a2, b2, c2, d2) {
@@ -35057,24 +35289,24 @@
         g: qb,
         m: function(a2, b2) {
           var c2 = Db(a2, b2), d2 = c2[0];
-          b2 = d2.name + "_$" + c2.slice(1).map(function(g) {
-            return g.name;
+          b2 = d2.name + "_$" + c2.slice(1).map(function(g2) {
+            return g2.name;
           }).join("_") + "$";
           var e2 = Eb[b2];
           if (void 0 !== e2)
             return e2;
           var f2 = Array(a2 - 1);
-          e2 = Cb((g, k, m2, l2) => {
-            for (var n = 0, p3 = 0; p3 < a2 - 1; ++p3)
-              f2[p3] = c2[p3 + 1].readValueFromPointer(l2 + n), n += c2[p3 + 1].argPackAdvance;
-            g = g[k].apply(
-              g,
+          e2 = Cb((g2, k, m2, l2) => {
+            for (var n2 = 0, p2 = 0; p2 < a2 - 1; ++p2)
+              f2[p2] = c2[p2 + 1].readValueFromPointer(l2 + n2), n2 += c2[p2 + 1].argPackAdvance;
+            g2 = g2[k].apply(
+              g2,
               f2
             );
-            for (p3 = 0; p3 < a2 - 1; ++p3)
-              c2[p3 + 1].ma && c2[p3 + 1].ma(f2[p3]);
+            for (p2 = 0; p2 < a2 - 1; ++p2)
+              c2[p2 + 1].ma && c2[p2 + 1].ma(f2[p2]);
             if (!d2.va)
-              return d2.toWireType(m2, g);
+              return d2.toWireType(m2, g2);
           });
           return Eb[b2] = e2;
         },
@@ -35109,7 +35341,7 @@
                 na();
                 var f2 = 1;
                 break a;
-              } catch (g) {
+              } catch (g2) {
               }
               f2 = void 0;
             }
@@ -35126,15 +35358,15 @@
         },
         y: function(a2, b2, c2, d2) {
           for (var e2 = 0, f2 = 0; f2 < c2; f2++) {
-            var g = E2[b2 >> 2], k = E2[b2 + 4 >> 2];
+            var g2 = E[b2 >> 2], k = E[b2 + 4 >> 2];
             b2 += 8;
             for (var m2 = 0; m2 < k; m2++) {
-              var l2 = A[g + m2], n = Fb[a2];
-              0 === l2 || 10 === l2 ? ((1 === a2 ? ea : v2)(z(n, 0)), n.length = 0) : n.push(l2);
+              var l2 = A[g2 + m2], n2 = Fb[a2];
+              0 === l2 || 10 === l2 ? ((1 === a2 ? ea : v2)(z(n2, 0)), n2.length = 0) : n2.push(l2);
             }
             e2 += k;
           }
-          E2[d2 >> 2] = e2;
+          E[d2 >> 2] = e2;
           return 0;
         }
       };
@@ -36177,73 +36409,73 @@
     RayCastMode2[RayCastMode2["AlwaysCollider"] = 1] = "AlwaysCollider";
     RayCastMode2[RayCastMode2["AlwaysPhysX"] = 2] = "AlwaysPhysX";
   })(RayCastMode || (RayCastMode = {}));
-  function applyLayoutToSceneGraph(n, context, force) {
+  function applyLayoutToSceneGraph(n2, context, force) {
     var _a12, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p;
-    if (!force && !n.dirty && !n.node.hasNewLayout())
+    if (!force && !n2.dirty && !n2.node.hasNewLayout())
       return;
-    n.node.markLayoutSeen();
-    if ((_a12 = n.object) === null || _a12 === void 0 ? void 0 : _a12.isDestroyed)
-      n.object = null;
-    const o2 = (_b = n.object) !== null && _b !== void 0 ? _b : (() => {
+    n2.node.markLayoutSeen();
+    if ((_a12 = n2.object) === null || _a12 === void 0 ? void 0 : _a12.isDestroyed)
+      n2.object = null;
+    const o2 = (_b = n2.object) !== null && _b !== void 0 ? _b : (() => {
       var _a13, _b2, _c2, _d2;
-      if ((_b2 = (_a13 = n.parent) === null || _a13 === void 0 ? void 0 : _a13.object) === null || _b2 === void 0 ? void 0 : _b2.isDestroyed)
-        n.parent.object = null;
-      const o3 = context.comp.engine.scene.addObject((_d2 = (_c2 = n.parent) === null || _c2 === void 0 ? void 0 : _c2.object) !== null && _d2 !== void 0 ? _d2 : context.comp.object);
+      if ((_b2 = (_a13 = n2.parent) === null || _a13 === void 0 ? void 0 : _a13.object) === null || _b2 === void 0 ? void 0 : _b2.isDestroyed)
+        n2.parent.object = null;
+      const o3 = context.comp.engine.scene.addObject((_d2 = (_c2 = n2.parent) === null || _c2 === void 0 ? void 0 : _c2.object) !== null && _d2 !== void 0 ? _d2 : context.comp.object);
       return o3;
     })();
-    n.object = o2;
-    o2.parent = (_d = (_c = n.parent) === null || _c === void 0 ? void 0 : _c.object) !== null && _d !== void 0 ? _d : (_e = context === null || context === void 0 ? void 0 : context.comp) === null || _e === void 0 ? void 0 : _e.object;
+    n2.object = o2;
+    o2.parent = (_d = (_c = n2.parent) === null || _c === void 0 ? void 0 : _c.object) !== null && _d !== void 0 ? _d : (_e = context === null || context === void 0 ? void 0 : context.comp) === null || _e === void 0 ? void 0 : _e.object;
     o2.resetPositionRotation();
     o2.resetScaling();
-    if (n.tag === "text3d") {
-      applyTextLayout(n, o2, context);
+    if (n2.tag === "text3d") {
+      applyTextLayout(n2, o2, context);
     } else {
       if (context && context.comp && context.comp.scaling) {
-        setPositionLeft(o2, n, context.comp.scaling);
+        setPositionLeft(o2, n2, context.comp.scaling);
       }
     }
-    if (n.tag === "mesh" || n.tag === "roundedRectangle" || n.tag === "nineSlice") {
+    if (n2.tag === "mesh" || n2.tag === "roundedRectangle" || n2.tag === "nineSlice") {
       const child = (_f = o2.findByNameDirect("mesh")[0]) !== null && _f !== void 0 ? _f : (() => {
         const child2 = context.comp.engine.scene.addObject(o2);
         child2.name = "mesh";
         return child2;
       })();
-      let sw = n.node.getComputedWidth() * context.comp.scaling[0];
-      let sh = n.node.getComputedHeight() * context.comp.scaling[1];
+      let sw = n2.node.getComputedWidth() * context.comp.scaling[0];
+      let sh = n2.node.getComputedHeight() * context.comp.scaling[1];
       if (isNaN(sw) || isNaN(sh)) {
         sw = 0;
         sh = 0;
       }
-      const transforms = computeMeshChildTransforms(sw, sh, n.props.z, n.tag);
+      const transforms = computeMeshChildTransforms(sw, sh, n2.props.z, n2.tag);
       const m2 = (_g = child.getComponent("mesh")) !== null && _g !== void 0 ? _g : child.addComponent("mesh", {});
-      m2.material = n.props.material;
+      m2.material = n2.props.material;
       let mesh = m2.mesh;
-      if (n.tag === "roundedRectangle") {
-        const p3 = buildRoundedRectangleMeshProps(n.props, sw, sh, context.comp.scaling);
+      if (n2.tag === "roundedRectangle") {
+        const p2 = buildRoundedRectangleMeshProps(n2.props, sw, sh, context.comp.scaling);
         const props = (_h = m2.roundedRectangleProps) !== null && _h !== void 0 ? _h : {};
-        const needsUpdate = !propsEqual(props, p3);
-        const borderSize = ((_j = n.props.borderSize) !== null && _j !== void 0 ? _j : 0) * context.comp.scaling[0];
+        const needsUpdate = !propsEqual(props, p2);
+        const borderSize = ((_j = n2.props.borderSize) !== null && _j !== void 0 ? _j : 0) * context.comp.scaling[0];
         if (needsUpdate) {
-          mesh = roundedRectangle(context.comp.engine, p3.sw, p3.sh, p3.rounding, p3.resolution, {
-            tl: p3.tl,
-            tr: p3.tr,
-            bl: p3.bl,
-            br: p3.br
+          mesh = roundedRectangle(context.comp.engine, p2.sw, p2.sh, p2.rounding, p2.resolution, {
+            tl: p2.tl,
+            tr: p2.tr,
+            bl: p2.bl,
+            br: p2.br
           }, mesh);
-          m2.roundedRectangleProps = p3;
+          m2.roundedRectangleProps = p2;
         }
         const oldBorderSize = (_k = m2.borderSize) !== null && _k !== void 0 ? _k : 0;
         const needsBorderMeshUpdate = oldBorderSize != borderSize;
         const bm = (_l = child.getComponent("mesh", 1)) !== null && _l !== void 0 ? _l : child.addComponent("mesh", {});
         bm.active = borderSize != 0;
-        bm.material = n.props.borderMaterial;
+        bm.material = n2.props.borderMaterial;
         if (needsBorderMeshUpdate) {
           if (borderSize != 0) {
-            bm.mesh = roundedRectangleOutline(context.comp.engine, p3.sw, p3.sh, p3.rounding, p3.resolution, borderSize, {
-              tl: p3.tl,
-              tr: p3.tr,
-              bl: p3.bl,
-              br: p3.br
+            bm.mesh = roundedRectangleOutline(context.comp.engine, p2.sw, p2.sh, p2.rounding, p2.resolution, borderSize, {
+              tl: p2.tl,
+              tr: p2.tr,
+              bl: p2.bl,
+              br: p2.br
             }, bm.mesh);
             m2.borderSize = borderSize;
           }
@@ -36251,13 +36483,13 @@
         child.setPositionLocal(transforms.position);
         if (transforms.resetScaling)
           child.resetScaling();
-      } else if (n.tag === "nineSlice") {
-        const p3 = buildNineSliceProps(n.props, sw, sh, context.comp.scaling);
+      } else if (n2.tag === "nineSlice") {
+        const p2 = buildNineSliceProps(n2.props, sw, sh, context.comp.scaling);
         const props = (_m = m2.nineSliceProps) !== null && _m !== void 0 ? _m : {};
-        const needsUpdate = !propsEqual(props, p3);
+        const needsUpdate = !propsEqual(props, p2);
         if (needsUpdate) {
-          mesh = nineSlice(context.comp.engine, p3.sw, p3.sh, p3.borderSize, p3.borderTextureSize, mesh);
-          m2.nineSliceProps = p3;
+          mesh = nineSlice(context.comp.engine, p2.sw, p2.sh, p2.borderSize, p2.borderTextureSize, mesh);
+          m2.nineSliceProps = p2;
         }
         child.setPositionLocal(transforms.position);
         if (transforms.resetScaling)
@@ -36267,12 +36499,12 @@
         if (transforms.scaling)
           child.setScalingLocal(transforms.scaling);
       }
-      m2.mesh = (_o = n.props.mesh) !== null && _o !== void 0 ? _o : mesh;
+      m2.mesh = (_o = n2.props.mesh) !== null && _o !== void 0 ? _o : mesh;
     }
-    (_p = n.children) === null || _p === void 0 ? void 0 : _p.forEach((c2) => {
+    (_p = n2.children) === null || _p === void 0 ? void 0 : _p.forEach((c2) => {
       applyLayoutToSceneGraph(c2, context, force);
       if (c2.object && !c2.object.isDestroyed) {
-        c2.object.parent = n.object;
+        c2.object.parent = n2.object;
       }
     });
   }
@@ -36333,21 +36565,21 @@
   function applyToYogaNode(tag, node, props, wrapper, ctx) {
     var _a12, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
     if (tag === "text3d") {
-      const p3 = props;
+      const p2 = props;
       let t2 = (_a12 = wrapper.object) === null || _a12 === void 0 ? void 0 : _a12.getComponent(TextComponent);
       if (!t2) {
-        wrapper.props.text = p3.text;
-        wrapper.props.textAlign = p3.textAlign;
-        wrapper.props.textWrap = p3.textWrap;
-        wrapper.props.material = p3.material;
-        wrapper.props.textEffect = p3.textEffect;
-        wrapper.props.textEffectOffset = p3.textEffectOffset;
-        wrapper.props.textEffectColor = p3.textEffectColor;
+        wrapper.props.text = p2.text;
+        wrapper.props.textAlign = p2.textAlign;
+        wrapper.props.textWrap = p2.textWrap;
+        wrapper.props.material = p2.material;
+        wrapper.props.textEffect = p2.textEffect;
+        wrapper.props.textEffectOffset = p2.textEffectOffset;
+        wrapper.props.textEffectColor = p2.textEffectColor;
         applyLayoutToSceneGraph(wrapper, ctx, true);
         t2 = (_b = wrapper.object) === null || _b === void 0 ? void 0 : _b.getComponent(TextComponent);
       }
-      if (t2.text !== p3.text) {
-        t2.text = p3.text;
+      if (t2.text !== p2.text) {
+        t2.text = p2.text;
         node.markDirty();
       }
       node.setWidth(props.width);
@@ -36705,8 +36937,8 @@
       console.log(prefix + node.tag, `{${yn.getComputedLeft()}, ${yn.getComputedTop()}, ${yn.getComputedWidth()}, ${yn.getComputedHeight()}}`, node.props);
       if (!node.children)
         return;
-      for (let n of node.children) {
-        this.printTree(n, prefix + "--");
+      for (let n2 of node.children) {
+        this.printTree(n2, prefix + "--");
       }
     }
     computeUIBounds() {
@@ -37016,8 +37248,8 @@
         if (callback(node))
           target = node;
       }
-      for (let n of node.children) {
-        target = (_a12 = this.forEachElementUnderneath(n, x2 - l2, y2 - t2, callback)) !== null && _a12 !== void 0 ? _a12 : target;
+      for (let n2 of node.children) {
+        target = (_a12 = this.forEachElementUnderneath(n2, x2 - l2, y2 - t2, callback)) !== null && _a12 !== void 0 ? _a12 : target;
       }
       return target;
     }
@@ -37274,36 +37506,58 @@
   __export(useMenuViewModel_exports, {
     useMenuViewModel: () => useMenuViewModel
   });
+  var import_react14 = __toESM(require_react(), 1);
+
+  // js/ui/hooks/useSignalValue.ts
   var import_react13 = __toESM(require_react(), 1);
+  function useSignalValue(signal) {
+    const [value, setValue] = (0, import_react13.useState)(signal.value);
+    (0, import_react13.useEffect)(() => {
+      return signal.subscribe(setValue);
+    }, [signal]);
+    return value;
+  }
+
+  // js/ui/components/main-menu/useMenuViewModel.ts
   function useMenuViewModel() {
-    const gameFlowService2 = useGameFlowService();
-    const startGame = (0, import_react13.useCallback)(() => {
-      gameFlowService2.startGame();
-    }, [gameFlowService2]);
-    return {
-      play: startGame
-    };
+    const flow = useGameFlowService();
+    const gameOver = useSignalValue(flow.gameState) === "game-over" /* GameOver */;
+    const tileStatus = useSignalValue(flow.tileStatus);
+    const score = useSignalValue(useScoreService().score);
+    const play = (0, import_react14.useCallback)(() => flow.startGame(), [flow]);
+    const menu = (0, import_react14.useCallback)(() => flow.returnToMenu(), [flow]);
+    return { gameOver, tileStatus, score, play, menu };
   }
 
   // js/ui/components/main-menu/mainMenu.tsx
   var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+  var MenuButton = ({ label, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    Panel,
+    {
+      onClick,
+      height: 80,
+      width: 160,
+      rounding: 1,
+      backgroundColor: colorSwatch.MainButton,
+      justifyContent: Justify.Center,
+      alignItems: Align.Center,
+      children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 20, text: label })
+    }
+  );
   var MainMenu = () => {
     const vm = useMenuViewModel();
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Column, { gap: 10, width: "100%", height: "100%", justifyContent: Justify.Center, alignItems: Align.Center, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, children: "-=[ Element Weaver ]=-" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-        Panel,
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: vm.gameOver ? "Game over" : "-=[ Element Weaver ]=-" }),
+      vm.gameOver && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 24, color: colorSwatch.Text, text: `Cozy Grove - Score: ${formatNumber(vm.score)}` }),
+      vm.tileStatus === "ready" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(MenuButton, { label: vm.gameOver ? "Replay" : "Play", onClick: vm.play }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        Text,
         {
-          onClick: vm.play,
-          height: 100,
-          width: 100,
-          rounding: 1,
-          backgroundColor: colorSwatch.MainButton,
-          justifyContent: Justify.Center,
-          alignItems: Align.Center,
-          children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 16, children: "Play" })
+          fontSize: 20,
+          color: colorSwatch.Text,
+          text: vm.tileStatus === "failed" ? "Tiles could not load. Reload to retry." : "Loading tiles..."
         }
-      )
+      ),
+      vm.gameOver && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
     ] });
   };
 
@@ -37312,16 +37566,6 @@
   __export(root_ui_exports, {
     MainMenuRootUI: () => MainMenuRootUI
   });
-
-  // js/ui/hooks/useSignalValue.ts
-  var import_react14 = __toESM(require_react(), 1);
-  function useSignalValue(signal) {
-    const [value, setValue] = (0, import_react14.useState)(signal.value);
-    (0, import_react14.useEffect)(() => {
-      return signal.subscribe(setValue);
-    }, [signal]);
-    return value;
-  }
 
   // js/ui/components/hud/useHudViewModel.ts
   function useHudViewModel() {
@@ -37338,10 +37582,21 @@
   var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
   var Hud = () => {
     const vm = useHudViewModel();
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Column, { gap: 10, width: "100%", height: 200, justifyContent: Justify.Center, alignItems: Align.Center, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, text: `Score: ${formatNumber(vm.score)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, text: `Multiplier: ${formatNumber(vm.multiplier)}` })
-    ] });
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+      Column,
+      {
+        gap: 10,
+        width: "100%",
+        height: "100%",
+        padding: 16,
+        justifyContent: Justify.FlexStart,
+        alignItems: Align.FlexStart,
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Multiplier: ${formatNumber(vm.multiplier)}` })
+        ]
+      }
+    );
   };
 
   // js/ui/utils/menu-theme-context.ts
@@ -37381,7 +37636,7 @@
         justifyContent: Justify.Center,
         alignItems: Align.Center,
         children: [
-          gameState === "menu" /* Menu */ && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MainMenu, {}),
+          (gameState === "menu" /* Menu */ || gameState === "game-over" /* GameOver */) && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MainMenu, {}),
           gameState === "playing" /* Playing */ && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Hud, {})
         ]
       }
@@ -37399,17 +37654,21 @@
       }
       super.update();
       this.unsubscribeGameState = gameFlowService.gameState.subscribe((state) => {
-        this.setUiVisible(state === "menu" /* Menu */ || state === "playing" /* Playing */);
-        this.setUiInteractive(state === "menu" /* Menu */);
+        this.setUiVisible(state === "playing" /* Playing */ || this.isMenuVisible());
+        this.setUiInteractive(this.isMenuVisible());
       });
     }
     onActivate() {
       super.onActivate();
-      this.setUiInteractive(gameFlowService.gameState.value === "menu" /* Menu */);
+      this.setUiInteractive(this.isMenuVisible());
     }
     updateLayout() {
       super.updateLayout();
-      this.setUiInteractive(gameFlowService.gameState.value === "menu" /* Menu */);
+      this.setUiInteractive(this.isMenuVisible());
+    }
+    isMenuVisible() {
+      const state = gameFlowService.gameState.value;
+      return state === "menu" /* Menu */ || state === "game-over" /* GameOver */;
     }
     setUiInteractive(interactive) {
       for (const object of this.object.findByNameDirect("UIColliderObject")) {
@@ -37496,6 +37755,7 @@
   _registerEditor(tile_prefabs_exports);
   _registerEditor(tile_preview_next_exports);
   _registerEditor(tile_preview_exports);
+  _registerEditor(tiles_exports);
   _registerEditor(GameServicesProvider_exports);
   _registerEditor(mainMenu_exports);
   _registerEditor(useMenuViewModel_exports);

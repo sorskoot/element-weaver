@@ -11,14 +11,15 @@
         "prebuild": "npm run build:tiles",
         "prewatch": "npm run build:tiles",
         "build": "wonderland-editor --package --windowless --project ElementWeaver.wlp",
-        "watch": "wonderland-editor --package --windowless -w -s --project ElementWeaver.wlp"
+        "watch": "wonderland-editor --package --windowless -w -s --project ElementWeaver.wlp",
+        "docs": "docsify generate docs --overwrite && docsify serve docs"
     },
     "keywords": [
         "wonderland-engine"
     ],
     "dependencies": {
         "@preact/signals-core": "^1.14.2",
-        "@sorskoot/wonderland-components": "^1.6.2",
+        "@sorskoot/wonderland-components": "^1.7.0",
         "@tweenjs/tween.js": "^25.0.0",
         "@wonderlandengine/api": "^1.6.1",
         "@wonderlandengine/components": "^1.2.6",
@@ -36,6 +37,7 @@
         "@wonderlandengine/editor-api": "^1.6.1",
         "@wonderlandengine/mcp-plugin": "1.1.1",
         "@wonderlandengine/prettier-config": "^1.0.0",
+        "docsify-cli": "^5.0.0",
         "esbuild": "^0.28.0",
         "sharp": "^0.34.5",
         "typescript": "^7.0.1-rc"

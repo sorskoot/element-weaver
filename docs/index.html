@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Element Weaver Docs</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content="Design and technical documentation for Element Weaver" />
+        <link rel="icon" href="assets/hex-logo.svg" type="image/svg+xml" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap"
+        />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css" />
+        <link rel="stylesheet" href="assets/theme.css" />
+    </head>
+    <body>
+        <div id="app">Weaving the docs…</div>
+        <script>
+            window.$docsify = {
+                name: '<img src="assets/hex-logo.svg" alt="" class="app-logo" /> Element Weaver',
+                nameLink: '#/',
+                loadSidebar: true,
+                coverpage: true,
+                onlyCover: false,
+                subMaxLevel: 2,
+                auto2top: true,
+                search: {
+                    placeholder: 'Search the docs',
+                    noData: 'No matching tiles found',
+                    depth: 3,
+                },
+            };
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/docsify@5/dist/docsify.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/docsify@5/dist/plugins/search.min.js"></script>
+    </body>
+</html>

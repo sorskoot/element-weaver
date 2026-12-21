@@ -1,22 +1,22 @@
 import {HexagonTile} from '../classes/HexagonTile.ts';
 import {BOARD_RADIUS} from '../config/LayoutDefinitions.ts';
-import {GameModel} from '../models/GameModel.ts';
-import {DominoPiece} from '../types/DominoPiece.ts';
-import {HexTilePiece, TileId, TileType} from '../types/HexTile.ts';
+import {BoardSnapshot, GameModel} from '../models/GameModel.ts';
+import {DominoPiece, MatchedGroup, PieceQueue, PlacementResult} from '../types/DominoPiece.ts';
+import {CellKey, PlacedTile, TileKind} from '../types/HexTile.ts';
 import {EventEmitter} from '../utils/Events.ts';
 import {DominoService} from './DominoService.ts';
 import {ScoreService} from './ScoreService.ts';
 
 export class GamePlayService {
     public readonly onBoardCleared = new EventEmitter<[]>();
-    public readonly onTilesChanged = new EventEmitter<[HexTilePiece[]]>();
-    public readonly onTilesRemoved = new EventEmitter<[TileId[]]>();
-    public readonly onTileRotated = new EventEmitter<[DominoPiece]>();
-    public readonly onTilePreviewChanged = new EventEmitter<[DominoPiece, DominoPiece]>();
-    public readonly onPlaceholdersUpdated = new EventEmitter<[]>();
-    public readonly onGameOver = new EventEmitter<[]>();
+    public readonly onBoardCreated = new EventEmitter<[]>();
+    /** Published once per legal move, after placement, removal, scoring and the end check. */
+    public readonly onMoveCompleted = new EventEmitter<[PlacementResult]>();
+    /** Published whenever the current or next piece changes; `undefined` means no run is active. */
+    public readonly onQueueChanged = new EventEmitter<[PieceQueue | undefined]>();
+    public readonly onPieceRotated = new EventEmitter<[DominoPiece]>();
 
-    private queue?: {current: DominoPiece; next: DominoPiece};
+    private pieces?: PieceQueue;
 
     public constructor(
         private readonly dominoService: DominoService,
@@ -25,10 +25,23 @@ export class GamePlayService {
         private readonly matchSize: number
     ) {}
 
+    public get queue(): PieceQueue | undefined {
+        return this.pieces;
+    }
+
+    public getBoard(): BoardSnapshot {
+        return this.gameModel.snapshot();
+    }
+
+    public getCell(key: CellKey): HexagonTile | undefined {
+        return this.gameModel.getCell(key);
+    }
+
     public clearBoard(): void {
-        this.queue = undefined;
-        this.gameModel.clearGrid();
+        this.pieces = undefined;
+        this.gameModel.clear();
         this.onBoardCleared.emit();
+        this.onQueueChanged.emit(undefined);
     }
 
     public newGame(): void {
@@ -38,46 +51,39 @@ export class GamePlayService {
             for (let z = -BOARD_RADIUS; z <= BOARD_RADIUS; z++) {
                 const y = -x - z;
                 if (Math.abs(y) <= BOARD_RADIUS) {
-                    this.gameModel.addPlaceholderTile(x, y, z);
+                    this.gameModel.addCell(x, y, z);
                 }
             }
         }
-        this.onPlaceholdersUpdated.emit();
-        this.queue = {current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece()};
-        this.onTilePreviewChanged.emit(this.queue.current, this.queue.next);
+        this.onBoardCreated.emit();
+        this.pieces = {current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece()};
+        this.onQueueChanged.emit(this.pieces);
     }
 
-    public getAllPlaceholderTiles(): HexagonTile[] {
-        return this.gameModel.getAllPlaceholderTiles();
-    }
-
-    public getPlaceholder(tileId: TileId): HexagonTile | undefined {
-        return this.gameModel.getPlaceholderById(tileId);
-    }
-
-    public getPlacement(anchorId: TileId): [HexagonTile, HexagonTile] | undefined {
-        const anchor = this.getPlaceholder(anchorId);
-        if (!anchor || !this.queue) {
+    /** Returns the two cells the current piece would occupy from this anchor, or nothing if the move is illegal. */
+    public getPlacement(anchor: CellKey): [HexagonTile, HexagonTile] | undefined {
+        if (!this.pieces) {
             return;
         }
-        return this.findPair(anchor, this.queue.current.direction);
+        return this.findPair(anchor, this.pieces.current.direction);
     }
 
-    private findPair(anchor: HexagonTile, direction: number): [HexagonTile, HexagonTile] | undefined {
-        if (this.gameModel.isBlocked(anchor.id) || this.gameModel.getTileById(anchor.id)) {
+    private findPair(anchor: CellKey, direction: number): [HexagonTile, HexagonTile] | undefined {
+        const first = this.gameModel.getCell(anchor);
+        if (!first || !this.gameModel.isFree(anchor)) {
             return;
         }
-        const {x, y, z} = anchor.neighbors()[direction];
-        const other = this.gameModel.getPlaceholderAt(x, y, z);
-        if (other && !this.gameModel.isBlocked(other.id) && !this.gameModel.getTileById(other.id)) {
-            return [anchor, other];
+        const {x, y, z} = first.neighbors()[direction];
+        const second = this.gameModel.getCellAt(x, y, z);
+        if (second && this.gameModel.isFree(second.id)) {
+            return [first, second];
         }
     }
 
     private hasLegalMove(): boolean {
-        return this.getAllPlaceholderTiles().some((anchor) => {
+        return this.gameModel.getCells().some((cell) => {
             for (let direction = 0; direction < 6; direction++) {
-                if (this.findPair(anchor, direction)) {
+                if (this.findPair(cell.id, direction)) {
                     return true;
                 }
             }
@@ -85,46 +91,45 @@ export class GamePlayService {
         });
     }
 
-    public placeTile(tile: HexagonTile): boolean {
-        const pair = this.getPlacement(tile.id);
-        if (!pair || !this.queue) {
+    public placePiece(anchor: CellKey): boolean {
+        const pair = this.getPlacement(anchor);
+        if (!pair || !this.pieces) {
             return false;
         }
-        const {current, next} = this.queue;
-        const placed = pair.map((cell, index): HexTilePiece => {
-            const data: HexTilePiece = {
-                id: cell.id,
-                type: TileType.piece,
-                tileId: index === 0 ? current.first : current.second,
-                rotation: current.direction,
-            };
-            this.gameModel.addTile(cell.x, cell.y, cell.z, data);
-            return data;
-        });
+        const {current: piece, next} = this.pieces;
+        const placed = pair.map(
+            (cell, index): PlacedTile => ({
+                cell: cell.id,
+                kind: index === 0 ? piece.first : piece.second,
+                pieceId: piece.id,
+                direction: piece.direction,
+            })
+        );
+        for (const tile of placed) {
+            this.gameModel.place(tile);
+        }
 
         // Equal halves are connected, so their component must only be counted once.
-        const groups = [this.collectMatchingGroup(pair[0], current.first)];
-        if (current.first !== current.second) {
-            groups.push(this.collectMatchingGroup(pair[1], current.second));
+        const groups = [this.collectMatchingGroup(pair[0], piece.first)];
+        if (piece.first !== piece.second) {
+            groups.push(this.collectMatchingGroup(pair[1], piece.second));
         }
-        const matches = groups.filter((group) => group.length >= this.matchSize);
-        const removed = matches.flat();
-        for (const id of removed) {
-            this.gameModel.removeTile(id);
+        const matched = groups.filter((group) => group.cells.length >= this.matchSize);
+        const removed = matched.flatMap((group) => group.cells);
+        for (const key of removed) {
+            this.gameModel.remove(key);
         }
 
-        this.queue = this.hasLegalMove() ? {current: next, next: this.dominoService.nextPiece()} : undefined;
-        this.scoreService.scoreTurn(matches.map((group) => group.length), this.gameModel.getAllTiles().length === 0);
-        // The renderer needs both placed pieces even when they immediately matched.
-        this.onTilesChanged.emit(placed);
-        if (removed.length) {
-            this.onTilesRemoved.emit(removed);
-        }
-        if (this.queue) {
-            this.onTilePreviewChanged.emit(this.queue.current, this.queue.next);
-        } else {
-            this.onGameOver.emit();
-        }
+        const cleared = this.gameModel.tileCount === 0;
+        const gameOver = !this.hasLegalMove();
+        const score = this.scoreService.scoreTurn(
+            matched.map((group) => group.cells.length),
+            cleared
+        );
+        this.pieces = gameOver ? undefined : {current: next, next: this.dominoService.nextPiece()};
+
+        this.onMoveCompleted.emit({piece, placed, matched, removed, score, cleared, gameOver});
+        this.onQueueChanged.emit(this.pieces);
         return true;
     }
 
@@ -137,30 +142,26 @@ export class GamePlayService {
     }
 
     private rotate(step: number): void {
-        if (!this.queue) {
+        if (!this.pieces) {
             return;
         }
-        const {current} = this.queue;
-        current.direction = (current.direction + step + 6) % 6;
-        this.onTileRotated.emit(current);
+        const current = {...this.pieces.current, direction: (this.pieces.current.direction + step + 6) % 6};
+        this.pieces = {...this.pieces, current};
+        this.onPieceRotated.emit(current);
     }
 
-    private collectMatchingGroup(start: HexagonTile, kind: TileId): TileId[] {
-        const group = new Set<TileId>([start.id]);
+    private collectMatchingGroup(start: HexagonTile, kind: TileKind): MatchedGroup {
+        const cells = new Set<CellKey>([start.id]);
         const pending = [start];
-        for (const tile of pending) {
-            for (const {x, y, z} of tile.neighbors()) {
-                const neighbor = this.gameModel.getTileAt(x, y, z);
-                if (!neighbor || group.has(neighbor.id)) {
-                    continue;
-                }
-                const data = this.gameModel.getTileDataById(neighbor.id);
-                if (data?.type === TileType.piece && data.tileId === kind) {
-                    group.add(neighbor.id);
+        for (const cell of pending) {
+            for (const {x, y, z} of cell.neighbors()) {
+                const neighbor = this.gameModel.getCellAt(x, y, z);
+                if (neighbor && !cells.has(neighbor.id) && this.gameModel.getTile(neighbor.id)?.kind === kind) {
+                    cells.add(neighbor.id);
                     pending.push(neighbor);
                 }
             }
         }
-        return [...group];
+        return {kind, cells: [...cells]};
     }
 }

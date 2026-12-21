@@ -1,16 +1,18 @@
 import {signal} from '@preact/signals-core';
 import {HexagonTile} from '../classes/HexagonTile.ts';
+import {PlacementResult} from '../types/DominoPiece.ts';
+import {CellKey} from '../types/HexTile.ts';
 import {EventEmitter} from '../utils/Events.ts';
 import {GamePlayService} from './GamePlayService.ts';
 
 export class TileInteractionService {
-    public readonly onTileClick = new EventEmitter<[string]>();
+    public readonly onCellClick = new EventEmitter<[CellKey]>();
     public readonly currentHoveredTile = signal<HexagonTile | null>(null);
     private readonly hovered = new Map<object, HexagonTile>();
 
     public constructor(private readonly gamePlayService: GamePlayService) {
         gamePlayService.onBoardCleared.add(this.clear);
-        gamePlayService.onGameOver.add(this.clear);
+        gamePlayService.onMoveCompleted.add(this.onMoveCompleted);
     }
 
     private clear = (): void => {
@@ -18,8 +20,14 @@ export class TileInteractionService {
         this.currentHoveredTile.value = null;
     };
 
-    public emitTileHover(tileId: string, cursor: object): void {
-        const tile = this.gamePlayService.getPlaceholder(tileId);
+    private onMoveCompleted = (result: PlacementResult): void => {
+        if (result.gameOver) {
+            this.clear();
+        }
+    };
+
+    public emitTileHover(cell: CellKey, cursor: object): void {
+        const tile = this.gamePlayService.getCell(cell);
         if (tile) {
             this.hovered.delete(cursor);
             this.hovered.set(cursor, tile);
@@ -27,14 +35,14 @@ export class TileInteractionService {
         }
     }
 
-    public emitTileClick(tileId: string, cursor: object): void {
-        if (this.hovered.get(cursor)?.id === tileId && this.currentHoveredTile.value?.id === tileId) {
-            this.onTileClick.emit(tileId);
+    public emitTileClick(cell: CellKey, cursor: object): void {
+        if (this.hovered.get(cursor)?.id === cell && this.currentHoveredTile.value?.id === cell) {
+            this.onCellClick.emit(cell);
         }
     }
 
-    public emitTileUnhover(tileId: string, cursor: object): void {
-        if (this.hovered.get(cursor)?.id === tileId) {
+    public emitTileUnhover(cell: CellKey, cursor: object): void {
+        if (this.hovered.get(cursor)?.id === cell) {
             this.hovered.delete(cursor);
             this.currentHoveredTile.value = [...this.hovered.values()].at(-1) ?? null;
         }

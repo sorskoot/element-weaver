@@ -44,7 +44,7 @@ export class TileInteraction extends Component {
             console.error('TileInteraction component requires a TileData component on the same object.');
             return;
         }
-        this.tileInteractionService.emitTileHover(tileData.tileId, cursor);
+        this.tileInteractionService.emitTileHover(tileData.cell, cursor);
     };
 
     private onUnhover = (target: Object3D, cursor: object) => {
@@ -53,7 +53,7 @@ export class TileInteraction extends Component {
             console.error('TileInteraction component requires a TileData component on the same object.');
             return;
         }
-        this.tileInteractionService.emitTileUnhover(tileData.tileId, cursor);
+        this.tileInteractionService.emitTileUnhover(tileData.cell, cursor);
     };
 
     private onClick = (target: Object3D, cursor: object) => {
@@ -62,6 +62,6 @@ export class TileInteraction extends Component {
             console.error('TileInteraction component requires a TileData component on the same object.');
             return;
         }
-        this.tileInteractionService.emitTileClick(tileData.tileId, cursor);
+        this.tileInteractionService.emitTileClick(tileData.cell, cursor);
     };
 }

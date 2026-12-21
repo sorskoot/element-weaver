@@ -1,8 +1,10 @@
-import { Component, Object3D } from '@wonderlandengine/api';
-import { property } from '@wonderlandengine/api/decorators.js';
+import {Component} from '@wonderlandengine/api';
+import {property} from '@wonderlandengine/api/decorators.js';
 
+/** Links a spawned board object to the cell it represents. */
 export class TileData extends Component {
-    static TypeName = 'tile-data';
+    public static TypeName = 'tile-data';
+
     @property.string()
-    public tileId: string = '';
+    public cell: string = '';
 }

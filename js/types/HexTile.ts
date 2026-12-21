@@ -1,45 +1,27 @@
-import {Six} from './Six.ts';
+/** Coordinate key of a board cell, formatted as `x,y,z` in cube coordinates. */
+export type CellKey = string;
 
-export type TileId = string;
+/** Nature type shown on a tile face, such as `leaf`. Matching compares kinds. */
+export type TileKind = string;
+
+/** Sequence number of a drawn domino. Both halves of one domino share it. */
+export type PieceId = number;
 
 export interface TileDefinition {
-    id: TileId;
+    id: TileKind;
     name: string;
     prefab: string;
 }
 
 export interface WeightedTile {
-    id: TileId;
+    id: TileKind;
     weight: number;
 }
 
-type HexTileBase = {
-    id: TileId;
-    type: TileType;
-};
-
-export type HexTilePiece = HexTileBase & {
-    type: TileType.piece;
-    //readonly elements: Six<TileElementType>;
-    tileId: TileId;
-    rotation: number;
-};
-
-export type HexTilePlaceholder = HexTileBase & {
-    type: TileType.placeholder;
-};
-
-export type HexTileElements = HexTilePiece | HexTilePlaceholder;
-
-export enum TileType {
-    placeholder = 'placeholder',
-    piece = 'piece',
-}
-
-export enum TileElementType {
-    fire = 'fire',
-    water = 'water',
-    earth = 'earth',
-    air = 'air',
-    spirit = 'spirit',
+/** One occupied board cell. */
+export interface PlacedTile {
+    readonly cell: CellKey;
+    readonly kind: TileKind;
+    readonly pieceId: PieceId;
+    readonly direction: number;
 }

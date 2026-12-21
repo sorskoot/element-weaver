@@ -1,12 +1,13 @@
 {
-    "name": "vr-template",
+    "name": "element-weaver",
     "version": "1.0.0",
-    "description": "Wonderland Engine VR template",
+    "description": "Element Weaver: a cozy hex domino matching game for VR and desktop, built with Wonderland Engine",
     "main": "js/index.js",
     "type": "module",
     "module": "js/index.js",
     "scripts": {
         "pack-assets": "assetpack",
+        "typecheck": "tsc --noEmit",
         "build:tiles": "wonderland-editor --package --windowless --project Tiles.wlp",
         "prebuild": "npm run build:tiles",
         "prewatch": "npm run build:tiles",

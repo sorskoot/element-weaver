@@ -1,21 +1,16 @@
-import {TileId} from '../types/HexTile.ts';
-import {Point3D} from '../types/Points.ts';
+import {CellKey} from '../types/HexTile.ts';
 import {GamePlayService} from './GamePlayService.ts';
 import {TileInteractionService} from './TileInteractionService.ts';
 
-
 export class TilePlayService {
-    constructor(
-        private gamePlayService: GamePlayService,
-        private tileInteractionService: TileInteractionService
+    public constructor(
+        private readonly gamePlayService: GamePlayService,
+        private readonly tileInteractionService: TileInteractionService
     ) {
-        this.tileInteractionService.onTileClick.add(this.onTileClick);
+        this.tileInteractionService.onCellClick.add(this.onCellClick);
     }
 
-    private onTileClick = (tileId: TileId): void => {
-        const tile = this.gamePlayService.getPlaceholder(tileId);
-        if (tile) {
-            this.gamePlayService.placeTile(tile);
-        }
+    private onCellClick = (cell: CellKey): void => {
+        this.gamePlayService.placePiece(cell);
     };
 }

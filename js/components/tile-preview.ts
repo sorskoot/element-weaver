@@ -3,7 +3,7 @@ import {property} from '@wonderlandengine/api/decorators.js';
 import {vec3} from 'gl-matrix';
 import {GamePlayService} from '../services/GamePlayService.ts';
 import {TileInteractionService} from '../services/TileInteractionService.ts';
-import {DominoPiece} from '../types/DominoPiece.ts';
+import {DominoPiece, PieceQueue} from '../types/DominoPiece.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {TilePrefabs} from './tile-prefabs.ts';
 
@@ -32,20 +32,17 @@ export class TilePreview extends Component {
     }
 
     public onActivate(): void {
-        this.gameplay.onTilePreviewChanged.add(this.showPiece);
-        this.gameplay.onTileRotated.add(this.onRotated);
-        this.gameplay.onBoardCleared.add(this.clear);
-        this.gameplay.onGameOver.add(this.clear);
+        this.gameplay.onQueueChanged.add(this.showQueue);
+        this.gameplay.onPieceRotated.add(this.onRotated);
+        this.showQueue(this.gameplay.queue);
         this.unsubscribeHover = serviceLocator.get(TileInteractionService).currentHoveredTile.subscribe(this.refresh);
     }
 
     public onDeactivate(): void {
-        this.gameplay.onTilePreviewChanged.remove(this.showPiece);
-        this.gameplay.onTileRotated.remove(this.onRotated);
-        this.gameplay.onBoardCleared.remove(this.clear);
-        this.gameplay.onGameOver.remove(this.clear);
+        this.gameplay.onQueueChanged.remove(this.showQueue);
+        this.gameplay.onPieceRotated.remove(this.onRotated);
         this.unsubscribeHover?.();
-        this.engine.canvas.style.cursor = 'default';
+        this.clear();
     }
 
     public update(dt: number): void {
@@ -62,15 +59,21 @@ export class TilePreview extends Component {
 
     private clear = (): void => {
         for (const tile of this.tiles) {
-            tile.destroy();
+            if (!tile.isDestroyed) {
+                tile.destroy();
+            }
         }
         this.tiles = [];
         this.visible = false;
         this.engine.canvas.style.cursor = 'default';
     };
 
-    private showPiece = (piece: DominoPiece): void => {
+    private showQueue = (queue: PieceQueue | undefined): void => {
         this.clear();
+        if (!queue) {
+            return;
+        }
+        const piece = queue.current;
         this.tiles = [piece.first, piece.second].map((kind) =>
             this.tilePrefabs.spawnTile(kind, this.object, piece.direction)
         );

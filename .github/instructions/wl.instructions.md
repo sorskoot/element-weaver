@@ -11,7 +11,7 @@ Follow the Wonderland Engine style guide in spirit and in detail, except where [
 
 ## Game
 
-Elemental Echoes is a cozy VR world-builder where you guide the growth of a living landscape using the four classical elements. Harvest elemental essence, play powerful cards, and watch forests, lakes, mountains, and volcanoes emerge from your choices.
+Element Weaver is a cozy VR and desktop puzzle game. Players place two-hex domino pieces on a fixed hexagonal board, and connected groups of three or more matching nature tiles are removed for points. See [the game design document](../../docs/GDD.md) for the current rules.
 
 ## Core Design Principles
 
@@ -109,4 +109,4 @@ Elemental Echoes is a cozy VR world-builder where you guide the growth of a livi
 
 ## Priority Reminder
 
-If there is a tradeoff between shipping a quick Elemental Echoes-specific shortcut and building a reusable game architecture, prefer the reusable architecture unless the user explicitly asks for the shortcut.
+If there is a tradeoff between shipping a quick Element Weaver-specific shortcut and building a reusable game architecture, prefer the reusable architecture unless the user explicitly asks for the shortcut.

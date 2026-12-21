@@ -1,5 +1,3 @@
-import {TileType} from '../types/HexTile.ts';
-
 import {Tags} from './Tags.ts';
 
 const TILE_SIZE = 1; //1 / Math.sqrt(3);
@@ -18,11 +16,10 @@ export class HexagonTile {
      * @param y - The y-coordinate in cube coordinates.
      * @param z - The z-coordinate in cube coordinates.
      */
-    constructor(
-        public x: number,
-        public y: number,
-        public z: number,
-        public readonly type: TileType = TileType.placeholder
+    public constructor(
+        public readonly x: number,
+        public readonly y: number,
+        public readonly z: number
     ) {
         this._id = `${x},${y},${z}`;
     }

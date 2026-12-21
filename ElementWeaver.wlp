@@ -1515,16 +1515,8 @@
                 }
             ]
         },
-        "215": {
-            "name": "Grid",
-            "components": [
-                {
-                    "type": "hex-grid",
-                    "hex-grid": {
-                        "tilePrefabsObject": "208"
-                    }
-                }
-            ],
+        "244": {
+            "name": "Board",
             "scaling": [
                 0.15,
                 0.15,
@@ -1534,6 +1526,18 @@
                 0.0,
                 0.5,
                 0.0
+            ]
+        },
+        "215": {
+            "name": "Grid",
+            "parent": "244",
+            "components": [
+                {
+                    "type": "hex-grid",
+                    "hex-grid": {
+                        "tilePrefabsObject": "208"
+                    }
+                }
             ]
         },
         "208": {
@@ -1669,6 +1673,7 @@
         },
         "239": {
             "name": "TilePreview",
+            "parent": "244",
             "components": [
                 {
                     "type": "tile-preview",
@@ -1676,22 +1681,6 @@
                         "tilePrefabsObject": "208"
                     }
                 }
-            ],
-            "scaling": [
-                0.15,
-                0.15,
-                0.15
-            ],
-            "translation": [
-                0.0,
-                0.5,
-                0.0
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0,
-                1.0
             ]
         },
         "127": {

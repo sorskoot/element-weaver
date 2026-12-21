@@ -9,6 +9,7 @@ Element Weaver:
             ~ These need to stay but eventually be invisible.
             ~ It does mean changing the logic around how tiles are placed since now they are explicitly replaced
         ☐ Create parameter for scale of table and tiles.
+            ~ Grid and TilePreview now share the Board object's transform in ElementWeaver.wlp; scale that root.
         ~ Ideally the tiles would start as a 1:1 scale and then be scaled accordingly to a parameter. Same for the table. Not sure how this would work with the position of the UI. Maybe it should all be 1:1 so the root can be scaled and the rest is relative to that or something.
         ✓ Add matching of tiles @done(26-08-05 08:51)
         ✓ implement removing of tiles @done(26-08-05 08:51)
@@ -16,13 +17,14 @@ Element Weaver:
 
     GDD Implementation Priorities:
         ☐ Enable all handcrafted layouts and make them selectable from the menu before starting a game.
-        ☐ Complete and show the gameplay HUD, including the existing score and multiplier view.
-        ☐ Detect game over when no valid domino placement remains, including isolated single-cell openings.
+        ✔ Complete and show the gameplay HUD, including the existing score and multiplier view. @done(26-12-21 21:30)
+        ✔ Detect game over when no valid domino placement remains, including isolated single-cell openings. @done(26-12-21 21:30)
         ☐ Record and persist best scores per layout and provide local leaderboards.
         ☐ Create a layout editor for defining disabled board cells.
 
     Scoring and Balancing:
-        ☐ Make score values configurable and account for tiles removed, group size, multiple groups, and multiple types matched in one placement.
+        ✔ Make score values configurable and account for tiles removed, group size, multiple groups, and multiple types matched in one placement. @done(26-12-21 21:30)
+        ☐ Show the per-move score breakdown from PlacementResult in the HUD.
         ☐ Playtest difficulty and tune board size, layouts, number of tile types, and domino type distribution without gravity, refill, board growth, or cascades.
 
     AR:

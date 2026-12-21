@@ -1,25 +1,16 @@
-import {Cloneable} from './Cloneable.ts';
 import {HexagonTile} from './HexagonTile.ts';
 
 /**
  * Represents a grid of hexagonal tiles.
  */
-export class HexagonGrid implements Cloneable<HexagonGrid> {
+export class HexagonGrid {
     /**
      * A map storing hexagon tiles with their unique keys.
      */
     private _tiles: Map<string, HexagonTile>;
 
-    /**
-     * Creates a new HexagonGrid instance and initializes it with a center tile.
-     */
-    constructor() {
+    public constructor() {
         this._tiles = new Map();
-    }
-
-    clone(): HexagonGrid {
-        console.warn('NOT REALLY CLONING THE GRID');
-        return this;
     }
 
     /**

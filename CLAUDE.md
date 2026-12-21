@@ -4,23 +4,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Element Weaver: a cozy VR (also desktop browser) game built with Wonderland Engine. Players place two-hex domino pieces on a hexagonal board; groups of 3+ same-element tiles are removed for points. `docs/GDD.md` is the current design doc (the "Elemental Echoes" description in `.github/instructions/wl.instructions.md` is outdated). Open tasks live in the root `todo` file (todo+ extension format: `☐` pending, `✔` done, `✘` cancelled; lines ending in `:` are projects).
+Element Weaver: a cozy VR (also desktop browser) game built with Wonderland Engine. Players place two-hex domino pieces on a hexagonal board; groups of 3+ same-element tiles are removed for points. `docs/GDD.md` is the current design doc; `docs/project-analysis.md` holds the review and phased implementation checklist. Open tasks live in the root `todo` file (todo+ extension format: `☐` pending, `✔` done, `✘` cancelled; lines ending in `:` are projects).
 
 ## Commands
 
 - `npm run build` — package the project headlessly via `wonderland-editor` (`ElementWeaver.wlp`). Output goes to `deploy/`.
 - `npm run watch` — package and serve with file watching.
-- `npx tsc` — type-check only (`noEmit`; covers `js/**/*.ts(x)`). Wonderland's esbuild bundles without type-checking, so run this to validate changes.
+- `npm run typecheck` — type-check only (`noEmit`; covers `js/**/*.ts(x)`). Wonderland's esbuild bundles without type-checking, so run this to validate changes.
 - `npm run docs` — regenerate `docs/_sidebar.md` from the Markdown files, then serve the docsify site on port 3000 (theme in `docs/assets/theme.css`).
 - `npm run pack-assets` — AssetPack: `art/textures` → `processed/textures` (0.25 resolution).
 
-There are no automated tests and none should be added unless explicitly requested; validate with `npx tsc`, a build, or manual in-editor checks. `.mcp.json` connects to the Wonderland Editor MCP at `localhost:3020` when the editor is running, for inspecting/editing scenes, objects and components.
+There are no automated tests and none should be added unless explicitly requested; validate with `npm run typecheck`, a build, or manual in-editor checks. `.mcp.json` connects to the Wonderland Editor MCP at `localhost:3020` when the editor is running, for inspecting/editing scenes, objects and components.
 
 ## Architecture
 
 Layered so game rules stay independent of the engine:
 
-- **Domain** (`js/services/`, `js/models/`, `js/classes/`, `js/types/`, `js/config/`): plain TypeScript, no Wonderland imports. `GameModel` holds the hex grid, a separate placeholder grid (valid drop spots), tile element data and blocked ids. Services own rules and mutations: `GamePlayService` is the central gameplay service (current/next `DominoPiece`, placement, emits `onTilesChanged`, `onTilesRemoved`, `onTileRotated`, `onTilePreviewChanged`, `onPlaceholdersUpdated`, `onNewGame`); `DominoService`/`RulesService` generate pieces; `ScoreService` exposes score as signals; `GameFlowService` holds the `GameState` signal (menu/playing/etc.). Static data (tiles, layouts, rules) lives in `js/config/`.
+- **Domain** (`js/services/`, `js/models/`, `js/classes/`, `js/types/`, `js/config/`): plain TypeScript, no Wonderland imports. `GameModel` owns board cells, blocked cells and occupancy (`PlacedTile` per `CellKey`) and hands out read-only `BoardSnapshot`s. Keep the identity types distinct: `CellKey` (cube coordinate key), `TileKind` (nature type) and `PieceId` (drawn domino). Services own rules and mutations: `GamePlayService` is the central gameplay service (the `PieceQueue` of current/next `DominoPiece`, placement, legal-move check) and emits `onBoardCreated`, `onBoardCleared`, `onMoveCompleted` (one `PlacementResult` per move with placed tiles, matched groups, score breakdown and end state), `onQueueChanged` and `onPieceRotated`. Components render from `getBoard()`/`queue` on activation so they never wait for the next event; `DominoService`/`RulesService` generate pieces; `ScoreService` exposes score as signals; `GameFlowService` holds the `GameState` signal (menu/playing/etc.). Static data (tiles, layouts, rules) lives in `js/config/`.
 - **Composition root** (`js/bootstrap-services.ts`): constructs every service with explicit constructor injection, registers them as singletons in `serviceLocator` (`js/utils/ServiceLocator.ts`, keyed by class constructor), and also exports instances directly for the React UI. New services must be wired here. `registerServices()` is called from `js/index.ts` before component registration.
 - **Engine adapters** (`js/components/`): Wonderland `Component`s that resolve services via `serviceLocator.get(ServiceClass)`, subscribe to service `EventEmitter`s (`js/utils/Events.ts`) and render/forward input. Keep them thin; no game rules here.
 - **UI** (`js/ui/`): `@wonderlandengine/react-ui` (vendored as `lib/wonderlandengine-react-ui-0.3.0.tgz`). `root-ui.tsx` (`MainMenuRootUI` component) wraps the app in `GameServicesProvider` (React context of services). Screens follow a view-model hook pattern (`useHudViewModel`, `useMenuViewModel`) that reads `@preact/signals-core` signals through `useSignalValue`.

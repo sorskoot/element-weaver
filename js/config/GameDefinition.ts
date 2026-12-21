@@ -3,9 +3,9 @@ import {standardRules} from './StandardGameRules.ts';
 import {GameDefinition} from '../types/GameDefinition.ts';
 import {GROVE_LAYOUTS} from './LayoutDefinitions.ts';
 
-export const DOMINO_GROVE: GameDefinition = {
-    id: 'domino-grove',
-    name: 'Domino Grove',
+export const ELEMENT_WEAVER: GameDefinition = {
+    id: 'element-weaver',
+    name: 'Element Weaver',
     defaultLayoutId: 'cozy-grove',
     defaultModeId: 'standard',
     tiles: NATURE_TILES,

@@ -2,7 +2,7 @@ import {Component, Object3D} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
 import {HexagonTile} from '../classes/HexagonTile.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
-import {DominoPiece} from '../types/DominoPiece.ts';
+import {PieceQueue} from '../types/DominoPiece.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {TilePrefabs} from './tile-prefabs.ts';
 
@@ -27,26 +27,30 @@ export class TilePreviewNext extends Component {
     }
 
     public onActivate(): void {
-        this.gameplay.onTilePreviewChanged.add(this.showPiece);
-        this.gameplay.onBoardCleared.add(this.clear);
-        this.gameplay.onGameOver.add(this.clear);
+        this.gameplay.onQueueChanged.add(this.showQueue);
+        this.showQueue(this.gameplay.queue);
     }
 
     public onDeactivate(): void {
-        this.gameplay.onTilePreviewChanged.remove(this.showPiece);
-        this.gameplay.onBoardCleared.remove(this.clear);
-        this.gameplay.onGameOver.remove(this.clear);
+        this.gameplay.onQueueChanged.remove(this.showQueue);
+        this.clear();
     }
 
     private clear = (): void => {
         for (const tile of this.tiles) {
-            tile.destroy();
+            if (!tile.isDestroyed) {
+                tile.destroy();
+            }
         }
         this.tiles = [];
     };
 
-    private showPiece = (current: DominoPiece, next: DominoPiece): void => {
+    private showQueue = (queue: PieceQueue | undefined): void => {
         this.clear();
+        if (!queue) {
+            return;
+        }
+        const {next} = queue;
         const {x, y, z} = new HexagonTile(0, 0, 0).neighbors()[next.direction];
         const offset = new HexagonTile(x, y, z).to2D();
         this.tiles = [next.first, next.second].map((kind, index) => {

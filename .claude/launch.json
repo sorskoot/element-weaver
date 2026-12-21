@@ -4,8 +4,26 @@
         {
             "name": "docs",
             "runtimeExecutable": "python",
-            "runtimeArgs": ["-m", "http.server", "3000", "--directory", "docs"],
+            "runtimeArgs": [
+                "-m",
+                "http.server",
+                "3000",
+                "--directory",
+                "docs"
+            ],
             "port": 3000
+        },
+        {
+            "name": "game",
+            "runtimeExecutable": "python",
+            "runtimeArgs": [
+                "-m",
+                "http.server",
+                "8085",
+                "--directory",
+                "deploy"
+            ],
+            "port": 8085
         }
     ]
 }

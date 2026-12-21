@@ -220,7 +220,8 @@ on device before widening the layout selection. Add records only once layout IDs
 ## Implementation checklist
 
 The review above describes the original build. This checklist reflects the working tree after the Cozy Grove fixes
-on 21 December 2026. Work through the numbered phases in order. **Next: verify startup and input on a headset.**
+and the board model refactor on 21 December 2026. Work through the numbered phases in order. **Next: verify startup and
+input on a headset, then check the shared board transform in the editor.**
 
 - [x] **1. Make placement and scoring reliable**
     - [x] Generate 37 playable cells without invisible border targets.
@@ -252,11 +253,13 @@ on 21 December 2026. Work through the numbered phases in order. **Next: verify s
     - [ ] Check 0% and 100% doubles and an unevenly weighted tile pool.
 - [ ] **5. Prepare the board model and renderer for more layouts**
     - [x] Centralize tile spawning and destroy only the meshes owned by each preview.
-    - [ ] Separate cell keys, tile kinds and piece IDs; keep mutable occupancy and blocked cells inside the model.
-    - [ ] Replace or remove the grid clone that returns itself. Expose read-only state for reactivated views.
-    - [ ] Publish one completed move result with placed cells, matched groups, score breakdown and end state.
-    - [ ] Share a board transform between grid and preview; verify ray alignment at different scales.
-    - [ ] Retire unused elemental rules, align project naming and update the backlog and build instructions.
+    - [x] Separate cell keys, tile kinds and piece IDs; keep mutable occupancy and blocked cells inside the model.
+    - [x] Replace or remove the grid clone that returns itself. Expose read-only state for reactivated views.
+    - [x] Publish one completed move result with placed cells, matched groups, score breakdown and end state.
+    - [x] Share a board transform between grid and preview (`Board` object in `ElementWeaver.wlp`).
+    - [ ] Verify ray alignment and preview height after scaling `Board` in the editor and on a headset.
+    - [x] Retire unused elemental rules, align project naming and update the backlog and build instructions.
+    - [ ] Delete the legacy six-slice `Tile` prefab in `Tiles.wlp`, then remove the `tile-materials` stub.
 - [ ] **6. Enable handcrafted layouts**
     - [ ] Resolve layout and mode at startup. Share cell generation between the board and menu thumbnails.
     - [ ] Reject duplicate or out-of-bounds blockers and layouts with no legal starting pair.

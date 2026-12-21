@@ -1,4 +1,5 @@
 import {ReadonlySignal, signal} from '@preact/signals-core';
+import {PlacementResult} from '../types/DominoPiece.ts';
 import {GamePlayService} from './GamePlayService.ts';
 
 export enum GameState {
@@ -16,7 +17,10 @@ export class GameFlowService {
     private resultsTimer?: ReturnType<typeof setTimeout>;
 
     public constructor(private readonly gamePlayService: GamePlayService, gameOverDelayMs: number) {
-        gamePlayService.onGameOver.add(() => {
+        gamePlayService.onMoveCompleted.add((result: PlacementResult) => {
+            if (!result.gameOver) {
+                return;
+            }
             // Leave the last placement visible briefly before clearing the table for the results.
             this.resultsTimer = setTimeout(() => {
                 this.gamePlayService.clearBoard();

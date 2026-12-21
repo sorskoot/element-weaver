@@ -8,13 +8,11 @@ import {GamePlayService} from './services/GamePlayService.ts';
 import {GameFlowService} from './services/GameFlowService.ts';
 import {TileInteractionService} from './services/TileInteractionService.ts';
 import {TilePlayService} from './services/TilePlayService.ts';
-import {ElementDistributionService} from './services/ElementDistributionService.ts';
 import {ScoreService} from './services/ScoreService.ts';
 
 const gameModel = new GameModel();
 const configModel = new ConfigModel();
 const configService = new ConfigService(configModel);
-const elementDistributionService = new ElementDistributionService();
 const rulesService = new RulesService();
 const scoreService = new ScoreService(rulesService.rules.scoring);
 const dominoService = new DominoService(rulesService);
@@ -33,7 +31,6 @@ export function registerServices(): void {
     serviceLocator.registerSingleton(GameFlowService, gameFlowService);
     serviceLocator.registerSingleton(TileInteractionService, tileInteractionService);
     serviceLocator.registerSingleton(TilePlayService, tilePlayService);
-    serviceLocator.registerSingleton(ElementDistributionService, elementDistributionService);
     serviceLocator.registerSingleton(ScoreService, scoreService);
     serviceLocator.registerSingleton(RulesService, rulesService);
     serviceLocator.registerSingleton(DominoService, dominoService);
@@ -45,6 +42,5 @@ export {
     gameFlowService,
     tileInteractionService,
     tilePlayService,
-    elementDistributionService,
     scoreService,
 };

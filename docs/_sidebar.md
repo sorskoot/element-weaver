@@ -1,3 +1,4 @@
 - [GDD](GDD.md)
+- [Visual Design Guide](visual-design.md)
 - [Project Analysis](project-analysis.md)
 - [README](README.md)

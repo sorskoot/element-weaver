@@ -174,16 +174,138 @@ Optional polish:
 
 ## Visual Direction
 
-Initial direction:
+### Cozy Grove: the garden worktable
 
-- Cozy nature theme.
+The art target is a handmade wooden puzzle set out under an open garden shelter on a sunny morning. The player
+should feel close enough to see the grain in a counter and the soft edge of a pressed felt cell. Looking up from
+the puzzle reveals a path through the trees. The garden gives the player somewhere to rest their eyes between
+moves; nothing in it needs their attention to play.
 
-Possible future themes:
+![Player's view across the oak table toward a sunlit woodland path](assets/garden-worktable.webp)
 
-- Neon cyberpunk.
-- Additional visual skins.
+*Environment reference.* Use this painting for the player's sightline, the balance of light and shade, and the
+relationship between the board, score plaque and tray. Use the actual game grid for cell count, spacing and
+placement. The paintings describe the intended artwork, not the current build or a dimensioned model.
 
-Gameplay should remain independent from the visual theme.
+### Composition from the player's seat
+
+For the first desktop composition, let the table fill roughly the lower two thirds of the view. Keep the nearest
+rim visible so the player can judge depth. Leave a band of garden above the far edge, framed by two timber posts.
+Offset the path slightly to the right and balance it with a watering can and potted herbs on the left.
+
+In VR, use the same arrangement without locking the player's view. From a comfortable seated position, the player
+should see the whole grid, score and next piece with a glance. Keep the space between the seat and the table open
+for hands and controllers. Model the underside, legs and backs of the props so the scene holds up when the player
+leans over the edge or turns around.
+
+The order of attention during a move is **active domino, landing cells, neighboring symbols, score and next piece,
+then garden**. Reserve the strongest local contrast for the tile illustrations and the brightest accent on the
+table for the current landing cue.
+
+### Build the table around the grid
+
+Start with the existing radius-three grid. From the player's seat, the seven staggered rows contain **4, 5, 6,
+7, 6, 5 and 4** point-up hexagons. A horizontal pair shares a vertical edge. Use one cell's flat-to-flat width as
+the modeling unit. The widest row spans seven of these units. Fit the table around the grid and corner props
+rather than shrinking or stretching individual cells to match the painting.
+
+| Part | Modeling and material brief |
+| --- | --- |
+| Frame | A broad honey-oak rim with large rounded corners, a rolled outer edge and a shallow inner bevel. |
+| Joinery | Run the grain along each rail. Add a few knots and worn highlights where hands would rest. |
+| Woven trim | Inset a narrow braid of cream, ochre and deep teal between the wood and felt. Turn it around corners. |
+| Playing surface | Stretch matte sage felt across one inset. Use fine, low-contrast fibers without sparkles. |
+| Empty cells | Press shallow hex seams into the felt. Give each lip a soft highlight and a darker inner edge. |
+| Blocked cells | For later layouts, fit a low gray stone into the recess. Give it no printed symbol or landing glow. |
+
+Keep the pattern inside the playable footprint. There is no decorative ring of empty hexagons beyond the board.
+Derive the seams, landing outlines and hit areas from the same cell centers. Keep the board, previews, plaque
+and tray under a common table transform so changing table height or scale keeps them aligned. Leave the felt
+unmarked in the corners where the plaque and tray sit.
+
+### Counters and the active domino
+
+![Lifted Raindrop and Mushroom counters above two illuminated cells beside the Next tray](assets/domino-preview.webp)
+
+*Material and interaction reference.* Compare the soft shadow under the floating pair with the tight contact
+shadows under the resting leaves. The gold line sits on the felt. It marks the destination, not the tile type.
+
+Use the existing wooden tile mesh and [15 illustrated faces](visual-design.md) as the starting point. Each counter
+is a solid piece of stained wood with a broad flat face, a narrow bevel that catches the light and a darker side
+wall. Leave just enough clearance to read the seam between adjacent counters. A domino is two touching counters
+that move together, with no bar or outline permanently joining them.
+
+Keep the grain visible through the stain. Print one centered illustration on the top, leaving a band of wood
+around it. Carry the stain onto the sides without repeating the icon. Use rounded silhouettes, a dark contour and
+one or two defining details: the cream spots on Mushroom, the curved reflection on Raindrop or the crosshatching
+on Acorn. These marks should read as ink on wood, not separate objects standing on the surface. Check similar
+symbols such as Daisy and Sunflower in grayscale, at the far row and at the smaller tray scale.
+
+| Moment | What the player sees |
+| --- | --- |
+| Aim at a legal pair | Both counters lift together. A thin warm-gold line traces the two cells, including their seam. |
+| Rotate | Keep the anchor still. Turn the other counter 60 degrees around it and update the outline. |
+| Aim at an invalid pair | Break the outline and mark the obstructed half with a cross. Keep occupied tiles readable. |
+| Point beyond the edge | Put the cross on the perimeter. Never draw a target on the bare felt outside the grid. |
+| Place | Lower both counters until the shadows tighten beneath them, then extinguish the outline. |
+| Match | Light all qualifying groups together, fade the counters and show one score gain for the whole move. |
+
+The exaggerated lift in the close-up explains the action. In play, keep it low enough that both landing cells
+remain obvious from a seated angle. The outline must always agree with the cells a click or trigger will commit.
+Offer a steady outline without bobbing for reduced motion. Never move the camera or shake the table for feedback.
+
+### Tabletop interface
+
+Treat the UI as part of the puzzle set. Use the same rounded corners, pale inserts and dark lettering on every
+piece. Keep the information on the table rather than attaching it to the player's head.
+
+- **Score plaque:** stand a small wedge of pale wood just inside the far-left rim, angled toward the player.
+  Use two left-aligned lines, for example `Score  480` and `Streak  2x`. Streak displays the scoring multiplier,
+  not a separate counter. Give the score the larger numerals. Leave room for six digits without moving the labels.
+  A small engraved sprig can finish each end, away from the text.
+- **Next tray:** place a shallow oak dish at the near right with a raised rounded lip and a cream tab marked `Next`.
+  Center two smaller counters in the dish in their upcoming orientation. Size the recess for all six rotations.
+  The pieces rest flat and never glow. Neither the tray nor the plaque should intercept a board ray.
+- **Menu and results:** use a cream card centered on the cleared table, with the woven trim repeated along one
+  edge. Give Play or Replay the largest raised button. On results, lead with the final score and layout name;
+  make Menu a quieter secondary action. Use a visible outline and slight lift for focus, a shallow press for
+  activation. Keep the card in place while loading and show recovery instructions there if loading fails.
+
+Start with honey oak `#B78050`, sage felt `#A6B7A4`, warm paper `#FBF6EC`, ink `#393457`, deep teal `#1E8875`
+and sunlight `#F7E476`. Treat these as swatches, not final lit pixel values. Use rounded, medium-weight lettering
+with steady-width numerals. Aim for at least 4.5:1 text contrast after lighting. See the
+[visual design guide](visual-design.md) for typography, color roles and the tabletop layout diagram.
+
+### Shelter, garden and lighting
+
+Build the view in three layers so the environment still has depth without competing with the board.
+
+1. **Shelter:** weathered timber posts at the sides, climbing ivy near the upper corners and a side bench on the
+   left. Place a terracotta herb pot and a faded teal watering can on the bench. Keep their silhouettes distinct
+   from the playing pieces and leave the entire tabletop free of loose props.
+2. **Garden edge:** group fern fronds, mossy stones and grasses around the posts. Let an irregular flagstone path
+   start beyond the far rim and curve into the clearing. Keep flower clusters small and away from the board edge.
+3. **Woodland:** layer broad tree crowns and increasingly pale blue-green trunks behind the path. Let warm light
+   through a break in the canopy. Soften distant detail with color and atmosphere rather than blurring the VR view.
+
+Bring broad morning light from the upper left. Let patches of sun touch the garden, posts and oak rim, while the
+felt stays in even, open shade. Use soft sky fill so dark tile sides retain their color. Bake light and shadow on
+the stationary shelter and garden where practical. Give moving counters short, soft shadows that change with lift.
+Keep leaf movement at the edge of the canopy; no moving shadows, falling leaves or particles should cross the grid.
+
+### Artwork build order and acceptance
+
+1. **Block out the view.** Fit the 37 cells, plaque and tray on a plain table. Check the far row, near rim and all
+   six tray orientations on desktop and from a seated headset before detailing the furniture.
+2. **Finish one playable corner.** Recreate the close-up with Raindrop and Mushroom above the felt and Daisy and
+   Berry in the tray. Review the lift, bevels, grain, shadows and landing cue at actual play scale.
+3. **Complete the table and UI.** Compare empty, half-full and nearly full boards. Confirm that a player can spot
+   an open pair, read a six-digit score and distinguish a blocked space from an occupied one without relying on hue.
+4. **Dress and light the garden.** Compare the same move with the garden visible and hidden. If the symbols become
+   harder to read, simplify the surroundings first. Check a large clear on the target headset before adding effects.
+
+Future skins, including a neon cyberpunk theme, can replace materials, scenery and UI styling. Preserve the grid,
+type recognition, placement cues and gameplay rules across themes.
 
 ## Architecture
 

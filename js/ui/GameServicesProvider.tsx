@@ -5,6 +5,7 @@ import {GamePlayService} from '../services/GamePlayService.ts';
 import {InputModeService} from '../services/InputModeService.ts';
 import {LayoutService} from '../services/LayoutService.ts';
 import {RecordsService} from '../services/RecordsService.ts';
+import {SavedRunService} from '../services/SavedRunService.ts';
 import {ScoreService} from '../services/ScoreService.ts';
 import {SettingsService} from '../services/SettingsService.ts';
 
@@ -15,6 +16,7 @@ export interface GameServices {
     inputModeService: InputModeService;
     layoutService: LayoutService;
     recordsService: RecordsService;
+    savedRunService: SavedRunService;
     scoreService: ScoreService;
     settingsService: SettingsService;
 }
@@ -63,6 +65,10 @@ export function useLayoutService() {
 
 export function useRecordsService() {
     return useGameServices().recordsService;
+}
+
+export function useSavedRunService() {
+    return useGameServices().savedRunService;
 }
 
 export function useScoreService() {

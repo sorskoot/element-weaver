@@ -120,19 +120,19 @@
           return start;
         if (!end)
           end = start;
-        var p2 = start, again;
+        var p3 = start, again;
         do {
           again = false;
-          if (!p2.steiner && (equals6(p2, p2.next) || area(p2.prev, p2, p2.next) === 0)) {
-            removeNode(p2);
-            p2 = end = p2.prev;
-            if (p2 === p2.next)
+          if (!p3.steiner && (equals6(p3, p3.next) || area(p3.prev, p3, p3.next) === 0)) {
+            removeNode(p3);
+            p3 = end = p3.prev;
+            if (p3 === p3.next)
               break;
             again = true;
           } else {
-            p2 = p2.next;
+            p3 = p3.next;
           }
-        } while (again || p2 !== end);
+        } while (again || p3 !== end);
         return end;
       }
       function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
@@ -173,11 +173,11 @@
           return false;
         var ax = a2.x, bx = b2.x, cx = c2.x, ay = a2.y, by = b2.y, cy = c2.y;
         var x0 = ax < bx ? ax < cx ? ax : cx : bx < cx ? bx : cx, y0 = ay < by ? ay < cy ? ay : cy : by < cy ? by : cy, x1 = ax > bx ? ax > cx ? ax : cx : bx > cx ? bx : cx, y1 = ay > by ? ay > cy ? ay : cy : by > cy ? by : cy;
-        var p2 = c2.next;
-        while (p2 !== a2) {
-          if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && pointInTriangle(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0)
+        var p3 = c2.next;
+        while (p3 !== a2) {
+          if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && pointInTriangle(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0)
             return false;
-          p2 = p2.next;
+          p3 = p3.next;
         }
         return true;
       }
@@ -188,19 +188,19 @@
         var ax = a2.x, bx = b2.x, cx = c2.x, ay = a2.y, by = b2.y, cy = c2.y;
         var x0 = ax < bx ? ax < cx ? ax : cx : bx < cx ? bx : cx, y0 = ay < by ? ay < cy ? ay : cy : by < cy ? by : cy, x1 = ax > bx ? ax > cx ? ax : cx : bx > cx ? bx : cx, y1 = ay > by ? ay > cy ? ay : cy : by > cy ? by : cy;
         var minZ = zOrder(x0, y0, minX, minY, invSize), maxZ = zOrder(x1, y1, minX, minY, invSize);
-        var p2 = ear.prevZ, n2 = ear.nextZ;
-        while (p2 && p2.z >= minZ && n2 && n2.z <= maxZ) {
-          if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a2 && p2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0)
+        var p3 = ear.prevZ, n2 = ear.nextZ;
+        while (p3 && p3.z >= minZ && n2 && n2.z <= maxZ) {
+          if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && p3 !== a2 && p3 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0)
             return false;
-          p2 = p2.prevZ;
+          p3 = p3.prevZ;
           if (n2.x >= x0 && n2.x <= x1 && n2.y >= y0 && n2.y <= y1 && n2 !== a2 && n2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, n2.x, n2.y) && area(n2.prev, n2, n2.next) >= 0)
             return false;
           n2 = n2.nextZ;
         }
-        while (p2 && p2.z >= minZ) {
-          if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a2 && p2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0)
+        while (p3 && p3.z >= minZ) {
+          if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && p3 !== a2 && p3 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0)
             return false;
-          p2 = p2.prevZ;
+          p3 = p3.prevZ;
         }
         while (n2 && n2.z <= maxZ) {
           if (n2.x >= x0 && n2.x <= x1 && n2.y >= y0 && n2.y <= y1 && n2 !== a2 && n2 !== c2 && pointInTriangle(ax, ay, bx, by, cx, cy, n2.x, n2.y) && area(n2.prev, n2, n2.next) >= 0)
@@ -210,20 +210,20 @@
         return true;
       }
       function cureLocalIntersections(start, triangles, dim) {
-        var p2 = start;
+        var p3 = start;
         do {
-          var a2 = p2.prev, b2 = p2.next.next;
-          if (!equals6(a2, b2) && intersects(a2, p2, p2.next, b2) && locallyInside(a2, b2) && locallyInside(b2, a2)) {
+          var a2 = p3.prev, b2 = p3.next.next;
+          if (!equals6(a2, b2) && intersects(a2, p3, p3.next, b2) && locallyInside(a2, b2) && locallyInside(b2, a2)) {
             triangles.push(a2.i / dim | 0);
-            triangles.push(p2.i / dim | 0);
+            triangles.push(p3.i / dim | 0);
             triangles.push(b2.i / dim | 0);
-            removeNode(p2);
-            removeNode(p2.next);
-            p2 = start = b2;
+            removeNode(p3);
+            removeNode(p3.next);
+            p3 = start = b2;
           }
-          p2 = p2.next;
-        } while (p2 !== start);
-        return filterPoints(p2);
+          p3 = p3.next;
+        } while (p3 !== start);
+        return filterPoints(p3);
       }
       function splitEarcut(start, triangles, dim, minX, minY, invSize) {
         var a2 = start;
@@ -272,61 +272,61 @@
         return filterPoints(bridge, bridge.next);
       }
       function findHoleBridge(hole, outerNode) {
-        var p2 = outerNode, hx = hole.x, hy = hole.y, qx = -Infinity, m2;
+        var p3 = outerNode, hx = hole.x, hy = hole.y, qx = -Infinity, m2;
         do {
-          if (hy <= p2.y && hy >= p2.next.y && p2.next.y !== p2.y) {
-            var x2 = p2.x + (hy - p2.y) * (p2.next.x - p2.x) / (p2.next.y - p2.y);
+          if (hy <= p3.y && hy >= p3.next.y && p3.next.y !== p3.y) {
+            var x2 = p3.x + (hy - p3.y) * (p3.next.x - p3.x) / (p3.next.y - p3.y);
             if (x2 <= hx && x2 > qx) {
               qx = x2;
-              m2 = p2.x < p2.next.x ? p2 : p2.next;
+              m2 = p3.x < p3.next.x ? p3 : p3.next;
               if (x2 === hx)
                 return m2;
             }
           }
-          p2 = p2.next;
-        } while (p2 !== outerNode);
+          p3 = p3.next;
+        } while (p3 !== outerNode);
         if (!m2)
           return null;
         var stop = m2, mx = m2.x, my = m2.y, tanMin = Infinity, tan;
-        p2 = m2;
+        p3 = m2;
         do {
-          if (hx >= p2.x && p2.x >= mx && hx !== p2.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p2.x, p2.y)) {
-            tan = Math.abs(hy - p2.y) / (hx - p2.x);
-            if (locallyInside(p2, hole) && (tan < tanMin || tan === tanMin && (p2.x > m2.x || p2.x === m2.x && sectorContainsSector(m2, p2)))) {
-              m2 = p2;
+          if (hx >= p3.x && p3.x >= mx && hx !== p3.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p3.x, p3.y)) {
+            tan = Math.abs(hy - p3.y) / (hx - p3.x);
+            if (locallyInside(p3, hole) && (tan < tanMin || tan === tanMin && (p3.x > m2.x || p3.x === m2.x && sectorContainsSector(m2, p3)))) {
+              m2 = p3;
               tanMin = tan;
             }
           }
-          p2 = p2.next;
-        } while (p2 !== stop);
+          p3 = p3.next;
+        } while (p3 !== stop);
         return m2;
       }
-      function sectorContainsSector(m2, p2) {
-        return area(m2.prev, m2, p2.prev) < 0 && area(p2.next, m2, m2.next) < 0;
+      function sectorContainsSector(m2, p3) {
+        return area(m2.prev, m2, p3.prev) < 0 && area(p3.next, m2, m2.next) < 0;
       }
       function indexCurve(start, minX, minY, invSize) {
-        var p2 = start;
+        var p3 = start;
         do {
-          if (p2.z === 0)
-            p2.z = zOrder(p2.x, p2.y, minX, minY, invSize);
-          p2.prevZ = p2.prev;
-          p2.nextZ = p2.next;
-          p2 = p2.next;
-        } while (p2 !== start);
-        p2.prevZ.nextZ = null;
-        p2.prevZ = null;
-        sortLinked(p2);
+          if (p3.z === 0)
+            p3.z = zOrder(p3.x, p3.y, minX, minY, invSize);
+          p3.prevZ = p3.prev;
+          p3.nextZ = p3.next;
+          p3 = p3.next;
+        } while (p3 !== start);
+        p3.prevZ.nextZ = null;
+        p3.prevZ = null;
+        sortLinked(p3);
       }
       function sortLinked(list) {
-        var i2, p2, q, e2, tail, numMerges, pSize, qSize, inSize = 1;
+        var i2, p3, q, e2, tail, numMerges, pSize, qSize, inSize = 1;
         do {
-          p2 = list;
+          p3 = list;
           list = null;
           tail = null;
           numMerges = 0;
-          while (p2) {
+          while (p3) {
             numMerges++;
-            q = p2;
+            q = p3;
             pSize = 0;
             for (i2 = 0; i2 < inSize; i2++) {
               pSize++;
@@ -336,9 +336,9 @@
             }
             qSize = inSize;
             while (pSize > 0 || qSize > 0 && q) {
-              if (pSize !== 0 && (qSize === 0 || !q || p2.z <= q.z)) {
-                e2 = p2;
-                p2 = p2.nextZ;
+              if (pSize !== 0 && (qSize === 0 || !q || p3.z <= q.z)) {
+                e2 = p3;
+                p3 = p3.nextZ;
                 pSize--;
               } else {
                 e2 = q;
@@ -352,7 +352,7 @@
               e2.prevZ = tail;
               tail = e2;
             }
-            p2 = q;
+            p3 = q;
           }
           tail.nextZ = null;
           inSize *= 2;
@@ -373,12 +373,12 @@
         return x2 | y2 << 1;
       }
       function getLeftmost(start) {
-        var p2 = start, leftmost = start;
+        var p3 = start, leftmost = start;
         do {
-          if (p2.x < leftmost.x || p2.x === leftmost.x && p2.y < leftmost.y)
-            leftmost = p2;
-          p2 = p2.next;
-        } while (p2 !== start);
+          if (p3.x < leftmost.x || p3.x === leftmost.x && p3.y < leftmost.y)
+            leftmost = p3;
+          p3 = p3.next;
+        } while (p3 !== start);
         return leftmost;
       }
       function pointInTriangle(ax, ay, bx, by, cx, cy, px, py) {
@@ -390,54 +390,54 @@
         (area(a2.prev, a2, b2.prev) || area(a2, b2.prev, b2)) || // does not create opposite-facing sectors
         equals6(a2, b2) && area(a2.prev, a2, a2.next) > 0 && area(b2.prev, b2, b2.next) > 0);
       }
-      function area(p2, q, r2) {
-        return (q.y - p2.y) * (r2.x - q.x) - (q.x - p2.x) * (r2.y - q.y);
+      function area(p3, q, r2) {
+        return (q.y - p3.y) * (r2.x - q.x) - (q.x - p3.x) * (r2.y - q.y);
       }
-      function equals6(p1, p2) {
-        return p1.x === p2.x && p1.y === p2.y;
+      function equals6(p1, p22) {
+        return p1.x === p22.x && p1.y === p22.y;
       }
-      function intersects(p1, q1, p2, q2) {
-        var o1 = sign(area(p1, q1, p2));
+      function intersects(p1, q1, p22, q2) {
+        var o1 = sign(area(p1, q1, p22));
         var o2 = sign(area(p1, q1, q2));
-        var o3 = sign(area(p2, q2, p1));
-        var o4 = sign(area(p2, q2, q1));
+        var o3 = sign(area(p22, q2, p1));
+        var o4 = sign(area(p22, q2, q1));
         if (o1 !== o2 && o3 !== o4)
           return true;
-        if (o1 === 0 && onSegment(p1, p2, q1))
+        if (o1 === 0 && onSegment(p1, p22, q1))
           return true;
         if (o2 === 0 && onSegment(p1, q2, q1))
           return true;
-        if (o3 === 0 && onSegment(p2, p1, q2))
+        if (o3 === 0 && onSegment(p22, p1, q2))
           return true;
-        if (o4 === 0 && onSegment(p2, q1, q2))
+        if (o4 === 0 && onSegment(p22, q1, q2))
           return true;
         return false;
       }
-      function onSegment(p2, q, r2) {
-        return q.x <= Math.max(p2.x, r2.x) && q.x >= Math.min(p2.x, r2.x) && q.y <= Math.max(p2.y, r2.y) && q.y >= Math.min(p2.y, r2.y);
+      function onSegment(p3, q, r2) {
+        return q.x <= Math.max(p3.x, r2.x) && q.x >= Math.min(p3.x, r2.x) && q.y <= Math.max(p3.y, r2.y) && q.y >= Math.min(p3.y, r2.y);
       }
       function sign(num) {
         return num > 0 ? 1 : num < 0 ? -1 : 0;
       }
       function intersectsPolygon(a2, b2) {
-        var p2 = a2;
+        var p3 = a2;
         do {
-          if (p2.i !== a2.i && p2.next.i !== a2.i && p2.i !== b2.i && p2.next.i !== b2.i && intersects(p2, p2.next, a2, b2))
+          if (p3.i !== a2.i && p3.next.i !== a2.i && p3.i !== b2.i && p3.next.i !== b2.i && intersects(p3, p3.next, a2, b2))
             return true;
-          p2 = p2.next;
-        } while (p2 !== a2);
+          p3 = p3.next;
+        } while (p3 !== a2);
         return false;
       }
       function locallyInside(a2, b2) {
         return area(a2.prev, a2, a2.next) < 0 ? area(a2, b2, a2.next) >= 0 && area(a2, a2.prev, b2) >= 0 : area(a2, b2, a2.prev) < 0 || area(a2, a2.next, b2) < 0;
       }
       function middleInside(a2, b2) {
-        var p2 = a2, inside = false, px = (a2.x + b2.x) / 2, py = (a2.y + b2.y) / 2;
+        var p3 = a2, inside = false, px = (a2.x + b2.x) / 2, py = (a2.y + b2.y) / 2;
         do {
-          if (p2.y > py !== p2.next.y > py && p2.next.y !== p2.y && px < (p2.next.x - p2.x) * (py - p2.y) / (p2.next.y - p2.y) + p2.x)
+          if (p3.y > py !== p3.next.y > py && p3.next.y !== p3.y && px < (p3.next.x - p3.x) * (py - p3.y) / (p3.next.y - p3.y) + p3.x)
             inside = !inside;
-          p2 = p2.next;
-        } while (p2 !== a2);
+          p3 = p3.next;
+        } while (p3 !== a2);
         return inside;
       }
       function splitPolygon(a2, b2) {
@@ -453,25 +453,25 @@
         return b22;
       }
       function insertNode(i2, x2, y2, last) {
-        var p2 = new Node(i2, x2, y2);
+        var p3 = new Node(i2, x2, y2);
         if (!last) {
-          p2.prev = p2;
-          p2.next = p2;
+          p3.prev = p3;
+          p3.next = p3;
         } else {
-          p2.next = last.next;
-          p2.prev = last;
-          last.next.prev = p2;
-          last.next = p2;
+          p3.next = last.next;
+          p3.prev = last;
+          last.next.prev = p3;
+          last.next = p3;
         }
-        return p2;
+        return p3;
       }
-      function removeNode(p2) {
-        p2.next.prev = p2.prev;
-        p2.prev.next = p2.next;
-        if (p2.prevZ)
-          p2.prevZ.nextZ = p2.nextZ;
-        if (p2.nextZ)
-          p2.nextZ.prevZ = p2.prevZ;
+      function removeNode(p3) {
+        p3.next.prev = p3.prev;
+        p3.prev.next = p3.next;
+        if (p3.prevZ)
+          p3.prevZ.nextZ = p3.nextZ;
+        if (p3.nextZ)
+          p3.nextZ.prevZ = p3.prevZ;
       }
       function Node(i2, x2, y2) {
         this.i = i2;
@@ -19621,18 +19621,18 @@
   }
   function _setupDefaults(ctor) {
     for (let name in ctor.Properties) {
-      let p2 = ctor.Properties[name];
-      if (p2.type === 5)
-        p2.values?.length ? (typeof p2.default != "number" && (p2.default = p2.values.indexOf(p2.default)), (p2.default < 0 || p2.default >= p2.values.length) && (p2.default = 0)) : p2.default = void 0;
-      else if ((p2.type === 12 || p2.type === 13 || p2.type === 14 || p2.type === 15) && Array.isArray(p2.default))
-        p2.default = Float32Array.from(p2.default);
-      else if (p2.type === 17 && p2.record)
-        p2.default = new p2.record(), resetComponentProperties(p2.default);
-      else if (p2.default === void 0) {
-        let cloner = p2.cloner ?? defaultPropertyCloner;
-        p2.default = cloner.clone(p2.type, ComponentDefaults.get(p2.type));
+      let p3 = ctor.Properties[name];
+      if (p3.type === 5)
+        p3.values?.length ? (typeof p3.default != "number" && (p3.default = p3.values.indexOf(p3.default)), (p3.default < 0 || p3.default >= p3.values.length) && (p3.default = 0)) : p3.default = void 0;
+      else if ((p3.type === 12 || p3.type === 13 || p3.type === 14 || p3.type === 15) && Array.isArray(p3.default))
+        p3.default = Float32Array.from(p3.default);
+      else if (p3.type === 17 && p3.record)
+        p3.default = new p3.record(), resetComponentProperties(p3.default);
+      else if (p3.default === void 0) {
+        let cloner = p3.cloner ?? defaultPropertyCloner;
+        p3.default = cloner.clone(p3.type, ComponentDefaults.get(p3.type));
       }
-      ctor.prototype[name] = p2.default;
+      ctor.prototype[name] = p3.default;
     }
   }
   function _setPropertyOrder(ctor) {
@@ -20566,13 +20566,13 @@
     get sleepOnActivate() {
       return !!this.engine.wasm._wl_physx_component_get_sleepOnActivate(this._id);
     }
-    addForce(f2, m2 = 0, localForce = false, p2, local = false) {
+    addForce(f2, m2 = 0, localForce = false, p3, local = false) {
       let wasm = this.engine.wasm;
-      if (!p2) {
+      if (!p3) {
         wasm._wl_physx_component_addForce(this._id, f2[0], f2[1], f2[2], m2, localForce);
         return;
       }
-      wasm._wl_physx_component_addForceAt(this._id, f2[0], f2[1], f2[2], m2, localForce, p2[0], p2[1], p2[2], local);
+      wasm._wl_physx_component_addForceAt(this._id, f2[0], f2[1], f2[2], m2, localForce, p3[0], p3[1], p3[2], local);
     }
     addTorque(f2, m2 = 0) {
       this.engine.wasm._wl_physx_component_addTorque(this._id, f2[0], f2[1], f2[2], m2);
@@ -22893,39 +22893,39 @@
     return out;
   }
   function rotateX2(out, a2, b2, rad) {
-    var p2 = [], r2 = [];
-    p2[0] = a2[0] - b2[0];
-    p2[1] = a2[1] - b2[1];
-    p2[2] = a2[2] - b2[2];
-    r2[0] = p2[0];
-    r2[1] = p2[1] * Math.cos(rad) - p2[2] * Math.sin(rad);
-    r2[2] = p2[1] * Math.sin(rad) + p2[2] * Math.cos(rad);
+    var p3 = [], r2 = [];
+    p3[0] = a2[0] - b2[0];
+    p3[1] = a2[1] - b2[1];
+    p3[2] = a2[2] - b2[2];
+    r2[0] = p3[0];
+    r2[1] = p3[1] * Math.cos(rad) - p3[2] * Math.sin(rad);
+    r2[2] = p3[1] * Math.sin(rad) + p3[2] * Math.cos(rad);
     out[0] = r2[0] + b2[0];
     out[1] = r2[1] + b2[1];
     out[2] = r2[2] + b2[2];
     return out;
   }
   function rotateY2(out, a2, b2, rad) {
-    var p2 = [], r2 = [];
-    p2[0] = a2[0] - b2[0];
-    p2[1] = a2[1] - b2[1];
-    p2[2] = a2[2] - b2[2];
-    r2[0] = p2[2] * Math.sin(rad) + p2[0] * Math.cos(rad);
-    r2[1] = p2[1];
-    r2[2] = p2[2] * Math.cos(rad) - p2[0] * Math.sin(rad);
+    var p3 = [], r2 = [];
+    p3[0] = a2[0] - b2[0];
+    p3[1] = a2[1] - b2[1];
+    p3[2] = a2[2] - b2[2];
+    r2[0] = p3[2] * Math.sin(rad) + p3[0] * Math.cos(rad);
+    r2[1] = p3[1];
+    r2[2] = p3[2] * Math.cos(rad) - p3[0] * Math.sin(rad);
     out[0] = r2[0] + b2[0];
     out[1] = r2[1] + b2[1];
     out[2] = r2[2] + b2[2];
     return out;
   }
   function rotateZ2(out, a2, b2, rad) {
-    var p2 = [], r2 = [];
-    p2[0] = a2[0] - b2[0];
-    p2[1] = a2[1] - b2[1];
-    p2[2] = a2[2] - b2[2];
-    r2[0] = p2[0] * Math.cos(rad) - p2[1] * Math.sin(rad);
-    r2[1] = p2[0] * Math.sin(rad) + p2[1] * Math.cos(rad);
-    r2[2] = p2[2];
+    var p3 = [], r2 = [];
+    p3[0] = a2[0] - b2[0];
+    p3[1] = a2[1] - b2[1];
+    p3[2] = a2[2] - b2[2];
+    r2[0] = p3[0] * Math.cos(rad) - p3[1] * Math.sin(rad);
+    r2[1] = p3[0] * Math.sin(rad) + p3[1] * Math.cos(rad);
+    r2[2] = p3[2];
     out[0] = r2[0] + b2[0];
     out[1] = r2[1] + b2[1];
     out[2] = r2[2] + b2[2];
@@ -24804,18 +24804,18 @@
       this._teleportPlayer(newPosition);
     }
     _teleportPlayer(newPosition) {
-      const p2 = this._tempVec;
+      const p3 = this._tempVec;
       const p1 = this._tempVec0;
-      this.eyeLeft.getPositionWorld(p2);
+      this.eyeLeft.getPositionWorld(p3);
       this.eyeRight.getPositionWorld(p1);
-      vec3_exports.add(p2, p2, p1);
-      vec3_exports.scale(p2, p2, 0.5);
+      vec3_exports.add(p3, p3, p1);
+      vec3_exports.scale(p3, p3, 0.5);
       this.playerRoot.getPositionWorld(p1);
-      vec3_exports.sub(p2, p1, p2);
-      p2[0] += newPosition[0];
-      p2[1] = newPosition[1];
-      p2[2] += newPosition[2];
-      this.playerRoot.setPositionWorld(p2);
+      vec3_exports.sub(p3, p1, p3);
+      p3[0] += newPosition[0];
+      p3[1] = newPosition[1];
+      p3[2] += newPosition[2];
+      this.playerRoot.setPositionWorld(p3);
     }
     _rotatePlayer(rotationToAdd) {
       this.playerRoot.resetRotation();
@@ -28279,9 +28279,9 @@
     }
     update() {
       if (this.engine.xr && this._arTouchDown && this._input && this.engine.xr.session.inputSources[0].handedness === "none" && this.engine.xr.session.inputSources[0].gamepad) {
-        const p2 = this.engine.xr.session.inputSources[0].gamepad.axes;
-        this._direction[0] = p2[0];
-        this._direction[1] = -p2[1];
+        const p3 = this.engine.xr.session.inputSources[0].gamepad.axes;
+        this._direction[0] = p3[0];
+        this._direction[1] = -p3[1];
         this._direction[2] = -1;
         this.applyTransformAndProjectDirection();
       } else if (this.engine.xr && this._input && this._input.xrInputSource) {
@@ -28811,9 +28811,9 @@
             continue;
           const wristSpace = inputSource.hand.get("wrist");
           if (wristSpace) {
-            const p2 = this.engine.xr.frame.getJointPose(wristSpace, this.engine.xr.currentReferenceSpace);
-            if (p2) {
-              setXRRigidTransformLocal(this.object, p2.transform);
+            const p3 = this.engine.xr.frame.getJointPose(wristSpace, this.engine.xr.currentReferenceSpace);
+            if (p3) {
+              setXRRigidTransformLocal(this.object, p3.transform);
             }
           }
           this.object.getRotationLocal(invRotation);
@@ -29211,7 +29211,7 @@
       this.emitter.notify({ id, state: PlayState.Ready });
     }
     async loadBatch(...pair) {
-      return Promise.all(pair.map((p2) => this.load(p2[0], p2[1])));
+      return Promise.all(pair.map((p3) => this.load(p3[0], p3[1])));
     }
     play(id, config) {
       if (this._instanceCounter[id] == -1) {
@@ -30274,22 +30274,22 @@
     }
     _teleportPlayer(newPosition, rotationToAdd) {
       this.camRoot.rotateAxisAngleRad([0, 1, 0], rotationToAdd);
-      const p2 = this._tempVec;
+      const p3 = this._tempVec;
       const p1 = this._tempVec0;
       if (this.session) {
-        this.eyeLeft.getPositionWorld(p2);
+        this.eyeLeft.getPositionWorld(p3);
         this.eyeRight.getPositionWorld(p1);
-        vec3_exports.add(p2, p2, p1);
-        vec3_exports.scale(p2, p2, 0.5);
+        vec3_exports.add(p3, p3, p1);
+        vec3_exports.scale(p3, p3, 0.5);
       } else {
-        this.cam.getPositionWorld(p2);
+        this.cam.getPositionWorld(p3);
       }
       this.camRoot.getPositionWorld(p1);
-      vec3_exports.sub(p2, p1, p2);
-      p2[0] += newPosition[0];
-      p2[1] = newPosition[1];
-      p2[2] += newPosition[2];
-      this.camRoot.setPositionWorld(p2);
+      vec3_exports.sub(p3, p1, p3);
+      p3[0] += newPosition[0];
+      p3[1] = newPosition[1];
+      p3[2] += newPosition[2];
+      this.camRoot.setPositionWorld(p3);
     }
   };
   __publicField(TeleportComponent, "TypeName", "teleport");
@@ -30781,12 +30781,12 @@
       return x2 < a2 && x2 > b2;
     return x2 > a2 && x2 < b2;
   }
-  function isPointLocalOnXRPlanePolygon(p2, plane) {
+  function isPointLocalOnXRPlanePolygon(p3, plane) {
     const points = plane.polygon;
     if (points.length < 3)
       return false;
-    const pX = p2[0];
-    const pZ = p2[2];
+    const pX = p3[0];
+    const pZ = p3[2];
     let intersections = 0;
     for (let n2 = 0, l2 = points.length - 1; n2 < points.length; ++n2) {
       const aX = points[l2].x;
@@ -30799,10 +30799,10 @@
     }
     return (intersections & 1) == 0;
   }
-  function isPointWorldOnXRPlanePolygon(object, p2, plane) {
+  function isPointWorldOnXRPlanePolygon(object, p3, plane) {
     if (plane.polygon.length < 3)
       return false;
-    isPointLocalOnXRPlanePolygon(object.transformPointInverseWorld(tempVec34, p2), plane);
+    isPointLocalOnXRPlanePolygon(object.transformPointInverseWorld(tempVec34, p3), plane);
   }
   function planeMeshFromContour(engine, points, meshToUpdate = null) {
     const vertexCount = points.length;
@@ -32179,6 +32179,7 @@
     layoutService: () => layoutService,
     recordsService: () => recordsService,
     registerServices: () => registerServices,
+    savedRunService: () => savedRunService,
     scoreService: () => scoreService,
     settingsService: () => settingsService,
     tileInteractionService: () => tileInteractionService,
@@ -32720,232 +32721,11 @@
     }
   };
 
-  // js/utils/Events.ts
-  var EventEmitter = class {
-    listeners = [];
-    /**
-     * Register a listener.
-     *
-     * @param listener - Listener to add.
-     */
-    wrapperMap = /* @__PURE__ */ new Map();
-    add(listener) {
-      this.listeners.push(listener);
-      this.wrapperMap.set(listener, listener);
-    }
-    /**
-     * Register a listener that will only be called if the predicate returns true.
-     *
-     * @param predicate - Predicate function to filter.
-     * @param listener - Listener to add.
-     *
-     * @example
-     * ```ts
-     * const e = new EventEmitter<[number, string]>();
-     * e.addFiltered((id, name) => id > 0, (id, name) => console.log(id, name));
-     * e.emit(0, 'alice'); // not logged
-     * e.emit(1, 'bob'); // logged
-     * ```
-     */
-    addFiltered(predicate, listener) {
-      const wrapper = (...data) => {
-        if (predicate(...data))
-          listener(...data);
-      };
-      this.listeners.push(wrapper);
-      this.wrapperMap.set(listener, wrapper);
-      return () => {
-        this.remove(listener);
-      };
-    }
-    /**
-     * Remove a previously registered listener.
-     *
-     * @param listener - Listener to remove.
-     */
-    remove(listener) {
-      const wrapper = this.wrapperMap.get(listener) ?? listener;
-      this.listeners = this.listeners.filter((l2) => l2 !== wrapper);
-      this.wrapperMap.delete(listener);
-    }
-    /**
-     * Emit an event to all registered listeners.
-     *
-     * @param data - Spread arguments forwarded to each listener.
-     *
-     * @example
-     * ```ts
-     * const e = new EventEmitter<[number, string]>();
-     * e.add((id, name) => console.log(id, name));
-     *
-     * e.emit(1, 'alice'); // logs: 1 alice
-     * ```
-     */
-    emit(...data) {
-      this.listeners.forEach((listener) => listener(...data));
-    }
-    /**
-     * Remove all listeners.
-     */
-    clear() {
-      this.listeners.length = 0;
-    }
-  };
-
   // js/services/GamePlayService.ts
-  var GamePlayService = class {
-    constructor(dominoService2, scoreService2, gameModel2, matchSize) {
-      this.dominoService = dominoService2;
-      this.scoreService = scoreService2;
-      this.gameModel = gameModel2;
-      this.matchSize = matchSize;
-    }
-    onBoardCleared = new EventEmitter();
-    onBoardCreated = new EventEmitter();
-    /** Published once per legal move, after placement, removal, scoring and the end check. */
-    onMoveCompleted = new EventEmitter();
-    /** Published whenever the current or next piece changes; `undefined` means no run is active. */
-    onQueueChanged = new EventEmitter();
-    onPieceRotated = new EventEmitter();
-    pieces;
-    get queue() {
-      return this.pieces;
-    }
-    getBoard() {
-      return this.gameModel.snapshot();
-    }
-    getCell(key) {
-      return this.gameModel.getCell(key);
-    }
-    clearBoard() {
-      this.pieces = void 0;
-      this.gameModel.clear();
-      this.onBoardCleared.emit();
-      this.onQueueChanged.emit(void 0);
-    }
-    newGame(layout2, random4 = Math.random) {
-      this.clearBoard();
-      this.scoreService.clearScore();
-      for (const { q, r: r2, blocked } of layout2.cells) {
-        this.gameModel.addCell(q, -q - r2, r2, blocked);
-      }
-      this.onBoardCreated.emit();
-      this.dominoService.startSequence(random4);
-      this.pieces = { current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece() };
-      this.onQueueChanged.emit(this.pieces);
-    }
-    /** Returns the two cells the current piece would occupy from this anchor, or nothing if the move is illegal. */
-    getPlacement(anchor) {
-      if (!this.pieces) {
-        return;
-      }
-      return this.findPair(anchor, this.pieces.current.direction);
-    }
-    /** Describes both landing cells from this anchor, legal or not, so the player can see what is in the way. */
-    getTargets(anchor) {
-      const first = this.gameModel.getCell(anchor);
-      if (!this.pieces || !first) {
-        return;
-      }
-      const { x: x2, y: y2, z } = first.neighbors()[this.pieces.current.direction];
-      return [this.toTarget(first), this.toTarget(new HexagonTile(x2, y2, z))];
-    }
-    toTarget(cell) {
-      if (!this.gameModel.getCell(cell.id)) {
-        return { cell, status: "outside" };
-      }
-      if (this.gameModel.isBlocked(cell.id)) {
-        return { cell, status: "blocked" };
-      }
-      return { cell, status: this.gameModel.isFree(cell.id) ? "free" : "taken" };
-    }
-    findPair(anchor, direction2) {
-      const first = this.gameModel.getCell(anchor);
-      if (!first || !this.gameModel.isFree(anchor)) {
-        return;
-      }
-      const { x: x2, y: y2, z } = first.neighbors()[direction2];
-      const second = this.gameModel.getCellAt(x2, y2, z);
-      if (second && this.gameModel.isFree(second.id)) {
-        return [first, second];
-      }
-    }
-    hasLegalMove() {
-      return this.gameModel.getCells().some((cell) => {
-        for (let direction2 = 0; direction2 < 6; direction2++) {
-          if (this.findPair(cell.id, direction2)) {
-            return true;
-          }
-        }
-        return false;
-      });
-    }
-    placePiece(anchor) {
-      const pair = this.getPlacement(anchor);
-      if (!pair || !this.pieces) {
-        return false;
-      }
-      const { current: piece, next } = this.pieces;
-      const placed = pair.map(
-        (cell, index) => ({
-          cell: cell.id,
-          kind: index === 0 ? piece.first : piece.second,
-          pieceId: piece.id,
-          direction: piece.direction
-        })
-      );
-      for (const tile of placed) {
-        this.gameModel.place(tile);
-      }
-      const groups = [this.collectMatchingGroup(pair[0], piece.first)];
-      if (piece.first !== piece.second) {
-        groups.push(this.collectMatchingGroup(pair[1], piece.second));
-      }
-      const matched = groups.filter((group) => group.cells.length >= this.matchSize);
-      const removed = matched.flatMap((group) => group.cells);
-      for (const key of removed) {
-        this.gameModel.remove(key);
-      }
-      const cleared = this.gameModel.tileCount === 0;
-      const gameOver = !this.hasLegalMove();
-      const score = this.scoreService.scoreTurn(
-        matched.map((group) => group.cells.length),
-        cleared
-      );
-      this.pieces = gameOver ? void 0 : { current: next, next: this.dominoService.nextPiece() };
-      this.onMoveCompleted.emit({ piece, placed, matched, removed, score, cleared, gameOver });
-      this.onQueueChanged.emit(this.pieces);
-      return true;
-    }
-    rotatePreviewTileCounterClockwise() {
-      this.rotate(-1);
-    }
-    rotatePreviewTileClockwise() {
-      this.rotate(1);
-    }
-    rotate(step) {
-      if (!this.pieces) {
-        return;
-      }
-      const current = { ...this.pieces.current, direction: (this.pieces.current.direction + step + 6) % 6 };
-      this.pieces = { ...this.pieces, current };
-      this.onPieceRotated.emit(current);
-    }
-    collectMatchingGroup(start, kind) {
-      const cells = /* @__PURE__ */ new Set([start.id]);
-      const pending = [start];
-      for (const cell of pending) {
-        for (const { x: x2, y: y2, z } of cell.neighbors()) {
-          const neighbor = this.gameModel.getCellAt(x2, y2, z);
-          if (neighbor && !cells.has(neighbor.id) && this.gameModel.getTile(neighbor.id)?.kind === kind) {
-            cells.add(neighbor.id);
-            pending.push(neighbor);
-          }
-        }
-      }
-      return { kind, cells: [...cells] };
-    }
-  };
+  var GamePlayService_exports = {};
+  __export(GamePlayService_exports, {
+    GamePlayService: () => GamePlayService
+  });
 
   // node_modules/@preact/signals-core/dist/signals-core.module.js
   var i = Symbol.for("preact-signals");
@@ -33273,6 +33053,9 @@
       throw this.v;
     return this.v;
   } });
+  function p2(i2, t2) {
+    return new j(i2, t2);
+  }
   function O(i2) {
     var n2 = i2.j;
     i2.j = void 0;
@@ -33378,7 +33161,296 @@
     return r2;
   }
 
+  // js/utils/Events.ts
+  var EventEmitter = class {
+    listeners = [];
+    /**
+     * Register a listener.
+     *
+     * @param listener - Listener to add.
+     */
+    wrapperMap = /* @__PURE__ */ new Map();
+    add(listener) {
+      this.listeners.push(listener);
+      this.wrapperMap.set(listener, listener);
+    }
+    /**
+     * Register a listener that will only be called if the predicate returns true.
+     *
+     * @param predicate - Predicate function to filter.
+     * @param listener - Listener to add.
+     *
+     * @example
+     * ```ts
+     * const e = new EventEmitter<[number, string]>();
+     * e.addFiltered((id, name) => id > 0, (id, name) => console.log(id, name));
+     * e.emit(0, 'alice'); // not logged
+     * e.emit(1, 'bob'); // logged
+     * ```
+     */
+    addFiltered(predicate, listener) {
+      const wrapper = (...data) => {
+        if (predicate(...data))
+          listener(...data);
+      };
+      this.listeners.push(wrapper);
+      this.wrapperMap.set(listener, wrapper);
+      return () => {
+        this.remove(listener);
+      };
+    }
+    /**
+     * Remove a previously registered listener.
+     *
+     * @param listener - Listener to remove.
+     */
+    remove(listener) {
+      const wrapper = this.wrapperMap.get(listener) ?? listener;
+      this.listeners = this.listeners.filter((l2) => l2 !== wrapper);
+      this.wrapperMap.delete(listener);
+    }
+    /**
+     * Emit an event to all registered listeners.
+     *
+     * @param data - Spread arguments forwarded to each listener.
+     *
+     * @example
+     * ```ts
+     * const e = new EventEmitter<[number, string]>();
+     * e.add((id, name) => console.log(id, name));
+     *
+     * e.emit(1, 'alice'); // logs: 1 alice
+     * ```
+     */
+    emit(...data) {
+      this.listeners.forEach((listener) => listener(...data));
+    }
+    /**
+     * Remove all listeners.
+     */
+    clear() {
+      this.listeners.length = 0;
+    }
+  };
+
+  // js/services/GamePlayService.ts
+  var GamePlayService = class {
+    constructor(dominoService2, scoreService2, gameModel2, matchSize) {
+      this.dominoService = dominoService2;
+      this.scoreService = scoreService2;
+      this.gameModel = gameModel2;
+      this.matchSize = matchSize;
+    }
+    onBoardCleared = new EventEmitter();
+    onBoardCreated = new EventEmitter();
+    /** Published once per legal move, after placement, removal, scoring and the end check. */
+    onMoveCompleted = new EventEmitter();
+    /** Published whenever the current or next piece changes; `undefined` means no run is active. */
+    onQueueChanged = new EventEmitter();
+    onPieceRotated = new EventEmitter();
+    pieces;
+    moveLog = [];
+    get queue() {
+      return this.pieces;
+    }
+    /** Legal moves of the current run in order. Together with the seed they describe the whole run. */
+    get moves() {
+      return this.moveLog;
+    }
+    getBoard() {
+      return this.gameModel.snapshot();
+    }
+    getCell(key) {
+      return this.gameModel.getCell(key);
+    }
+    clearBoard() {
+      this.pieces = void 0;
+      this.moveLog = [];
+      this.gameModel.clear();
+      this.onBoardCleared.emit();
+      this.onQueueChanged.emit(void 0);
+    }
+    newGame(layout2, random4) {
+      this.setUpRun(layout2, random4);
+      this.publishRun();
+    }
+    /**
+     * Rebuilds an unfinished run by repeating its moves with the same dominoes. Observers only see the outcome, so
+     * nothing is animated or recorded twice. Returns false and leaves no run when the moves do not fit.
+     */
+    restoreGame(layout2, random4, moves, direction2) {
+      const restored = n(() => {
+        this.setUpRun(layout2, random4);
+        return moves.every((move) => {
+          this.turnTo(move.direction);
+          const result = this.resolveMove(move.anchor);
+          return result && !result.gameOver;
+        });
+      });
+      if (!restored) {
+        this.clearBoard();
+        this.scoreService.clearScore();
+        return false;
+      }
+      this.turnTo(direction2);
+      this.publishRun();
+      return true;
+    }
+    setUpRun(layout2, random4) {
+      this.clearBoard();
+      this.scoreService.clearScore();
+      for (const { q, r: r2, blocked } of layout2.cells) {
+        this.gameModel.addCell(q, -q - r2, r2, blocked);
+      }
+      this.dominoService.startSequence(random4);
+      this.pieces = { current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece() };
+    }
+    publishRun() {
+      this.onBoardCreated.emit();
+      this.onQueueChanged.emit(this.pieces);
+    }
+    /** Returns the two cells the current piece would occupy from this anchor, or nothing if the move is illegal. */
+    getPlacement(anchor) {
+      if (!this.pieces) {
+        return;
+      }
+      return this.findPair(anchor, this.pieces.current.direction);
+    }
+    /** Describes both landing cells from this anchor, legal or not, so the player can see what is in the way. */
+    getTargets(anchor) {
+      const first = this.gameModel.getCell(anchor);
+      if (!this.pieces || !first) {
+        return;
+      }
+      const { x: x2, y: y2, z } = first.neighbors()[this.pieces.current.direction];
+      return [this.toTarget(first), this.toTarget(new HexagonTile(x2, y2, z))];
+    }
+    toTarget(cell) {
+      if (!this.gameModel.getCell(cell.id)) {
+        return { cell, status: "outside" };
+      }
+      if (this.gameModel.isBlocked(cell.id)) {
+        return { cell, status: "blocked" };
+      }
+      return { cell, status: this.gameModel.isFree(cell.id) ? "free" : "taken" };
+    }
+    findPair(anchor, direction2) {
+      const first = this.gameModel.getCell(anchor);
+      if (!first || !this.gameModel.isFree(anchor)) {
+        return;
+      }
+      const { x: x2, y: y2, z } = first.neighbors()[direction2];
+      const second = this.gameModel.getCellAt(x2, y2, z);
+      if (second && this.gameModel.isFree(second.id)) {
+        return [first, second];
+      }
+    }
+    hasLegalMove() {
+      return this.gameModel.getCells().some((cell) => {
+        for (let direction2 = 0; direction2 < 6; direction2++) {
+          if (this.findPair(cell.id, direction2)) {
+            return true;
+          }
+        }
+        return false;
+      });
+    }
+    placePiece(anchor) {
+      const result = this.resolveMove(anchor);
+      if (!result) {
+        return false;
+      }
+      this.onMoveCompleted.emit(result);
+      this.onQueueChanged.emit(this.pieces);
+      return true;
+    }
+    /** Applies a move completely without telling anyone. Returns nothing if the move is illegal. */
+    resolveMove(anchor) {
+      const pair = this.getPlacement(anchor);
+      if (!pair || !this.pieces) {
+        return;
+      }
+      const { current: piece, next } = this.pieces;
+      const placed = pair.map(
+        (cell, index) => ({
+          cell: cell.id,
+          kind: index === 0 ? piece.first : piece.second,
+          pieceId: piece.id,
+          direction: piece.direction
+        })
+      );
+      for (const tile of placed) {
+        this.gameModel.place(tile);
+      }
+      const groups = [this.collectMatchingGroup(pair[0], piece.first)];
+      if (piece.first !== piece.second) {
+        groups.push(this.collectMatchingGroup(pair[1], piece.second));
+      }
+      const matched = groups.filter((group) => group.cells.length >= this.matchSize);
+      const removed = matched.flatMap((group) => group.cells);
+      for (const key of removed) {
+        this.gameModel.remove(key);
+      }
+      const cleared = this.gameModel.tileCount === 0;
+      const gameOver = !this.hasLegalMove();
+      const score = this.scoreService.scoreTurn(
+        matched.map((group) => group.cells.length),
+        cleared
+      );
+      this.pieces = gameOver ? void 0 : { current: next, next: this.dominoService.nextPiece() };
+      this.moveLog.push({ anchor, direction: piece.direction });
+      return { piece, placed, matched, removed, score, cleared, gameOver };
+    }
+    rotatePreviewTileCounterClockwise() {
+      this.rotate(-1);
+    }
+    rotatePreviewTileClockwise() {
+      this.rotate(1);
+    }
+    rotate(step) {
+      if (!this.pieces) {
+        return;
+      }
+      this.turnTo((this.pieces.current.direction + step + 6) % 6);
+      this.onPieceRotated.emit(this.pieces.current);
+    }
+    turnTo(direction2) {
+      if (this.pieces) {
+        this.pieces = { ...this.pieces, current: { ...this.pieces.current, direction: direction2 } };
+      }
+    }
+    collectMatchingGroup(start, kind) {
+      const cells = /* @__PURE__ */ new Set([start.id]);
+      const pending = [start];
+      for (const cell of pending) {
+        for (const { x: x2, y: y2, z } of cell.neighbors()) {
+          const neighbor = this.gameModel.getCellAt(x2, y2, z);
+          if (neighbor && !cells.has(neighbor.id) && this.gameModel.getTile(neighbor.id)?.kind === kind) {
+            cells.add(neighbor.id);
+            pending.push(neighbor);
+          }
+        }
+      }
+      return { kind, cells: [...cells] };
+    }
+  };
+
+  // js/services/GameFlowService.ts
+  var GameFlowService_exports = {};
+  __export(GameFlowService_exports, {
+    GameFlowService: () => GameFlowService,
+    GameState: () => GameState
+  });
+
   // js/utils/SeededRandom.ts
+  var SeededRandom_exports = {};
+  __export(SeededRandom_exports, {
+    createSeed: () => createSeed,
+    createSeededRandom: () => createSeededRandom
+  });
+  function createSeed() {
+    return `${Date.now()}.${Math.random()}`;
+  }
   function createSeededRandom(seed2) {
     let state = 2166136261;
     for (let i2 = 0; i2 < seed2.length; i2++) {
@@ -33393,21 +33465,36 @@
   }
 
   // js/services/GameFlowService.ts
+  var GameState = /* @__PURE__ */ ((GameState2) => {
+    GameState2["TitleScreen"] = "title-screen";
+    GameState2["Menu"] = "menu";
+    GameState2["Guide"] = "guide";
+    GameState2["Playing"] = "playing";
+    GameState2["Paused"] = "paused";
+    GameState2["GameOver"] = "game-over";
+    return GameState2;
+  })(GameState || {});
   var GameFlowService = class {
-    constructor(gamePlayService2, layoutService2, scoreService2, recordsService2, settingsService2, challengeService2, gameOverDelayMs) {
+    constructor(gamePlayService2, layoutService2, scoreService2, recordsService2, settingsService2, challengeService2, savedRunService2, gameOverDelayMs) {
       this.gamePlayService = gamePlayService2;
       this.layoutService = layoutService2;
       this.scoreService = scoreService2;
       this.recordsService = recordsService2;
       this.settingsService = settingsService2;
       this.challengeService = challengeService2;
+      this.savedRunService = savedRunService2;
       this.setup = y(this.createLayoutSetup());
       this.runSetup = this.setup;
       gamePlayService2.onMoveCompleted.add((result) => {
-        if (!result.gameOver || !this.runInProgress) {
+        if (!this.runInProgress) {
+          return;
+        }
+        if (!result.gameOver) {
+          this.saveRun();
           return;
         }
         this.recordsService.submit(this.setup.value.recordId, this.scoreService.score.value);
+        this.savedRunService.clear();
         this.runInProgress = false;
         this.resultsTimer = setTimeout(() => {
           this.gamePlayService.clearBoard();
@@ -33423,6 +33510,8 @@
     runSetup;
     /** Cleared when a run ends so it is only recorded once. */
     runInProgress = false;
+    /** Seed the current run was dealt with, also when its setup has none. */
+    runSeed = "";
     resultsTimer;
     /** Plays the selected layout with dominoes that differ every run. */
     play() {
@@ -33433,6 +33522,30 @@
     playDaily() {
       this.setup.value = this.challengeService.getDaily();
       this.startOrShowGuide();
+    }
+    /** Continues the saved run where the player left it. */
+    continueRun() {
+      const run = this.savedRunService.savedRun.value;
+      if (!run) {
+        return;
+      }
+      clearTimeout(this.resultsTimer);
+      const layout2 = this.layoutService.findPlayedLayout(run.layoutId);
+      const random4 = createSeededRandom(run.seed);
+      if (!layout2 || !this.gamePlayService.restoreGame(layout2, random4, run.moves, run.direction)) {
+        console.warn("GameFlowService: the saved run could not be restored", run);
+        this.savedRunService.clear();
+        return;
+      }
+      this.setup.value = {
+        recordId: run.recordId,
+        name: run.name,
+        layout: layout2,
+        seed: run.repeatable ? run.seed : void 0
+      };
+      this.runSeed = run.seed;
+      this.runInProgress = true;
+      this.state.value = "playing" /* Playing */;
     }
     /** Opens the guide from the menu; continuing from it plays the selected layout. */
     showGuide() {
@@ -33455,14 +33568,17 @@
     startGame() {
       this.dismissGuide();
       clearTimeout(this.resultsTimer);
+      this.retrySaves();
       const { layout: layout2, seed: seed2 } = this.setup.value;
-      this.gamePlayService.newGame(layout2, seed2 === void 0 ? void 0 : createSeededRandom(seed2));
+      this.runSeed = seed2 ?? createSeed();
+      this.gamePlayService.newGame(layout2, createSeededRandom(this.runSeed));
       this.runInProgress = true;
       this.state.value = "playing" /* Playing */;
     }
     /** Holds the current run. A finished run waiting for its results cannot be paused. */
     pause() {
       if (this.state.value === "playing" /* Playing */ && this.runInProgress) {
+        this.saveRun();
         this.state.value = "paused" /* Paused */;
       }
     }
@@ -33478,17 +33594,50 @@
         this.pause();
       }
     }
+    /** Repeats reads and saves that failed earlier. */
+    retrySaves() {
+      this.settingsService.retry();
+      this.layoutService.retry();
+      this.recordsService.retry();
+      this.savedRunService.retry();
+    }
     /** Abandons the current run without recording it and starts the same setup again. */
     restart() {
+      if (this.gamePlayService.moves.length) {
+        this.savedRunService.clear();
+      }
       this.gamePlayService.clearBoard();
       this.startGame();
     }
+    /** Goes back to the menu. An unfinished run stays saved, so the player can continue it. */
     returnToMenu() {
       this.dismissGuide();
+      if (this.runInProgress) {
+        this.saveRun();
+      }
       clearTimeout(this.resultsTimer);
       this.runInProgress = false;
       this.gamePlayService.clearBoard();
+      this.retrySaves();
       this.state.value = "menu" /* Menu */;
+    }
+    /** A run without moves is not worth keeping and must not replace an earlier one. */
+    saveRun() {
+      const { moves, queue } = this.gamePlayService;
+      if (!moves.length || !queue) {
+        return;
+      }
+      const { recordId, name, layout: layout2, seed: seed2 } = this.setup.value;
+      this.savedRunService.save({
+        recordId,
+        name,
+        layoutId: layout2.definition.id,
+        seed: this.runSeed,
+        repeatable: seed2 !== void 0,
+        moves: [...moves],
+        direction: queue.current.direction,
+        score: this.scoreService.score.value
+      });
     }
     dismissGuide() {
       if (this.state.value === "guide" /* Guide */) {
@@ -33594,27 +33743,90 @@
   };
 
   // js/services/CustomLayoutStore.ts
-  var STORAGE_KEY = "element-weaver.layouts";
-  var CustomLayoutStore = class {
-    constructor(openStorage2) {
+  var CustomLayoutStore_exports = {};
+  __export(CustomLayoutStore_exports, {
+    CustomLayoutStore: () => CustomLayoutStore
+  });
+
+  // js/utils/JsonStore.ts
+  var JsonStore_exports = {};
+  __export(JsonStore_exports, {
+    JsonStore: () => JsonStore,
+    parseList: () => parseList
+  });
+  var JsonStore = class {
+    constructor(openStorage2, key, parse) {
       this.openStorage = openStorage2;
+      this.key = key;
+      this.parse = parse;
     }
-    load() {
+    /** Returns nothing when storage cannot be read, which is different from an empty value. */
+    read() {
       try {
-        const data = JSON.parse(this.openStorage().getItem(STORAGE_KEY) ?? "[]");
-        return Array.isArray(data) ? data.filter(isCustomLayout) : [];
-      } catch {
-        return [];
-      }
-    }
-    save(layouts) {
-      try {
-        this.openStorage().setItem(STORAGE_KEY, JSON.stringify(layouts));
-        return true;
+        return { value: this.decode(this.openStorage().getItem(this.key)).value };
       } catch (error) {
-        console.warn("CustomLayoutStore: could not save layouts", error);
-        return false;
+        console.warn(`JsonStore: could not read ${this.key}`, error);
+        return void 0;
       }
+    }
+    /**
+     * Replaces the stored value with the result of `change` and returns it, or returns nothing when that failed.
+     * A result of `undefined` removes the stored value.
+     */
+    update(change) {
+      try {
+        const storage = this.openStorage();
+        const text = storage.getItem(this.key);
+        const { value: stored, intact } = this.decode(text);
+        const value = change(stored);
+        const newText = value === void 0 ? null : JSON.stringify(value);
+        if (newText === text) {
+          return { value };
+        }
+        if (!intact && text !== null) {
+          storage.setItem(`${this.key}.damaged-${(/* @__PURE__ */ new Date()).toISOString()}`, text);
+        }
+        if (newText === null) {
+          storage.removeItem(this.key);
+        } else {
+          storage.setItem(this.key, newText);
+        }
+        return { value };
+      } catch (error) {
+        console.warn(`JsonStore: could not save ${this.key}`, error);
+        return void 0;
+      }
+    }
+    decode(text) {
+      if (text === null) {
+        return this.parse(void 0);
+      }
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        return { value: this.parse(void 0).value, intact: false };
+      }
+      return this.parse(data);
+    }
+  };
+  function parseList(isValid) {
+    return (data) => {
+      if (data === void 0) {
+        return { value: [], intact: true };
+      }
+      if (!Array.isArray(data)) {
+        return { value: [], intact: false };
+      }
+      const value = data.filter(isValid);
+      return { value, intact: value.length === data.length };
+    };
+  }
+
+  // js/services/CustomLayoutStore.ts
+  var CustomLayoutStore = class extends JsonStore {
+    constructor(openStorage2) {
+      super(openStorage2, "element-weaver.layouts", parseList(isCustomLayout));
     }
   };
   function isCustomLayout(value) {
@@ -33623,6 +33835,13 @@
   }
 
   // js/services/LayoutService.ts
+  var LayoutService_exports = {};
+  __export(LayoutService_exports, {
+    LayoutService: () => LayoutService,
+    MAX_CUSTOM_LAYOUTS: () => MAX_CUSTOM_LAYOUTS,
+    analyzeLayout: () => analyzeLayout,
+    resolveLayout: () => resolveLayout
+  });
   var MAX_CUSTOM_LAYOUTS = 5;
   var LayoutService = class {
     constructor(game, store) {
@@ -33636,18 +33855,23 @@
         }
         ids.add(definition.id);
       }
-      this.custom = this.loadCustom();
+      const stored = store.read();
+      this.saved.value = !!stored;
+      this.custom = resolveAll(stored?.value ?? []);
       this.selected = y(this.getLayout(game.defaultLayoutId));
       this.selectedLayout = this.selected;
       this.customLayoutsSaved = this.saved;
     }
     builtInLayouts;
     selectedLayout;
-    /** False when storage failed; the player's layouts then only last until the page closes. */
+    /** False when storage failed; changes to the player's layouts then only last until the page closes. */
     customLayoutsSaved;
     selected;
     saved = y(true);
     custom;
+    /** Changes that still have to be saved, by design. They are applied to whatever is stored at that time. */
+    added = /* @__PURE__ */ new Map();
+    removed = /* @__PURE__ */ new Set();
     /** Built-in layouts followed by the player's own. */
     get layouts() {
       return [...this.builtInLayouts, ...this.custom.map(({ layout: layout2 }) => layout2)];
@@ -33662,64 +33886,117 @@
       }
       return layout2;
     }
+    /** Finds the layout of a saved run. The player's own designs are found even after they were edited or deleted. */
+    findPlayedLayout(id) {
+      const layout2 = this.layouts.find(({ definition }) => definition.id === id);
+      if (layout2 || !id.startsWith(CUSTOM_ID_PREFIX)) {
+        return layout2;
+      }
+      return resolveAll([{ number: 0, cells: id.slice(CUSTOM_ID_PREFIX.length) }])[0]?.layout;
+    }
     /** Moves the selection through the layout list, wrapping at both ends. */
     selectNext(step) {
       const { layouts } = this;
       const index = layouts.indexOf(this.selected.value);
       this.selected.value = layouts[(index + step + layouts.length) % layouts.length];
     }
+    /** Finds another layout of the player with this exact design. */
+    findDuplicate(cells, replacedId) {
+      const id = getCustomId(encodeCells(cells));
+      return id === replacedId ? void 0 : this.custom.find(({ layout: layout2 }) => layout2.definition.id === id)?.layout;
+    }
     /**
      * Saves a design and selects it. Pass the id of the player's layout being edited to replace it.
-     * An unchanged or duplicate design selects the existing layout. Throws when the design is not playable.
+     * A duplicate design selects the existing layout, which also removes the one being edited; check
+     * `findDuplicate` first to let the player decide. Throws when the design is not playable.
      */
     saveCustom(cells, replacedId) {
-      const code = cells.map(({ blocked }) => blocked ? "1" : "0").join("");
-      const others = this.custom.filter(({ layout: layout2 }) => layout2.definition.id !== replacedId);
-      const duplicate = others.find(({ source }) => source.cells === code);
-      const replaced = this.custom.find(({ layout: layout2 }) => layout2.definition.id === replacedId);
-      if (!duplicate && others.length >= MAX_CUSTOM_LAYOUTS) {
-        throw new Error(`LayoutService: at most ${MAX_CUSTOM_LAYOUTS} custom layouts`);
+      const code = encodeCells(cells);
+      const replaced = this.custom.find(({ layout: layout2 }) => layout2.definition.id === replacedId)?.source;
+      if (!this.findDuplicate(cells, replacedId)) {
+        if (!replaced && !this.canAddCustom) {
+          throw new Error(`LayoutService: at most ${MAX_CUSTOM_LAYOUTS} custom layouts`);
+        }
+        const number = replaced?.number ?? getFreeNumber(this.custom.map(({ source: source2 }) => source2));
+        const { source } = resolveCustom({ number, cells: code });
+        this.discard(replaced);
+        this.added.set(code, source);
+      } else {
+        this.discard(replaced);
       }
-      const entry = duplicate ?? resolveCustom({ number: replaced?.source.number ?? this.getFreeNumber(), cells: code });
-      const entries = duplicate ? others : [...others, entry].sort((a2, b2) => a2.source.number - b2.source.number);
-      this.setCustom(entries, entry.layout);
+      this.applyChanges(getCustomId(code));
     }
     deleteCustom(id) {
-      this.setCustom(
-        this.custom.filter(({ layout: layout2 }) => layout2.definition.id !== id),
-        this.getLayout(this.game.defaultLayoutId)
-      );
+      this.discard(this.custom.find(({ layout: layout2 }) => layout2.definition.id === id)?.source);
+      this.applyChanges(this.game.defaultLayoutId);
     }
-    setCustom(entries, selection) {
-      this.custom = entries;
+    /** Repeats a read or save that failed earlier. */
+    retry() {
+      if (!this.saved.value) {
+        this.applyChanges(this.selected.value.definition.id);
+      }
+    }
+    discard(source) {
+      if (source) {
+        this.added.delete(source.cells);
+        this.removed.add(source.cells);
+      }
+    }
+    applyChanges(selectedId) {
+      const result = this.store.update((stored) => this.merge(stored));
+      const sources = result?.value ?? this.merge(this.custom.map(({ source }) => source));
+      if (result) {
+        this.added.clear();
+        this.removed.clear();
+      }
+      this.custom = resolveAll(sources);
       n(() => {
-        this.saved.value = this.store.save(entries.map(({ source }) => source));
-        this.selected.value = selection;
+        this.saved.value = !!result;
+        this.selected.value = this.layouts.find(({ definition }) => definition.id === selectedId) ?? this.getLayout(this.game.defaultLayoutId);
       });
     }
-    getFreeNumber() {
-      const used = new Set(this.custom.map(({ source }) => source.number));
-      let number = 1;
-      while (used.has(number)) {
-        number++;
-      }
-      return number;
-    }
-    loadCustom() {
-      const entries = /* @__PURE__ */ new Map();
-      for (const source of this.store.load()) {
-        try {
-          entries.set(source.cells, resolveCustom(source));
-        } catch (error) {
-          console.warn("LayoutService: skipped an invalid saved layout", error);
+    /** Can exceed the limit when stored layouts turn up after new ones were made, because none may get lost. */
+    merge(stored) {
+      const merged = stored.filter(({ cells }) => !this.removed.has(cells));
+      for (const layout2 of this.added.values()) {
+        if (merged.some(({ cells }) => cells === layout2.cells)) {
+          continue;
         }
+        const taken = merged.some(({ number }) => number === layout2.number);
+        merged.push(taken ? { ...layout2, number: getFreeNumber(merged) } : layout2);
       }
-      return [...entries.values()].slice(0, MAX_CUSTOM_LAYOUTS);
+      return merged.sort((a2, b2) => a2.number - b2.number);
     }
   };
+  var CUSTOM_ID_PREFIX = "custom-";
+  function getCustomId(code) {
+    return `${CUSTOM_ID_PREFIX}${code}`;
+  }
+  function encodeCells(cells) {
+    return cells.map(({ blocked }) => blocked ? "1" : "0").join("");
+  }
+  function getFreeNumber(layouts) {
+    const used = new Set(layouts.map(({ number: number2 }) => number2));
+    let number = 1;
+    while (used.has(number)) {
+      number++;
+    }
+    return number;
+  }
+  function resolveAll(sources) {
+    const entries = /* @__PURE__ */ new Map();
+    for (const source of sources) {
+      try {
+        entries.set(source.cells, resolveCustom(source));
+      } catch (error) {
+        console.warn("LayoutService: skipped an invalid saved layout", error);
+      }
+    }
+    return [...entries.values()];
+  }
   function resolveCustom(source) {
     const cells = cellsInRadius(BOARD_RADIUS);
-    const id = `custom-${source.cells}`;
+    const id = getCustomId(source.cells);
     if (source.cells.length !== cells.length) {
       throw new Error(`Layout ${id}: expected ${cells.length} cells`);
     }
@@ -33774,6 +34051,11 @@
   }
 
   // js/services/RecordsService.ts
+  var RecordsService_exports = {};
+  __export(RecordsService_exports, {
+    LEADERBOARD_SIZE: () => LEADERBOARD_SIZE,
+    RecordsService: () => RecordsService
+  });
   var LEADERBOARD_SIZE = 5;
   var RecordsService = class {
     constructor(modeId, scoringVersion, openStorage2) {
@@ -33783,50 +34065,55 @@
     }
     latest = y(void 0);
     lastRun = this.latest;
-    /** Boards that could not be saved, so later runs in this session still build on them. */
+    latestLayoutId;
+    /** Runs that could not be saved, by layout. They join the stored leaderboard once saving works again. */
     unsaved = /* @__PURE__ */ new Map();
     getLeaderboard(layoutId) {
-      const key = this.getKey(layoutId);
-      return this.unsaved.get(key) ?? this.read(key);
+      return this.addUnsaved(layoutId, this.getStore(layoutId).read()?.value ?? []);
     }
     submit(layoutId, score, playedAt = /* @__PURE__ */ new Date()) {
-      const key = this.getKey(layoutId);
-      const previous = this.getLeaderboard(layoutId);
       const entry = { score, playedAt: playedAt.toISOString() };
-      const leaderboard = [...previous, entry].sort((a2, b2) => b2.score - a2.score).slice(0, LEADERBOARD_SIZE);
-      const run = {
-        entry,
-        leaderboard,
-        isPersonalBest: leaderboard[0] === entry,
-        saved: this.write(key, leaderboard)
-      };
+      this.unsaved.set(layoutId, [...this.unsaved.get(layoutId) ?? [], entry]);
+      const run = this.describe(layoutId, entry, this.save(layoutId));
+      this.latestLayoutId = layoutId;
       this.latest.value = run;
       return run;
     }
-    getKey(layoutId) {
-      return `element-weaver.records.${layoutId}.${this.modeId}.v${this.scoringVersion}`;
-    }
-    read(key) {
-      try {
-        const data = JSON.parse(this.openStorage().getItem(key) ?? "[]");
-        if (!Array.isArray(data)) {
-          return [];
+    /** Saves runs that could not be saved earlier. */
+    retry() {
+      for (const layoutId of [...this.unsaved.keys()]) {
+        const saved = this.save(layoutId);
+        if (saved && this.latest.value && layoutId === this.latestLayoutId) {
+          this.latest.value = this.describe(layoutId, this.latest.value.entry, saved);
         }
-        return data.filter(isScoreRecord).sort((a2, b2) => b2.score - a2.score).slice(0, LEADERBOARD_SIZE);
-      } catch {
-        return [];
       }
     }
-    write(key, leaderboard) {
-      try {
-        this.openStorage().setItem(key, JSON.stringify(leaderboard));
-        this.unsaved.delete(key);
-        return true;
-      } catch (error) {
-        console.warn("RecordsService: could not save the score", error);
-        this.unsaved.set(key, leaderboard);
-        return false;
+    /** Returns the saved leaderboard, or nothing when saving failed. */
+    save(layoutId) {
+      const result = this.getStore(layoutId).update((stored) => this.addUnsaved(layoutId, stored));
+      if (result) {
+        this.unsaved.delete(layoutId);
       }
+      return result?.value;
+    }
+    describe(layoutId, entry, saved) {
+      const leaderboard = saved ?? this.getLeaderboard(layoutId);
+      const historyKnown = !!saved || !!this.getStore(layoutId).read();
+      return {
+        entry,
+        leaderboard,
+        isPersonalBest: historyKnown && leaderboard[0] === entry,
+        historyKnown,
+        saved: !!saved
+      };
+    }
+    /** The sort is stable, so appending the newer runs keeps earlier equal scores ahead of them. */
+    addUnsaved(layoutId, stored) {
+      return [...stored, ...this.unsaved.get(layoutId) ?? []].sort((a2, b2) => b2.score - a2.score).slice(0, LEADERBOARD_SIZE);
+    }
+    getStore(layoutId) {
+      const key = `element-weaver.records.${layoutId}.${this.modeId}.v${this.scoringVersion}`;
+      return new JsonStore(this.openStorage, key, parseList(isScoreRecord));
     }
   };
   function isScoreRecord(value) {
@@ -33843,44 +34130,140 @@
     }
   };
 
-  // js/services/SettingsService.ts
-  var STORAGE_KEY2 = "element-weaver.settings";
-  var SettingsService = class {
-    constructor(openStorage2, defaults) {
-      this.openStorage = openStorage2;
-      this.current = y({ ...defaults, ...this.read(defaults) });
-      this.settings = this.current;
+  // js/services/SavedRunService.ts
+  var SavedRunService_exports = {};
+  __export(SavedRunService_exports, {
+    SavedRunService: () => SavedRunService
+  });
+  var SavedRunService = class {
+    current = y(void 0);
+    savedRun = this.current;
+    stored = y(true);
+    /** False when the latest run could not be read or saved. */
+    saved = this.stored;
+    store;
+    changed = false;
+    /** Runs of another mode or scoring version are kept apart, because their moves would not score the same. */
+    constructor(modeId, scoringVersion, openStorage2) {
+      this.store = new JsonStore(openStorage2, `element-weaver.run.${modeId}.v${scoringVersion}`, parseRun);
+      this.load();
     }
-    settings;
-    current;
-    set(key, value) {
-      if (this.current.value[key] === value) {
+    save(run) {
+      this.replace(run);
+    }
+    clear() {
+      this.replace(void 0);
+    }
+    /** Repeats a read or save that failed earlier. */
+    retry() {
+      if (this.stored.value) {
         return;
       }
-      this.current.value = { ...this.current.value, [key]: value };
-      try {
-        this.openStorage().setItem(STORAGE_KEY2, JSON.stringify(this.current.value));
-      } catch (error) {
-        console.warn("SettingsService: could not save settings", error);
+      if (this.changed) {
+        this.replace(this.current.value);
+      } else {
+        this.load();
       }
     }
-    toggle(key) {
-      this.set(key, !this.current.value[key]);
+    load() {
+      const result = this.store.read();
+      this.stored.value = !!result;
+      this.current.value = result?.value;
     }
-    read(defaults) {
-      try {
-        const data = JSON.parse(this.openStorage().getItem(STORAGE_KEY2) ?? "{}");
-        if (typeof data !== "object" || data === null) {
-          return {};
-        }
-        return Object.fromEntries(
-          Object.entries(data).filter(([key, value]) => key in defaults && typeof value === "boolean")
-        );
-      } catch {
-        return {};
-      }
+    replace(run) {
+      this.current.value = run;
+      this.stored.value = !!this.store.update(() => run);
+      this.changed = !this.stored.value;
     }
   };
+  function parseRun(data) {
+    if (data === void 0) {
+      return { value: void 0, intact: true };
+    }
+    return isSavedRun(data) ? { value: data, intact: true } : { value: void 0, intact: false };
+  }
+  function isSavedRun(value) {
+    const run = value;
+    return typeof run === "object" && run !== null && typeof run.recordId === "string" && typeof run.name === "string" && typeof run.layoutId === "string" && typeof run.seed === "string" && typeof run.repeatable === "boolean" && Number.isFinite(run.score) && isDirection(run.direction) && Array.isArray(run.moves) && run.moves.length > 0 && run.moves.every(isMove);
+  }
+  function isMove(value) {
+    const move = value;
+    return typeof move === "object" && move !== null && typeof move.anchor === "string" && isDirection(move.direction);
+  }
+  function isDirection(value) {
+    return Number.isInteger(value) && value >= 0 && value < 6;
+  }
+
+  // js/services/SettingsService.ts
+  var SettingsService_exports = {};
+  __export(SettingsService_exports, {
+    SettingsService: () => SettingsService
+  });
+  var SettingsService = class {
+    /** The player's choices on top of the defaults. */
+    settings;
+    defaults;
+    chosen = y({});
+    choices = this.chosen;
+    stored = y(true);
+    /** False when settings could not be read or saved. */
+    saved = this.stored;
+    store;
+    /** Choices that still have to be saved; `undefined` returns a setting to its default. */
+    unsaved = {};
+    constructor(openStorage2, defaults) {
+      this.defaults = y(defaults);
+      this.settings = p2(() => ({ ...this.defaults.value, ...this.chosen.value }));
+      this.store = new JsonStore(openStorage2, "element-weaver.settings", parseSettings);
+      const result = this.store.read();
+      this.stored.value = !!result;
+      this.chosen.value = this.getChoices(result?.value ?? {});
+    }
+    /** Pass `undefined` to follow the default again. */
+    set(key, value) {
+      if (this.chosen.value[key] === value) {
+        return;
+      }
+      this.unsaved[key] = value;
+      this.chosen.value = this.getChoices({ ...this.chosen.value, [key]: value });
+      this.save();
+    }
+    toggle(key) {
+      this.set(key, !this.settings.value[key]);
+    }
+    /** Changes the value used when the player has not chosen, such as after a change in the system settings. */
+    setDefault(key, value) {
+      this.defaults.value = { ...this.defaults.value, [key]: value };
+    }
+    /** Repeats a read or save that failed earlier. */
+    retry() {
+      if (!this.stored.value) {
+        this.save();
+      }
+    }
+    save() {
+      const result = this.store.update((stored) => ({ ...stored, ...this.unsaved }));
+      n(() => {
+        this.stored.value = !!result;
+        if (result) {
+          this.unsaved = {};
+          this.chosen.value = this.getChoices(result.value);
+        }
+      });
+    }
+    getChoices(data) {
+      return Object.fromEntries(
+        Object.entries(data).filter(([key, value]) => key in this.defaults.value && typeof value === "boolean")
+      );
+    }
+  };
+  function parseSettings(data) {
+    if (data === void 0) {
+      return { value: {}, intact: true };
+    }
+    const intact = typeof data === "object" && data !== null && !Array.isArray(data);
+    return { value: intact ? data : {}, intact };
+  }
 
   // js/services/ScoreService.ts
   var ScoreService = class {
@@ -33946,9 +34329,11 @@
     rulesService.rules.scoringVersion,
     openStorage
   );
+  var savedRunService = new SavedRunService(rulesService.modeId, rulesService.rules.scoringVersion, openStorage);
+  var systemReducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
   var settingsService = new SettingsService(openStorage, {
     leftHandedRotation: false,
-    reducedMotion: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+    reducedMotion: systemReducedMotion?.matches ?? false,
     standingTable: false,
     sound: true,
     music: true,
@@ -33956,6 +34341,7 @@
     haptics: true,
     guideSeen: false
   });
+  systemReducedMotion?.addEventListener("change", ({ matches: matches2 }) => settingsService.setDefault("reducedMotion", matches2));
   var inputModeService = new InputModeService();
   var dominoService = new DominoService(rulesService);
   var gamePlayService = new GamePlayService(dominoService, scoreService, gameModel, rulesService.rules.matchSize);
@@ -33966,6 +34352,7 @@
     recordsService,
     settingsService,
     challengeService,
+    savedRunService,
     rulesService.rules.timing.gameOverDelayMs
   );
   var tileInteractionService = new TileInteractionService(gamePlayService);
@@ -33986,6 +34373,7 @@
     serviceLocator.registerSingleton(LayoutService, layoutService);
     serviceLocator.registerSingleton(ChallengeService, challengeService);
     serviceLocator.registerSingleton(RecordsService, recordsService);
+    serviceLocator.registerSingleton(SavedRunService, savedRunService);
     serviceLocator.registerSingleton(SettingsService, settingsService);
     serviceLocator.registerSingleton(InputModeService, inputModeService);
     serviceLocator.registerSingleton(ScoreService, scoreService);
@@ -34219,7 +34607,7 @@
       });
       UNLOCK_EVENTS.forEach((event) => window.addEventListener(event, this.unlock));
       document.addEventListener("visibilitychange", this.updateSuspended);
-      this.engine.onXRSessionStart.add(this.updateSuspended);
+      this.engine.onXRSessionStart.add(this.onSessionStart);
       this.engine.onXRSessionEnd.add(this.updateSuspended);
       this.updateSuspended();
     }
@@ -34227,7 +34615,8 @@
       this.unsubscribeSettings?.();
       this.removeUnlockListeners();
       document.removeEventListener("visibilitychange", this.updateSuspended);
-      this.engine.onXRSessionStart.remove(this.updateSuspended);
+      this.engine.onXRSessionStart.remove(this.onSessionStart);
+      this.engine.xr?.session.removeEventListener("visibilitychange", this.updateSuspended);
       this.engine.onXRSessionEnd.remove(this.updateSuspended);
       this.player.setSuspended(true);
     }
@@ -34239,9 +34628,13 @@
     removeUnlockListeners() {
       UNLOCK_EVENTS.forEach((event) => window.removeEventListener(event, this.unlock));
     }
-    /** The page can count as hidden while the game runs in a headset, so only a hidden desktop page goes quiet. */
+    onSessionStart = (session) => {
+      session.addEventListener("visibilitychange", this.updateSuspended);
+      this.updateSuspended();
+    };
+    /** The page can count as hidden while the game runs in a headset, so the session decides there. */
     updateSuspended = () => {
-      this.player.setSuspended(document.hidden && !this.engine.xr);
+      this.player.setSuspended((this.engine.xr?.session.visibilityState ?? document.visibilityState) === "hidden");
     };
   };
   __publicField(GardenSoundscape, "TypeName", "garden-soundscape");
@@ -35293,6 +35686,15 @@
     engine.registerComponent(TileInteraction);
   }
 
+  // js/types/KeyValueStorage.ts
+  var KeyValueStorage_exports = {};
+
+  // js/types/SavedRun.ts
+  var SavedRun_exports = {};
+
+  // js/types/ScoreRecord.ts
+  var ScoreRecord_exports = {};
+
   // js/ui/GameServicesProvider.tsx
   var GameServicesProvider_exports = {};
   __export(GameServicesProvider_exports, {
@@ -35304,6 +35706,7 @@
     useInputModeService: () => useInputModeService,
     useLayoutService: () => useLayoutService,
     useRecordsService: () => useRecordsService,
+    useSavedRunService: () => useSavedRunService,
     useScoreService: () => useScoreService,
     useSettingsService: () => useSettingsService
   });
@@ -35338,6 +35741,9 @@
   function useRecordsService() {
     return useGameServices().recordsService;
   }
+  function useSavedRunService() {
+    return useGameServices().savedRunService;
+  }
   function useScoreService() {
     return useGameServices().scoreService;
   }
@@ -35345,10 +35751,10 @@
     return useGameServices().settingsService;
   }
 
-  // js/ui/components/main-menu/layoutThumbnail.tsx
-  var layoutThumbnail_exports = {};
-  __export(layoutThumbnail_exports, {
-    LayoutThumbnail: () => LayoutThumbnail
+  // js/ui/components/layout-editor/layoutEditor.tsx
+  var layoutEditor_exports = {};
+  __export(layoutEditor_exports, {
+    LayoutEditor: () => LayoutEditor
   });
 
   // node_modules/@wonderlandengine/react-ui/dist/helpers/props-helpers.js
@@ -35823,19 +36229,19 @@
             k = true;
             break;
           }
-        var m2 = "void" !== b2[0].name, l2 = f2 - 2, n2 = Array(l2), p2 = [], r2 = [];
+        var m2 = "void" !== b2[0].name, l2 = f2 - 2, n2 = Array(l2), p3 = [], r2 = [];
         return function() {
           arguments.length !== l2 && L("function " + a2 + " called with " + arguments.length + " arguments, expected " + l2 + " args!");
           r2.length = 0;
-          p2.length = g2 ? 2 : 1;
-          p2[0] = e2;
+          p3.length = g2 ? 2 : 1;
+          p3[0] = e2;
           if (g2) {
             var u2 = b2[1].toWireType(r2, this);
-            p2[1] = u2;
+            p3[1] = u2;
           }
           for (var t2 = 0; t2 < l2; ++t2)
-            n2[t2] = b2[t2 + 2].toWireType(r2, arguments[t2]), p2.push(n2[t2]);
-          t2 = d2.apply(null, p2);
+            n2[t2] = b2[t2 + 2].toWireType(r2, arguments[t2]), p3.push(n2[t2]);
+          t2 = d2.apply(null, p3);
           if (k)
             Wa(r2);
           else
@@ -36149,8 +36555,8 @@
           V([a2], f2, (g2) => {
             var k = {};
             e2.forEach((m2, l2) => {
-              var n2 = g2[l2], p2 = m2.ra, r2 = m2.sa, u2 = g2[l2 + e2.length], t2 = m2.ya, y2 = m2.Aa;
-              k[m2.oa] = { read: (B) => n2.fromWireType(p2(r2, B)), write: (B, ba) => {
+              var n2 = g2[l2], p3 = m2.ra, r2 = m2.sa, u2 = g2[l2 + e2.length], t2 = m2.ya, y2 = m2.Aa;
+              k[m2.oa] = { read: (B) => n2.fromWireType(p3(r2, B)), write: (B, ba) => {
                 var I = [];
                 t2(
                   y2,
@@ -36170,11 +36576,11 @@
               for (var n2 in k)
                 if (!(n2 in l2))
                   throw new TypeError('Missing field:  "' + n2 + '"');
-              var p2 = c2();
+              var p3 = c2();
               for (n2 in k)
-                k[n2].write(p2, l2[n2]);
-              null !== m2 && m2.push(d2, p2);
-              return p2;
+                k[n2].write(p3, l2[n2]);
+              null !== m2 && m2.push(d2, p3);
+              return p3;
             }, argPackAdvance: 8, readValueFromPointer: Xa, V: d2 }];
           });
         },
@@ -36206,12 +36612,12 @@
             V: null
           });
         },
-        f: function(a2, b2, c2, d2, e2, f2, g2, k, m2, l2, n2, p2, r2) {
+        f: function(a2, b2, c2, d2, e2, f2, g2, k, m2, l2, n2, p3, r2) {
           n2 = N(n2);
           f2 = Z(e2, f2);
           k && (k = Z(g2, k));
           l2 && (l2 = Z(m2, l2));
-          r2 = Z(p2, r2);
+          r2 = Z(p3, r2);
           var u2 = Aa(n2);
           bb(u2, function() {
             nb("Cannot construct " + n2 + " due to unbound types", [d2]);
@@ -36258,11 +36664,11 @@
             m2 = m2[0];
             var n2 = m2.name + "." + b2;
             b2.startsWith("@@") && (b2 = Symbol[b2.substring(2)]);
-            var p2 = m2.N.constructor;
-            void 0 === p2[b2] ? (l2.Z = c2 - 1, p2[b2] = l2) : (ab(p2, b2, n2), p2[b2].S[c2 - 1] = l2);
+            var p3 = m2.N.constructor;
+            void 0 === p3[b2] ? (l2.Z = c2 - 1, p3[b2] = l2) : (ab(p3, b2, n2), p3[b2].S[c2 - 1] = l2);
             V([], k, function(r2) {
               r2 = ob(n2, [r2[0], null].concat(r2.slice(1)), null, f2, g2);
-              void 0 === p2[b2].S ? (r2.Z = c2 - 1, p2[b2] = r2) : p2[b2].S[c2 - 1] = r2;
+              void 0 === p3[b2].S ? (r2.Z = c2 - 1, p3[b2] = r2) : p3[b2].S[c2 - 1] = r2;
               return [];
             });
             return [];
@@ -36298,16 +36704,16 @@
           f2 = Z(e2, f2);
           V([], [a2], function(l2) {
             function n2() {
-              nb("Cannot call " + p2 + " due to unbound types", m2);
+              nb("Cannot call " + p3 + " due to unbound types", m2);
             }
             l2 = l2[0];
-            var p2 = l2.name + "." + b2;
+            var p3 = l2.name + "." + b2;
             b2.startsWith("@@") && (b2 = Symbol[b2.substring(2)]);
             k && l2.N.ja.push(b2);
             var r2 = l2.N.X, u2 = r2[b2];
-            void 0 === u2 || void 0 === u2.S && u2.className !== l2.name && u2.Z === c2 - 2 ? (n2.Z = c2 - 2, n2.className = l2.name, r2[b2] = n2) : (ab(r2, b2, p2), r2[b2].S[c2 - 2] = n2);
+            void 0 === u2 || void 0 === u2.S && u2.className !== l2.name && u2.Z === c2 - 2 ? (n2.Z = c2 - 2, n2.className = l2.name, r2[b2] = n2) : (ab(r2, b2, p3), r2[b2].S[c2 - 2] = n2);
             V([], m2, function(t2) {
-              t2 = ob(p2, t2, l2, f2, g2);
+              t2 = ob(p3, t2, l2, f2, g2);
               void 0 === r2[b2].S ? (t2.Z = c2 - 2, r2[b2] = t2) : r2[b2].S[c2 - 2] = t2;
               return [];
             });
@@ -36409,8 +36815,8 @@
                 for (var l2 = 0; l2 < e2.length; ++l2) {
                   var n2 = e2.charCodeAt(l2);
                   if (55296 <= n2 && 57343 >= n2) {
-                    var p2 = e2.charCodeAt(++l2);
-                    n2 = 65536 + ((n2 & 1023) << 10) | p2 & 1023;
+                    var p3 = e2.charCodeAt(++l2);
+                    n2 = 65536 + ((n2 & 1023) << 10) | p3 & 1023;
                   }
                   if (127 >= n2) {
                     if (g2 >= m2)
@@ -36462,20 +36868,20 @@
           } else
             4 === b2 && (d2 = wb, e2 = xb, f2 = yb, g2 = () => E, k = 2);
           W(a2, { name: c2, fromWireType: function(m2) {
-            for (var l2 = E[m2 >> 2], n2 = g2(), p2, r2 = m2 + 4, u2 = 0; u2 <= l2; ++u2) {
+            for (var l2 = E[m2 >> 2], n2 = g2(), p3, r2 = m2 + 4, u2 = 0; u2 <= l2; ++u2) {
               var t2 = m2 + 4 + u2 * b2;
               if (u2 == l2 || 0 == n2[t2 >> k])
-                r2 = d2(r2, t2 - r2), void 0 === p2 ? p2 = r2 : (p2 += String.fromCharCode(0), p2 += r2), r2 = t2 + b2;
+                r2 = d2(r2, t2 - r2), void 0 === p3 ? p3 = r2 : (p3 += String.fromCharCode(0), p3 += r2), r2 = t2 + b2;
             }
             S2(m2);
-            return p2;
+            return p3;
           }, toWireType: function(m2, l2) {
             "string" != typeof l2 && L("Cannot pass non-string to C++ string type " + c2);
-            var n2 = f2(l2), p2 = Ib(4 + n2 + b2);
-            E[p2 >> 2] = n2 >> k;
-            e2(l2, p2 + 4, n2 + b2);
-            null !== m2 && m2.push(S2, p2);
-            return p2;
+            var n2 = f2(l2), p3 = Ib(4 + n2 + b2);
+            E[p3 >> 2] = n2 >> k;
+            e2(l2, p3 + 4, n2 + b2);
+            null !== m2 && m2.push(S2, p3);
+            return p3;
           }, argPackAdvance: 8, readValueFromPointer: Xa, V: function(m2) {
             S2(m2);
           } });
@@ -36523,14 +36929,14 @@
             return e2;
           var f2 = Array(a2 - 1);
           e2 = Cb((g2, k, m2, l2) => {
-            for (var n2 = 0, p2 = 0; p2 < a2 - 1; ++p2)
-              f2[p2] = c2[p2 + 1].readValueFromPointer(l2 + n2), n2 += c2[p2 + 1].argPackAdvance;
+            for (var n2 = 0, p3 = 0; p3 < a2 - 1; ++p3)
+              f2[p3] = c2[p3 + 1].readValueFromPointer(l2 + n2), n2 += c2[p3 + 1].argPackAdvance;
             g2 = g2[k].apply(
               g2,
               f2
             );
-            for (p2 = 0; p2 < a2 - 1; ++p2)
-              c2[p2 + 1].ma && c2[p2 + 1].ma(f2[p2]);
+            for (p3 = 0; p3 < a2 - 1; ++p3)
+              c2[p3 + 1].ma && c2[p3 + 1].ma(f2[p3]);
             if (!d2.va)
               return d2.toWireType(m2, g2);
           });
@@ -37677,18 +38083,18 @@
       m2.material = n2.props.material;
       let mesh = m2.mesh;
       if (n2.tag === "roundedRectangle") {
-        const p2 = buildRoundedRectangleMeshProps(n2.props, sw, sh, context.comp.scaling);
+        const p3 = buildRoundedRectangleMeshProps(n2.props, sw, sh, context.comp.scaling);
         const props = (_h = m2.roundedRectangleProps) !== null && _h !== void 0 ? _h : {};
-        const needsUpdate = !propsEqual(props, p2);
+        const needsUpdate = !propsEqual(props, p3);
         const borderSize = ((_j = n2.props.borderSize) !== null && _j !== void 0 ? _j : 0) * context.comp.scaling[0];
         if (needsUpdate) {
-          mesh = roundedRectangle(context.comp.engine, p2.sw, p2.sh, p2.rounding, p2.resolution, {
-            tl: p2.tl,
-            tr: p2.tr,
-            bl: p2.bl,
-            br: p2.br
+          mesh = roundedRectangle(context.comp.engine, p3.sw, p3.sh, p3.rounding, p3.resolution, {
+            tl: p3.tl,
+            tr: p3.tr,
+            bl: p3.bl,
+            br: p3.br
           }, mesh);
-          m2.roundedRectangleProps = p2;
+          m2.roundedRectangleProps = p3;
         }
         const oldBorderSize = (_k = m2.borderSize) !== null && _k !== void 0 ? _k : 0;
         const needsBorderMeshUpdate = oldBorderSize != borderSize;
@@ -37697,11 +38103,11 @@
         bm.material = n2.props.borderMaterial;
         if (needsBorderMeshUpdate) {
           if (borderSize != 0) {
-            bm.mesh = roundedRectangleOutline(context.comp.engine, p2.sw, p2.sh, p2.rounding, p2.resolution, borderSize, {
-              tl: p2.tl,
-              tr: p2.tr,
-              bl: p2.bl,
-              br: p2.br
+            bm.mesh = roundedRectangleOutline(context.comp.engine, p3.sw, p3.sh, p3.rounding, p3.resolution, borderSize, {
+              tl: p3.tl,
+              tr: p3.tr,
+              bl: p3.bl,
+              br: p3.br
             }, bm.mesh);
             m2.borderSize = borderSize;
           }
@@ -37710,12 +38116,12 @@
         if (transforms.resetScaling)
           child.resetScaling();
       } else if (n2.tag === "nineSlice") {
-        const p2 = buildNineSliceProps(n2.props, sw, sh, context.comp.scaling);
+        const p3 = buildNineSliceProps(n2.props, sw, sh, context.comp.scaling);
         const props = (_m = m2.nineSliceProps) !== null && _m !== void 0 ? _m : {};
-        const needsUpdate = !propsEqual(props, p2);
+        const needsUpdate = !propsEqual(props, p3);
         if (needsUpdate) {
-          mesh = nineSlice(context.comp.engine, p2.sw, p2.sh, p2.borderSize, p2.borderTextureSize, mesh);
-          m2.nineSliceProps = p2;
+          mesh = nineSlice(context.comp.engine, p3.sw, p3.sh, p3.borderSize, p3.borderTextureSize, mesh);
+          m2.nineSliceProps = p3;
         }
         child.setPositionLocal(transforms.position);
         if (transforms.resetScaling)
@@ -37791,21 +38197,21 @@
   function applyToYogaNode(tag, node, props, wrapper, ctx) {
     var _a12, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
     if (tag === "text3d") {
-      const p2 = props;
+      const p3 = props;
       let t2 = (_a12 = wrapper.object) === null || _a12 === void 0 ? void 0 : _a12.getComponent(TextComponent);
       if (!t2) {
-        wrapper.props.text = p2.text;
-        wrapper.props.textAlign = p2.textAlign;
-        wrapper.props.textWrap = p2.textWrap;
-        wrapper.props.material = p2.material;
-        wrapper.props.textEffect = p2.textEffect;
-        wrapper.props.textEffectOffset = p2.textEffectOffset;
-        wrapper.props.textEffectColor = p2.textEffectColor;
+        wrapper.props.text = p3.text;
+        wrapper.props.textAlign = p3.textAlign;
+        wrapper.props.textWrap = p3.textWrap;
+        wrapper.props.material = p3.material;
+        wrapper.props.textEffect = p3.textEffect;
+        wrapper.props.textEffectOffset = p3.textEffectOffset;
+        wrapper.props.textEffectColor = p3.textEffectColor;
         applyLayoutToSceneGraph(wrapper, ctx, true);
         t2 = (_b = wrapper.object) === null || _b === void 0 ? void 0 : _b.getComponent(TextComponent);
       }
-      if (t2.text !== p2.text) {
-        t2.text = p2.text;
+      if (t2.text !== p3.text) {
+        t2.text = p3.text;
         node.markDirty();
       }
       node.setWidth(props.width);
@@ -38817,24 +39223,187 @@
     ElementSpirit: "#ad02aa"
   };
 
-  // js/ui/components/main-menu/layoutThumbnail.tsx
+  // js/ui/components/menuButton.tsx
   var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
-  var CELL_SIZE = 26;
-  var CELL_GAP = 4;
+  var MenuButton = (props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    Panel,
+    {
+      onClick: props.onClick,
+      height: props.height ?? 80,
+      width: props.width ?? 160,
+      rounding: 1,
+      backgroundColor: props.color ?? colorSwatch.MainButton,
+      justifyContent: Justify.Center,
+      alignItems: Align.Center,
+      children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 20, text: props.label })
+    }
+  );
+
+  // js/ui/components/layout-editor/useLayoutEditorViewModel.ts
+  var useLayoutEditorViewModel_exports = {};
+  __export(useLayoutEditorViewModel_exports, {
+    useLayoutEditorViewModel: () => useLayoutEditorViewModel
+  });
+  var import_react13 = __toESM(require_react(), 1);
+  function getHint({ hasStartingMove, isolated }) {
+    if (!hasStartingMove) {
+      return "Leave two open spaces side by side for a first move.";
+    }
+    if (isolated.length) {
+      const spaces = isolated.length === 1 ? "1 space" : `${isolated.length} spaces`;
+      return `${spaces} marked ! can never be filled.`;
+    }
+    return "Select a space to add or remove a stone.";
+  }
+  function getQuestion(question, name, duplicateName) {
+    return question === "merge" ? { text: `Keep ${duplicateName} and remove ${name}?`, confirm: "Merge" } : { text: `Delete ${name}?`, confirm: "Delete" };
+  }
+  function useLayoutEditorViewModel(onClose) {
+    const layouts = useLayoutService();
+    const [source] = (0, import_react13.useState)(() => layouts.selectedLayout.value);
+    const [cells, setCells] = (0, import_react13.useState)(source.cells);
+    const analysis = (0, import_react13.useMemo)(() => analyzeLayout(cells), [cells]);
+    const editedId = source.definition.custom ? source.definition.id : void 0;
+    const [question, setQuestion] = (0, import_react13.useState)();
+    const toggleCell = (0, import_react13.useCallback)((target) => {
+      setCells(
+        (current) => current.map(
+          (cell) => cell.q === target.q && cell.r === target.r ? { ...cell, blocked: !cell.blocked } : cell
+        )
+      );
+    }, []);
+    const clear = (0, import_react13.useCallback)(() => setCells((current) => current.map((cell) => ({ ...cell, blocked: false }))), []);
+    const duplicate = (0, import_react13.useMemo)(() => layouts.findDuplicate(cells, editedId), [layouts, cells, editedId]);
+    const commit = (0, import_react13.useCallback)(() => {
+      layouts.saveCustom(cells, editedId);
+      onClose();
+    }, [layouts, cells, editedId, onClose]);
+    const save = (0, import_react13.useCallback)(() => {
+      if (editedId && duplicate) {
+        setQuestion("merge");
+      } else {
+        commit();
+      }
+    }, [editedId, duplicate, commit]);
+    const askRemove = (0, import_react13.useCallback)(() => setQuestion("delete"), []);
+    const confirm = (0, import_react13.useCallback)(() => {
+      if (question === "merge") {
+        commit();
+      } else if (editedId) {
+        layouts.deleteCustom(editedId);
+        onClose();
+      }
+    }, [question, commit, layouts, editedId, onClose]);
+    const back = (0, import_react13.useCallback)(() => setQuestion(void 0), []);
+    return {
+      title: editedId ? `Edit ${source.definition.name}` : "New layout",
+      cells,
+      isolated: new Set(analysis.isolated),
+      playableCount: analysis.playableCount,
+      hint: duplicate ? `This is the same as ${duplicate.definition.name}.` : getHint(analysis),
+      question: question && getQuestion(question, source.definition.name, duplicate?.definition.name),
+      canSave: analysis.hasStartingMove,
+      canDelete: !!editedId,
+      toggleCell,
+      clear,
+      save,
+      askRemove,
+      confirm,
+      back
+    };
+  }
+
+  // js/ui/components/layout-editor/layoutEditor.tsx
+  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var CELL_SIZE = 60;
+  var CELL_GAP = 6;
+  var STONE_SIZE = 32;
+  var EditorCell = ({ blocked, isolated, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+    Panel,
+    {
+      onClick,
+      width: CELL_SIZE,
+      height: CELL_SIZE,
+      rounding: CELL_SIZE / 2,
+      resolution: 4,
+      backgroundColor: isolated ? colorSwatch.Warning : colorSwatch.EditorSpace,
+      justifyContent: Justify.Center,
+      alignItems: Align.Center,
+      children: [
+        blocked && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+          Panel,
+          {
+            width: STONE_SIZE,
+            height: STONE_SIZE,
+            rounding: STONE_SIZE / 2,
+            resolution: 4,
+            backgroundColor: colorSwatch.DisabledButton
+          }
+        ),
+        isolated && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: "!" })
+      ]
+    }
+  );
+  var LayoutEditor = ({ onClose }) => {
+    const vm = useLayoutEditorViewModel(onClose);
+    const rows = /* @__PURE__ */ new Map();
+    for (const cell of vm.cells) {
+      rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: `${vm.title} - ${vm.playableCount} spaces` }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { gap: CELL_GAP, children: cells.map((cell) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        EditorCell,
+        {
+          blocked: cell.blocked,
+          isolated: vm.isolated.has(cell),
+          onClick: () => !vm.question && vm.toggleCell(cell)
+        },
+        cell.q
+      )) }, r2)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: vm.question?.text ?? vm.hint }),
+      vm.question ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { gap: 12, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Back", width: 120, onClick: vm.back }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: vm.question.confirm, width: 120, onClick: vm.confirm })
+      ] }, "question") : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { gap: 12, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+          MenuButton,
+          {
+            label: "Save",
+            width: 120,
+            color: vm.canSave ? colorSwatch.MainButton : colorSwatch.DisabledButton,
+            onClick: () => vm.canSave && vm.save()
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Clear", width: 120, onClick: vm.clear }),
+        vm.canDelete && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Delete", width: 120, onClick: vm.askRemove }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Cancel", width: 120, onClick: onClose })
+      ] }, "actions")
+    ] });
+  };
+
+  // js/ui/components/main-menu/layoutThumbnail.tsx
+  var layoutThumbnail_exports = {};
+  __export(layoutThumbnail_exports, {
+    LayoutThumbnail: () => LayoutThumbnail
+  });
+  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
+  var CELL_SIZE2 = 26;
+  var CELL_GAP2 = 4;
   var BLOCKED_SIZE = 12;
   var LayoutThumbnail = ({ layout: layout2 }) => {
     const rows = /* @__PURE__ */ new Map();
     for (const cell of layout2.cells) {
       rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { gap: CELL_GAP, children: cells.map((cell) => {
-      const size = cell.blocked ? BLOCKED_SIZE : CELL_SIZE;
-      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { gap: CELL_GAP2, children: cells.map((cell) => {
+      const size = cell.blocked ? BLOCKED_SIZE : CELL_SIZE2;
+      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         Panel,
         {
           width: size,
           height: size,
-          margin: (CELL_SIZE - size) / 2,
+          margin: (CELL_SIZE2 - size) / 2,
           rounding: size / 2,
           resolution: 3,
           backgroundColor: cell.blocked ? colorSwatch.DisabledButton : layout2.definition.accent,
@@ -38850,26 +39419,32 @@
   __export(leaderboard_exports, {
     Leaderboard: () => Leaderboard
   });
-  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
   var formatDate = (playedAt) => new Date(playedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  var Leaderboard = ({ run }) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Column, { gap: 8, width: 360, alignItems: Align.Center, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+  function getHeading({ isPersonalBest, historyKnown, leaderboard }) {
+    if (!historyKnown) {
+      return "Earlier scores could not be read.";
+    }
+    return isPersonalBest ? "New personal best!" : `Personal best: ${formatNumber(leaderboard[0].score)}`;
+  }
+  var Leaderboard = ({ run }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Column, { gap: 8, width: 360, alignItems: Align.Center, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       Text,
       {
         fontSize: 20,
         color: colorSwatch.Text,
-        text: run.isPersonalBest ? "New personal best!" : `Personal best: ${formatNumber(run.leaderboard[0].score)}`
+        text: getHeading(run)
       }
     ),
     run.leaderboard.map((record, index) => {
       const isThisRun = record === run.entry;
       const color = isThisRun ? colorSwatch.MainButtonHover : colorSwatch.Text;
-      return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 18, color, text: `${index + 1}.  ${formatNumber(record.score)}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 18, color, text: isThisRun ? "This game" : formatDate(record.playedAt) })
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 18, color, text: `${index + 1}.  ${formatNumber(record.score)}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 18, color, text: isThisRun ? "This game" : formatDate(record.playedAt) })
       ] }, `${record.playedAt}:${index}`);
     }),
-    !run.saved && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This score could not be saved on this device." })
+    !run.saved && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This score could not be saved on this device." })
   ] });
 
   // js/ui/components/main-menu/mainMenu.tsx
@@ -38878,139 +39453,6 @@
     Card: () => Card,
     MainMenu: () => MainMenu
   });
-
-  // js/ui/components/menuButton.tsx
-  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
-  var MenuButton = (props) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-    Panel,
-    {
-      onClick: props.onClick,
-      height: props.height ?? 80,
-      width: props.width ?? 160,
-      rounding: 1,
-      backgroundColor: props.color ?? colorSwatch.MainButton,
-      justifyContent: Justify.Center,
-      alignItems: Align.Center,
-      children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { fontSize: 20, text: props.label })
-    }
-  );
-
-  // js/ui/components/layout-editor/useLayoutEditorViewModel.ts
-  var import_react13 = __toESM(require_react(), 1);
-  function getHint({ hasStartingMove, isolated }) {
-    if (!hasStartingMove) {
-      return "Leave two open spaces side by side for a first move.";
-    }
-    if (isolated.length) {
-      const spaces = isolated.length === 1 ? "1 space" : `${isolated.length} spaces`;
-      return `${spaces} marked ! can never be filled.`;
-    }
-    return "Select a space to add or remove a stone.";
-  }
-  function useLayoutEditorViewModel(onClose) {
-    const layouts = useLayoutService();
-    const [source] = (0, import_react13.useState)(() => layouts.selectedLayout.value);
-    const [cells, setCells] = (0, import_react13.useState)(source.cells);
-    const analysis = (0, import_react13.useMemo)(() => analyzeLayout(cells), [cells]);
-    const editedId = source.definition.custom ? source.definition.id : void 0;
-    const toggleCell = (0, import_react13.useCallback)((target) => {
-      setCells(
-        (current) => current.map(
-          (cell) => cell.q === target.q && cell.r === target.r ? { ...cell, blocked: !cell.blocked } : cell
-        )
-      );
-    }, []);
-    const clear = (0, import_react13.useCallback)(() => setCells((current) => current.map((cell) => ({ ...cell, blocked: false }))), []);
-    const save = (0, import_react13.useCallback)(() => {
-      layouts.saveCustom(cells, editedId);
-      onClose();
-    }, [layouts, cells, editedId, onClose]);
-    const remove = (0, import_react13.useCallback)(() => {
-      if (editedId) {
-        layouts.deleteCustom(editedId);
-      }
-      onClose();
-    }, [layouts, editedId, onClose]);
-    return {
-      title: editedId ? `Edit ${source.definition.name}` : "New layout",
-      cells,
-      isolated: new Set(analysis.isolated),
-      playableCount: analysis.playableCount,
-      hint: getHint(analysis),
-      canSave: analysis.hasStartingMove,
-      canDelete: !!editedId,
-      toggleCell,
-      clear,
-      save,
-      remove
-    };
-  }
-
-  // js/ui/components/layout-editor/layoutEditor.tsx
-  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
-  var CELL_SIZE2 = 60;
-  var CELL_GAP2 = 6;
-  var STONE_SIZE = 32;
-  var EditorCell = ({ blocked, isolated, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
-    Panel,
-    {
-      onClick,
-      width: CELL_SIZE2,
-      height: CELL_SIZE2,
-      rounding: CELL_SIZE2 / 2,
-      resolution: 4,
-      backgroundColor: isolated ? colorSwatch.Warning : colorSwatch.EditorSpace,
-      justifyContent: Justify.Center,
-      alignItems: Align.Center,
-      children: [
-        blocked && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-          Panel,
-          {
-            width: STONE_SIZE,
-            height: STONE_SIZE,
-            rounding: STONE_SIZE / 2,
-            resolution: 4,
-            backgroundColor: colorSwatch.DisabledButton
-          }
-        ),
-        isolated && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: "!" })
-      ]
-    }
-  );
-  var LayoutEditor = ({ onClose }) => {
-    const vm = useLayoutEditorViewModel(onClose);
-    const rows = /* @__PURE__ */ new Map();
-    for (const cell of vm.cells) {
-      rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
-    }
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: `${vm.title} - ${vm.playableCount} spaces` }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { gap: CELL_GAP2, children: cells.map((cell) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-        EditorCell,
-        {
-          blocked: cell.blocked,
-          isolated: vm.isolated.has(cell),
-          onClick: () => vm.toggleCell(cell)
-        },
-        cell.q
-      )) }, r2)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: vm.hint }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { gap: 12, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-          MenuButton,
-          {
-            label: "Save",
-            width: 120,
-            color: vm.canSave ? colorSwatch.MainButton : colorSwatch.DisabledButton,
-            onClick: () => vm.canSave && vm.save()
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Clear", width: 120, onClick: vm.clear }),
-        vm.canDelete && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Delete", width: 120, onClick: vm.remove }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Cancel", width: 120, onClick: onClose })
-      ] })
-    ] });
-  };
 
   // js/ui/components/main-menu/settingsPanel.tsx
   var settingsPanel_exports = {};
@@ -39031,7 +39473,6 @@
   // js/ui/components/main-menu/settingsPanel.tsx
   var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
   var OPTIONS = [
-    { key: "reducedMotion", label: "Reduced motion" },
     { key: "sound", label: "Sound effects" },
     { key: "music", label: "Music" },
     { key: "ambience", label: "Garden sounds" },
@@ -39039,22 +39480,46 @@
     { key: "standingTable", label: "VR: standing table height" },
     { key: "haptics", label: "VR: vibration" }
   ];
+  function getNextChoice(choice) {
+    if (choice === void 0) {
+      return true;
+    }
+    return choice ? false : void 0;
+  }
   var SettingsPanel = () => {
     const service = useSettingsService();
     const settings = useSignalValue(service.settings);
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Column, { gap: 8, width: 420, children: OPTIONS.map(({ key, label }) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, alignItems: Align.Center, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        MenuButton,
-        {
-          label: settings[key] ? "On" : "Off",
-          width: 90,
-          height: 52,
-          color: settings[key] ? colorSwatch.MainButton : colorSwatch.DisabledButton,
-          onClick: () => service.toggle(key)
-        }
-      )
-    ] }, key)) });
+    const { reducedMotion } = useSignalValue(service.choices);
+    const saved = useSignalValue(service.saved);
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Column, { gap: 8, width: 420, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, alignItems: Align.Center, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: "Reduced motion" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          MenuButton,
+          {
+            label: reducedMotion === void 0 ? "System" : reducedMotion ? "On" : "Off",
+            width: 90,
+            height: 52,
+            color: settings.reducedMotion ? colorSwatch.MainButton : colorSwatch.DisabledButton,
+            onClick: () => service.set("reducedMotion", getNextChoice(reducedMotion))
+          }
+        )
+      ] }),
+      OPTIONS.map(({ key, label }) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, alignItems: Align.Center, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: label }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          MenuButton,
+          {
+            label: settings[key] ? "On" : "Off",
+            width: 90,
+            height: 52,
+            color: settings[key] ? colorSwatch.MainButton : colorSwatch.DisabledButton,
+            onClick: () => service.toggle(key)
+          }
+        )
+      ] }, key)),
+      !saved && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "Settings could not be saved on this device." })
+    ] });
   };
 
   // js/ui/components/main-menu/useMenuViewModel.ts
@@ -39077,7 +39542,13 @@
       [records, layout2, lastRun]
     );
     const runName = useSignalValue(flow.runSetup).name;
-    const customLayoutsSaved = useSignalValue(layouts.customLayoutsSaved);
+    const savedRuns = useSavedRunService();
+    const savedRun = useSignalValue(savedRuns.savedRun);
+    const allSaved = [
+      useSignalValue(layouts.customLayoutsSaved),
+      useSignalValue(savedRuns.saved),
+      useSignalValue(useSettingsService().saved)
+    ].every(Boolean);
     const daily = useChallengeService().getDaily();
     const dailyBest = (0, import_react15.useMemo)(
       () => records.getLeaderboard(daily.recordId)[0]?.score,
@@ -39089,6 +39560,7 @@
     const openEditor = (0, import_react15.useCallback)(() => setScreen("editor"), []);
     const replay = (0, import_react15.useCallback)(() => flow.startGame(), [flow]);
     const playDaily = (0, import_react15.useCallback)(() => flow.playDaily(), [flow]);
+    const continueRun = (0, import_react15.useCallback)(() => flow.continueRun(), [flow]);
     const play = (0, import_react15.useCallback)(() => flow.play(), [flow]);
     const guide = (0, import_react15.useCallback)(() => flow.showGuide(), [flow]);
     const menu = (0, import_react15.useCallback)(() => flow.returnToMenu(), [flow]);
@@ -39102,7 +39574,8 @@
       lastRun,
       personalBest,
       runName,
-      customLayoutsSaved,
+      savedRun,
+      allSaved,
       canEdit: layout2.definition.custom || layouts.canAddCustom,
       daily,
       dailyBest,
@@ -39110,6 +39583,7 @@
       showHome,
       openSettings,
       openEditor,
+      continueRun,
       play,
       replay,
       playDaily,
@@ -39146,11 +39620,21 @@
           color: colorSwatch.Text,
           text: vm.personalBest === void 0 ? "No score yet" : `Personal best: ${formatNumber(vm.personalBest)}`
         }
-      ),
-      definition.custom && !vm.customLayoutsSaved && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "Your layouts could not be saved on this device." })
+      )
     ] });
   };
   var HomeButtons = ({ vm }) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+    vm.savedRun && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Continue", width: 412, onClick: vm.continueRun }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+        Text,
+        {
+          fontSize: 18,
+          color: colorSwatch.Text,
+          text: `${vm.savedRun.name} - Score: ${formatNumber(vm.savedRun.score)}`
+        }
+      )
+    ] }),
     /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { gap: 12, children: [
       /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Play", width: 200, onClick: vm.play }),
       /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Play daily", width: 200, onClick: vm.playDaily })
@@ -39175,7 +39659,9 @@
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Settings", width: 150, height: 60, onClick: vm.openSettings })
-    ] })
+    ] }),
+    vm.savedRun && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "A new game replaces this one after its first move." }),
+    !vm.allSaved && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "Storage is unavailable. Changes last until you leave." })
   ] });
   var Card = ({ children }) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
     Panel,
@@ -39229,6 +39715,29 @@
     ] });
   };
 
+  // js/ui/components/pause/pauseMenu.tsx
+  var pauseMenu_exports = {};
+  __export(pauseMenu_exports, {
+    PauseMenu: () => PauseMenu
+  });
+  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
+  var PauseMenu = () => {
+    const flow = useGameFlowService();
+    const score = useSignalValue(useScoreService().score);
+    const saved = useSignalValue(useSavedRunService().saved);
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Card, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: "Paused" }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 24, color: colorSwatch.Text, text: `Score: ${formatNumber(score)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Resume", width: 200, onClick: () => flow.resume() }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Row, { gap: 16, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Restart", onClick: () => flow.restart() }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Quit", onClick: () => flow.returnToMenu() })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 18, color: colorSwatch.Text, text: "Quit keeps this run. Restart does not." }),
+      !saved && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This run could not be saved on this device." })
+    ] });
+  };
+
   // js/ui/root-ui.tsx
   var root_ui_exports = {};
   __export(root_ui_exports, {
@@ -39274,10 +39783,10 @@
   }
 
   // js/ui/components/hud/hud.tsx
-  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
   var Hud = () => {
     const vm = useHudViewModel();
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
       Column,
       {
         gap: 10,
@@ -39287,9 +39796,9 @@
         justifyContent: Justify.SpaceBetween,
         alignItems: Align.FlexStart,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Column, { gap: 10, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Column, { gap: 10, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
               Text,
               {
                 color: colorSwatch.Text,
@@ -39299,7 +39808,7 @@
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Column, { gap: 6, children: vm.turnLines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { color: colorSwatch.Text, fontSize: 18, textAlign: "left", text: line }, line)) })
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Column, { gap: 6, children: vm.turnLines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { color: colorSwatch.Text, fontSize: 18, textAlign: "left", text: line }, line)) })
         ]
       }
     );
@@ -39342,7 +39851,7 @@
   }
 
   // js/ui/components/guide/guide.tsx
-  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
   var Guide = () => {
     const vm = useGuideViewModel();
     const lines = [
@@ -39353,7 +39862,7 @@
     ];
     return (
       // The card stays low so the example on the board remains visible above it.
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Column, { width: "100%", height: "100%", padding: 150, justifyContent: Justify.FlexEnd, alignItems: Align.Center, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Column, { width: "100%", height: "100%", padding: 150, justifyContent: Justify.FlexEnd, alignItems: Align.Center, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
         Panel,
         {
           backgroundColor: colorSwatch.Card,
@@ -39364,33 +39873,16 @@
           justifyContent: Justify.Center,
           alignItems: Align.Center,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { fontSize: 30, color: colorSwatch.Text, text: "How to play" }),
-            lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: line }, line)),
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Row, { gap: 16, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(MenuButton, { label: "Play", onClick: vm.play }),
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 30, color: colorSwatch.Text, text: "How to play" }),
+            lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: line }, line)),
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Row, { gap: 16, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Play", onClick: vm.play }),
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
             ] })
           ]
         }
       ) })
     );
-  };
-
-  // js/ui/components/pause/pauseMenu.tsx
-  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
-  var PauseMenu = () => {
-    const flow = useGameFlowService();
-    const score = useSignalValue(useScoreService().score);
-    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Card, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: "Paused" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 24, color: colorSwatch.Text, text: `Score: ${formatNumber(score)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Resume", width: 200, onClick: () => flow.resume() }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Row, { gap: 16, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Restart", onClick: () => flow.restart() }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Quit", onClick: () => flow.returnToMenu() })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 18, color: colorSwatch.Text, text: "Restart and Quit do not save this run." })
-    ] });
   };
 
   // js/ui/root-ui.tsx
@@ -39524,6 +40016,7 @@
             inputModeService,
             layoutService,
             recordsService,
+            savedRunService,
             scoreService,
             settingsService
           },
@@ -39541,19 +40034,22 @@
     property.int(1e3)
   ], MainMenuRootUI.prototype, "height", 2);
 
-  // js/utils/foveation.ts
-  var foveation_exports = {};
-  __export(foveation_exports, {
-    enableFoveation: () => enableFoveation
+  // js/utils/interruptions.ts
+  var interruptions_exports = {};
+  __export(interruptions_exports, {
+    watchInterruptions: () => watchInterruptions
   });
-  var FOVEATION = 1;
-  function enableFoveation(engine) {
-    engine.onXRSessionStart.add(() => {
-      const layer = engine.xr?.baseLayer;
-      if (layer) {
-        layer.fixedFoveation = FOVEATION;
+  function watchInterruptions(engine, onInterrupted, onReturned) {
+    const report = (interrupted) => interrupted ? onInterrupted() : onReturned();
+    document.addEventListener("visibilitychange", () => {
+      if (!engine.xr) {
+        report(document.hidden);
       }
     });
+    engine.onXRSessionStart.add((session) => {
+      session.addEventListener("visibilitychange", () => report(session.visibilityState !== "visible"));
+    });
+    engine.onXRSessionEnd.add(onInterrupted);
   }
 
   // cache/element-weaver/js/_editor_index.js
@@ -39574,15 +40070,30 @@
   _registerEditor(tile_prefabs_exports);
   _registerEditor(tile_preview_next_exports);
   _registerEditor(tile_preview_exports);
+  _registerEditor(CustomLayoutStore_exports);
+  _registerEditor(GameFlowService_exports);
+  _registerEditor(GamePlayService_exports);
+  _registerEditor(LayoutService_exports);
+  _registerEditor(RecordsService_exports);
+  _registerEditor(SavedRunService_exports);
+  _registerEditor(SettingsService_exports);
   _registerEditor(tiles_exports);
+  _registerEditor(KeyValueStorage_exports);
+  _registerEditor(SavedRun_exports);
+  _registerEditor(ScoreRecord_exports);
   _registerEditor(GameServicesProvider_exports);
+  _registerEditor(layoutEditor_exports);
+  _registerEditor(useLayoutEditorViewModel_exports);
   _registerEditor(layoutThumbnail_exports);
   _registerEditor(leaderboard_exports);
   _registerEditor(mainMenu_exports);
   _registerEditor(settingsPanel_exports);
   _registerEditor(useMenuViewModel_exports);
+  _registerEditor(pauseMenu_exports);
   _registerEditor(root_ui_exports);
-  _registerEditor(foveation_exports);
+  _registerEditor(JsonStore_exports);
+  _registerEditor(SeededRandom_exports);
+  _registerEditor(interruptions_exports);
 })();
 /*! Bundled license information:
 

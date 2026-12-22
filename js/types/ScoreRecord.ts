@@ -10,6 +10,8 @@ export interface RunRecord {
     /** Leaderboard after this run, best first. Contains `entry` itself when the run ranked. */
     readonly leaderboard: readonly ScoreRecord[];
     readonly isPersonalBest: boolean;
+    /** False when earlier scores could not be read, so this run cannot be compared with them. */
+    readonly historyKnown: boolean;
     /** False when storage failed; the leaderboard then only lasts until the page closes. */
     readonly saved: boolean;
 }

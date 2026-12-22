@@ -1,6 +1,7 @@
 import {ReadonlySignal, signal} from '@preact/signals-core';
 import {OpenStorage} from '../types/KeyValueStorage.ts';
 import {RunRecord, ScoreRecord} from '../types/ScoreRecord.ts';
+import {JsonStore, parseList} from '../utils/JsonStore.ts';
 
 export const LEADERBOARD_SIZE = 5;
 
@@ -13,7 +14,8 @@ export const LEADERBOARD_SIZE = 5;
 export class RecordsService {
     private readonly latest = signal<RunRecord | undefined>(undefined);
     public readonly lastRun: ReadonlySignal<RunRecord | undefined> = this.latest;
-    /** Boards that could not be saved, so later runs in this session still build on them. */
+    private latestLayoutId?: string;
+    /** Runs that could not be saved, by layout. They join the stored leaderboard once saving works again. */
     private readonly unsaved = new Map<string, readonly ScoreRecord[]>();
 
     public constructor(
@@ -23,55 +25,59 @@ export class RecordsService {
     ) {}
 
     public getLeaderboard(layoutId: string): readonly ScoreRecord[] {
-        const key = this.getKey(layoutId);
-        return this.unsaved.get(key) ?? this.read(key);
+        return this.addUnsaved(layoutId, this.getStore(layoutId).read()?.value ?? []);
     }
 
     public submit(layoutId: string, score: number, playedAt: Date = new Date()): RunRecord {
-        const key = this.getKey(layoutId);
-        const previous = this.getLeaderboard(layoutId);
         const entry: ScoreRecord = {score, playedAt: playedAt.toISOString()};
-        // The sort is stable, so appending the new run keeps earlier equal scores ahead of it.
-        const leaderboard = [...previous, entry].sort((a, b) => b.score - a.score).slice(0, LEADERBOARD_SIZE);
-        const run: RunRecord = {
-            entry,
-            leaderboard,
-            isPersonalBest: leaderboard[0] === entry,
-            saved: this.write(key, leaderboard),
-        };
+        this.unsaved.set(layoutId, [...(this.unsaved.get(layoutId) ?? []), entry]);
+        const run = this.describe(layoutId, entry, this.save(layoutId));
+        this.latestLayoutId = layoutId;
         this.latest.value = run;
         return run;
     }
 
-    private getKey(layoutId: string): string {
-        return `element-weaver.records.${layoutId}.${this.modeId}.v${this.scoringVersion}`;
-    }
-
-    private read(key: string): readonly ScoreRecord[] {
-        try {
-            const data: unknown = JSON.parse(this.openStorage().getItem(key) ?? '[]');
-            if (!Array.isArray(data)) {
-                return [];
+    /** Saves runs that could not be saved earlier. */
+    public retry(): void {
+        for (const layoutId of [...this.unsaved.keys()]) {
+            const saved = this.save(layoutId);
+            if (saved && this.latest.value && layoutId === this.latestLayoutId) {
+                this.latest.value = this.describe(layoutId, this.latest.value.entry, saved);
             }
-            return data
-                .filter(isScoreRecord)
-                .sort((a, b) => b.score - a.score)
-                .slice(0, LEADERBOARD_SIZE);
-        } catch {
-            return [];
         }
     }
 
-    private write(key: string, leaderboard: readonly ScoreRecord[]): boolean {
-        try {
-            this.openStorage().setItem(key, JSON.stringify(leaderboard));
-            this.unsaved.delete(key);
-            return true;
-        } catch (error) {
-            console.warn('RecordsService: could not save the score', error);
-            this.unsaved.set(key, leaderboard);
-            return false;
+    /** Returns the saved leaderboard, or nothing when saving failed. */
+    private save(layoutId: string): readonly ScoreRecord[] | undefined {
+        const result = this.getStore(layoutId).update((stored) => this.addUnsaved(layoutId, stored));
+        if (result) {
+            this.unsaved.delete(layoutId);
         }
+        return result?.value;
+    }
+
+    private describe(layoutId: string, entry: ScoreRecord, saved: readonly ScoreRecord[] | undefined): RunRecord {
+        const leaderboard = saved ?? this.getLeaderboard(layoutId);
+        const historyKnown = !!saved || !!this.getStore(layoutId).read();
+        return {
+            entry,
+            leaderboard,
+            isPersonalBest: historyKnown && leaderboard[0] === entry,
+            historyKnown,
+            saved: !!saved,
+        };
+    }
+
+    /** The sort is stable, so appending the newer runs keeps earlier equal scores ahead of them. */
+    private addUnsaved(layoutId: string, stored: readonly ScoreRecord[]): readonly ScoreRecord[] {
+        return [...stored, ...(this.unsaved.get(layoutId) ?? [])]
+            .sort((a, b) => b.score - a.score)
+            .slice(0, LEADERBOARD_SIZE);
+    }
+
+    private getStore(layoutId: string): JsonStore<readonly ScoreRecord[]> {
+        const key = `element-weaver.records.${layoutId}.${this.modeId}.v${this.scoringVersion}`;
+        return new JsonStore(this.openStorage, key, parseList(isScoreRecord));
     }
 }
 

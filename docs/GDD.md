@@ -156,7 +156,8 @@ These should only be explored after the core game has been thoroughly tested.
 - "New layout" starts from a copy of the selected layout. Selecting a space adds or removes a stone.
 - The editor counts playable spaces and marks spaces that no domino can ever reach. Those are allowed.
 - Saving requires two open spaces side by side.
-- Up to five layouts are saved in the browser. They can be edited and deleted.
+- Up to five layouts are saved in the browser. They can be edited and deleted; deleting asks for confirmation.
+- When an edit matches another saved layout, the editor asks before removing the edited one.
 - Scores belong to the exact design, so an edited layout starts a new leaderboard.
 
 ## Progression
@@ -179,8 +180,20 @@ These should only be explored after the core game has been thoroughly tested.
 ## Pause
 
 A run can be paused with Escape, B or Y on a controller, or the button in the far-right corner of the table, which
-also serves touch and hand tracking. The pause card offers Resume, Restart and Quit. Restart and Quit abandon the run
-without recording its score. A finished run cannot be paused.
+also serves touch and hand tracking. The pause card offers Resume, Restart and Quit. Restart abandons the run without
+recording its score. Quit keeps it for later. A finished run cannot be paused.
+
+The game pauses by itself when the player is interrupted: the browser tab is hidden, a system menu covers the game, the
+headset is taken off or the VR session ends. It never resumes by itself.
+
+## Save and Continue
+
+- An unfinished run is saved in the browser after every move and when it is paused. The menu then offers Continue, which
+  restores the board, both dominoes, score and multiplier, also after a reload.
+- One run is kept. A new game replaces it after its first move; finishing or restarting the run removes it.
+- A daily challenge can be continued on a later day and still counts for its own date.
+- The run is stored as its seed and moves. Dealing and scoring must therefore stay the same within a `scoringVersion`;
+  a run of an older version is not offered.
 
 ## Guide and Settings
 
@@ -189,9 +202,10 @@ the board and names the controls for the active input: mouse, touch, controllers
 
 Selecting the Next tray turns the current domino one step. This gives touch and hand tracking a way to rotate.
 
-Settings are saved in the browser:
+Settings are saved in the browser. Only choices the player made are stored; the rest follows the defaults:
 
-- Reduced motion: steady previews and no drop when a domino lands. It follows the system preference until changed.
+- Reduced motion: steady previews and no drop when a domino lands. It can be on, off or follow the system,
+  which is the default.
 - Sound effects: a knock for a placement, rising notes for a match and a chord for a cleared board.
 - Music: two quiet tracks, piano and ambient, with a pause between them.
 - Garden sounds: a soft breeze with occasional birdsong. Sources are in `static/audio/CREDITS.md`.

@@ -7,16 +7,19 @@ import {colorSwatch} from '../../utils/colorSwatch.ts';
 const formatDate = (playedAt: string): string =>
     new Date(playedAt).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
 
+function getHeading({isPersonalBest, historyKnown, leaderboard}: RunRecord): string {
+    if (!historyKnown) {
+        return 'Earlier scores could not be read.';
+    }
+    return isPersonalBest ? 'New personal best!' : `Personal best: ${formatNumber(leaderboard[0].score)}`;
+}
+
 export const Leaderboard = ({run}: {run: RunRecord}) => (
     <Column gap={8} width={360} alignItems={Align.Center}>
         <Text
             fontSize={20}
             color={colorSwatch.Text}
-            text={
-                run.isPersonalBest
-                    ? 'New personal best!'
-                    : `Personal best: ${formatNumber(run.leaderboard[0].score)}`
-            }
+            text={getHeading(run)}
         />
         {run.leaderboard.map((record, index) => {
             const isThisRun = record === run.entry;

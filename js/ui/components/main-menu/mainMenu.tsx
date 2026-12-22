@@ -34,15 +34,22 @@ const LayoutPicker = ({vm}: {vm: ReturnType<typeof useMenuViewModel>}) => {
                 color={colorSwatch.Text}
                 text={vm.personalBest === undefined ? 'No score yet' : `Personal best: ${formatNumber(vm.personalBest)}`}
             />
-            {definition.custom && !vm.customLayoutsSaved && (
-                <Text fontSize={16} color={colorSwatch.Text} text="Your layouts could not be saved on this device." />
-            )}
         </Column>
     );
 };
 
 const HomeButtons = ({vm}: {vm: ReturnType<typeof useMenuViewModel>}) => (
     <>
+        {vm.savedRun && (
+            <>
+                <MenuButton label="Continue" width={412} onClick={vm.continueRun} />
+                <Text
+                    fontSize={18}
+                    color={colorSwatch.Text}
+                    text={`${vm.savedRun.name} - Score: ${formatNumber(vm.savedRun.score)}`}
+                />
+            </>
+        )}
         <Row gap={12}>
             <MenuButton label="Play" width={200} onClick={vm.play} />
             <MenuButton label="Play daily" width={200} onClick={vm.playDaily} />
@@ -64,6 +71,12 @@ const HomeButtons = ({vm}: {vm: ReturnType<typeof useMenuViewModel>}) => (
             )}
             <MenuButton label="Settings" width={150} height={60} onClick={vm.openSettings} />
         </Row>
+        {vm.savedRun && (
+            <Text fontSize={16} color={colorSwatch.Text} text="A new game replaces this one after its first move." />
+        )}
+        {!vm.allSaved && (
+            <Text fontSize={16} color={colorSwatch.Text} text="Storage is unavailable. Changes last until you leave." />
+        )}
     </>
 );
 

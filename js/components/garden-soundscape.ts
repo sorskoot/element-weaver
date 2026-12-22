@@ -21,7 +21,7 @@ export class GardenSoundscape extends Component {
         });
         UNLOCK_EVENTS.forEach((event) => window.addEventListener(event, this.unlock));
         document.addEventListener('visibilitychange', this.updateSuspended);
-        this.engine.onXRSessionStart.add(this.updateSuspended);
+        this.engine.onXRSessionStart.add(this.onSessionStart);
         this.engine.onXRSessionEnd.add(this.updateSuspended);
         this.updateSuspended();
     }
@@ -30,7 +30,8 @@ export class GardenSoundscape extends Component {
         this.unsubscribeSettings?.();
         this.removeUnlockListeners();
         document.removeEventListener('visibilitychange', this.updateSuspended);
-        this.engine.onXRSessionStart.remove(this.updateSuspended);
+        this.engine.onXRSessionStart.remove(this.onSessionStart);
+        this.engine.xr?.session.removeEventListener('visibilitychange', this.updateSuspended);
         this.engine.onXRSessionEnd.remove(this.updateSuspended);
         this.player.setSuspended(true);
     }
@@ -45,8 +46,13 @@ export class GardenSoundscape extends Component {
         UNLOCK_EVENTS.forEach((event) => window.removeEventListener(event, this.unlock));
     }
 
-    /** The page can count as hidden while the game runs in a headset, so only a hidden desktop page goes quiet. */
+    private onSessionStart = (session: XRSession): void => {
+        session.addEventListener('visibilitychange', this.updateSuspended);
+        this.updateSuspended();
+    };
+
+    /** The page can count as hidden while the game runs in a headset, so the session decides there. */
     private updateSuspended = (): void => {
-        this.player.setSuspended(document.hidden && !this.engine.xr);
+        this.player.setSuspended((this.engine.xr?.session.visibilityState ?? document.visibilityState) === 'hidden');
     };
 }

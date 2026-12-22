@@ -21,6 +21,10 @@ Element Weaver:
         ✔ Detect game over when no valid domino placement remains, including isolated single-cell openings. @done(26-12-21 21:30)
         ✔ Record and persist best scores per layout and provide local leaderboards. @done(26-12-22 01:45)
         ✔ Create a layout editor for defining disabled board cells. @done(26-12-22 02:10)
+        ✔ Protect saved scores, layouts and settings against failed reads and damaged data. @done(26-12-22 23:30)
+        ✔ Save the unfinished run and continue it from the menu. @done(26-12-22 23:30)
+        ✔ Pause automatically when the page, headset or VR session is interrupted. @done(26-12-22 23:30)
+        ☐ Check the automatic pause on a headset: system menu, headset off and leaving VR.
 
     Scoring and Balancing:
         ✔ Make score values configurable and account for tiles removed, group size, multiple groups, and multiple types matched in one placement. @done(26-12-21 21:30)

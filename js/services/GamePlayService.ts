@@ -1,9 +1,11 @@
+import {batch} from '@preact/signals-core';
 import {HexagonTile} from '../classes/HexagonTile.ts';
 import {BoardSnapshot, GameModel} from '../models/GameModel.ts';
 import {DominoPiece, MatchedGroup, PieceQueue, PlacementResult, PlacementTarget} from '../types/DominoPiece.ts';
 import {CellKey, PlacedTile, TileKind} from '../types/HexTile.ts';
 import {ResolvedLayout} from '../types/LayoutDefinition.ts';
 import {EventEmitter} from '../utils/Events.ts';
+import {Move} from '../types/SavedRun.ts';
 import {Random} from '../utils/SeededRandom.ts';
 import {DominoService} from './DominoService.ts';
 import {ScoreService} from './ScoreService.ts';
@@ -18,6 +20,7 @@ export class GamePlayService {
     public readonly onPieceRotated = new EventEmitter<[DominoPiece]>();
 
     private pieces?: PieceQueue;
+    private moveLog: Move[] = [];
 
     public constructor(
         private readonly dominoService: DominoService,
@@ -30,6 +33,11 @@ export class GamePlayService {
         return this.pieces;
     }
 
+    /** Legal moves of the current run in order. Together with the seed they describe the whole run. */
+    public get moves(): readonly Move[] {
+        return this.moveLog;
+    }
+
     public getBoard(): BoardSnapshot {
         return this.gameModel.snapshot();
     }
@@ -40,20 +48,52 @@ export class GamePlayService {
 
     public clearBoard(): void {
         this.pieces = undefined;
+        this.moveLog = [];
         this.gameModel.clear();
         this.onBoardCleared.emit();
         this.onQueueChanged.emit(undefined);
     }
 
-    public newGame(layout: ResolvedLayout, random: Random = Math.random): void {
+    public newGame(layout: ResolvedLayout, random: Random): void {
+        this.setUpRun(layout, random);
+        this.publishRun();
+    }
+
+    /**
+     * Rebuilds an unfinished run by repeating its moves with the same dominoes. Observers only see the outcome, so
+     * nothing is animated or recorded twice. Returns false and leaves no run when the moves do not fit.
+     */
+    public restoreGame(layout: ResolvedLayout, random: Random, moves: readonly Move[], direction: number): boolean {
+        const restored = batch(() => {
+            this.setUpRun(layout, random);
+            return moves.every((move) => {
+                this.turnTo(move.direction);
+                const result = this.resolveMove(move.anchor);
+                return result && !result.gameOver;
+            });
+        });
+        if (!restored) {
+            this.clearBoard();
+            this.scoreService.clearScore();
+            return false;
+        }
+        this.turnTo(direction);
+        this.publishRun();
+        return true;
+    }
+
+    private setUpRun(layout: ResolvedLayout, random: Random): void {
         this.clearBoard();
         this.scoreService.clearScore();
         for (const {q, r, blocked} of layout.cells) {
             this.gameModel.addCell(q, -q - r, r, blocked);
         }
-        this.onBoardCreated.emit();
         this.dominoService.startSequence(random);
         this.pieces = {current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece()};
+    }
+
+    private publishRun(): void {
+        this.onBoardCreated.emit();
         this.onQueueChanged.emit(this.pieces);
     }
 
@@ -109,9 +149,20 @@ export class GamePlayService {
     }
 
     public placePiece(anchor: CellKey): boolean {
+        const result = this.resolveMove(anchor);
+        if (!result) {
+            return false;
+        }
+        this.onMoveCompleted.emit(result);
+        this.onQueueChanged.emit(this.pieces);
+        return true;
+    }
+
+    /** Applies a move completely without telling anyone. Returns nothing if the move is illegal. */
+    private resolveMove(anchor: CellKey): PlacementResult | undefined {
         const pair = this.getPlacement(anchor);
         if (!pair || !this.pieces) {
-            return false;
+            return;
         }
         const {current: piece, next} = this.pieces;
         const placed = pair.map(
@@ -144,10 +195,8 @@ export class GamePlayService {
             cleared
         );
         this.pieces = gameOver ? undefined : {current: next, next: this.dominoService.nextPiece()};
-
-        this.onMoveCompleted.emit({piece, placed, matched, removed, score, cleared, gameOver});
-        this.onQueueChanged.emit(this.pieces);
-        return true;
+        this.moveLog.push({anchor, direction: piece.direction});
+        return {piece, placed, matched, removed, score, cleared, gameOver};
     }
 
     public rotatePreviewTileCounterClockwise(): void {
@@ -162,9 +211,14 @@ export class GamePlayService {
         if (!this.pieces) {
             return;
         }
-        const current = {...this.pieces.current, direction: (this.pieces.current.direction + step + 6) % 6};
-        this.pieces = {...this.pieces, current};
-        this.onPieceRotated.emit(current);
+        this.turnTo((this.pieces.current.direction + step + 6) % 6);
+        this.onPieceRotated.emit(this.pieces.current);
+    }
+
+    private turnTo(direction: number): void {
+        if (this.pieces) {
+            this.pieces = {...this.pieces, current: {...this.pieces.current, direction}};
+        }
     }
 
     private collectMatchingGroup(start: HexagonTile, kind: TileKind): MatchedGroup {

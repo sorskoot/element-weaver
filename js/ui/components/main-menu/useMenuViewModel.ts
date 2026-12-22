@@ -5,7 +5,9 @@ import {
     useGameFlowService,
     useLayoutService,
     useRecordsService,
+    useSavedRunService,
     useScoreService,
+    useSettingsService,
 } from '../../GameServicesProvider.tsx';
 import {useSignalValue} from '../../hooks/useSignalValue.ts';
 
@@ -26,7 +28,13 @@ export function useMenuViewModel() {
         [records, layout, lastRun]
     );
     const runName = useSignalValue(flow.runSetup).name;
-    const customLayoutsSaved = useSignalValue(layouts.customLayoutsSaved);
+    const savedRuns = useSavedRunService();
+    const savedRun = useSignalValue(savedRuns.savedRun);
+    const allSaved = [
+        useSignalValue(layouts.customLayoutsSaved),
+        useSignalValue(savedRuns.saved),
+        useSignalValue(useSettingsService().saved),
+    ].every(Boolean);
     const daily = useChallengeService().getDaily();
     const dailyBest = useMemo(
         () => records.getLeaderboard(daily.recordId)[0]?.score,
@@ -38,6 +46,7 @@ export function useMenuViewModel() {
     const openEditor = useCallback(() => setScreen('editor'), []);
     const replay = useCallback(() => flow.startGame(), [flow]);
     const playDaily = useCallback(() => flow.playDaily(), [flow]);
+    const continueRun = useCallback(() => flow.continueRun(), [flow]);
     const play = useCallback(() => flow.play(), [flow]);
     const guide = useCallback(() => flow.showGuide(), [flow]);
     const menu = useCallback(() => flow.returnToMenu(), [flow]);
@@ -51,7 +60,8 @@ export function useMenuViewModel() {
         lastRun,
         personalBest,
         runName,
-        customLayoutsSaved,
+        savedRun,
+        allSaved,
         canEdit: layout.definition.custom || layouts.canAddCustom,
         daily,
         dailyBest,
@@ -59,6 +69,7 @@ export function useMenuViewModel() {
         showHome,
         openSettings,
         openEditor,
+        continueRun,
         play,
         replay,
         playDaily,

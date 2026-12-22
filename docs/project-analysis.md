@@ -59,6 +59,9 @@ visuals have positive headset feedback; prioritize specific readability and perf
 
 ### 1. High: a failed read can overwrite saved progress
 
+> **Fixed after this review.** All stores use [JsonStore](../js/utils/JsonStore.ts), which reads before every write.
+> Damaged data is copied to a `.damaged-<time>` key before it is replaced, instead of asking the player.
+
 **Reproduced with a storage adapter that throws on read and later permits writes.** This is different from
 permanently unavailable storage, where the existing in-memory fallback is useful.
 
@@ -82,6 +85,8 @@ does not claim persistence. Keep the existing behavior for a genuinely new playe
 
 ### 2. Medium: saving a duplicate edit silently removes a layout
 
+> **Fixed after this review.** Merging and deleting ask for confirmation.
+
 **Reproduced.** Save an open board as My Grove 1 and a board with one stone as My Grove 2. Edit My Grove 1 to
 match My Grove 2 and save. Only My Grove 2 remains. This does not erase the old score key, but the original
 design is no longer available in the picker.
@@ -98,6 +103,8 @@ failed-save notice even after deletion selects a built-in layout; the current wa
 design. An unchanged edit consumes no extra slot. A failed delete is visibly session-only.
 
 ### 3. Medium: unrelated settings freeze the system's reduced-motion preference
+
+> **Fixed after this review.** Only chosen settings are saved, and Reduced motion has a System option.
 
 **Reproduced.** Start with system reduced motion off, change only sound, then reopen with system reduced motion
 on. The game still reads `false`. Dismissing the first-run guide can trigger the same write without the player
@@ -211,11 +218,14 @@ Specific headset checks remain open where the general playtest did not establish
     - [x] Build the garden worktable, shelter and backdrop with baked lighting and tile shadows.
     - [x] Add independently switchable music and garden ambience.
     - [x] Record the player's positive VR playability and visual assessment on 22 December.
-- [ ] **4. Protect local progress**
-    - [ ] Distinguish absent data from failed reads and prevent destructive writes during recovery.
-    - [ ] Verify score and layout recovery, malformed data, capacity limits and repeated retries.
-    - [ ] Make duplicate edits and deletion explicit; surface failed saves on every selection.
-    - [ ] Persist only chosen preferences and restore the option to follow system motion settings.
+- [x] **4. Protect local progress**
+    - [x] Distinguish absent data from failed reads and prevent destructive writes during recovery.
+    - [x] Verify score and layout recovery, malformed data, capacity limits and repeated retries.
+    - [x] Make duplicate edits and deletion explicit; surface failed saves on every selection.
+    - [x] Persist only chosen preferences and restore the option to follow system motion settings.
+    - [x] Save the unfinished run and offer Continue in the menu.
+    - [x] Pause when the page, headset or XR session is interrupted.
+    - [ ] Check the automatic pause on a headset: system menu, headset off and leaving VR.
 - [ ] **5. Close remaining interaction and session gaps**
     - [ ] Synchronize Daily at UTC rollover and tab return without changing existing runs.
     - [ ] Keep removal effects within the input window and verify immediate cell reuse.

@@ -57,24 +57,31 @@ export const LayoutEditor = ({onClose}: {onClose: () => void}) => {
                                 key={cell.q}
                                 blocked={cell.blocked}
                                 isolated={vm.isolated.has(cell)}
-                                onClick={() => vm.toggleCell(cell)}
+                                onClick={() => !vm.question && vm.toggleCell(cell)}
                             />
                         ))}
                     </Row>
                 ))}
             </Column>
-            <Text fontSize={20} color={colorSwatch.Text} text={vm.hint} />
-            <Row gap={12}>
-                <MenuButton
-                    label="Save"
-                    width={120}
-                    color={vm.canSave ? colorSwatch.MainButton : colorSwatch.DisabledButton}
-                    onClick={() => vm.canSave && vm.save()}
-                />
-                <MenuButton label="Clear" width={120} onClick={vm.clear} />
-                {vm.canDelete && <MenuButton label="Delete" width={120} onClick={vm.remove} />}
-                <MenuButton label="Cancel" width={120} onClick={onClose} />
-            </Row>
+            <Text fontSize={20} color={colorSwatch.Text} text={vm.question?.text ?? vm.hint} />
+            {vm.question ? (
+                <Row key="question" gap={12}>
+                    <MenuButton label="Back" width={120} onClick={vm.back} />
+                    <MenuButton label={vm.question.confirm} width={120} onClick={vm.confirm} />
+                </Row>
+            ) : (
+                <Row key="actions" gap={12}>
+                    <MenuButton
+                        label="Save"
+                        width={120}
+                        color={vm.canSave ? colorSwatch.MainButton : colorSwatch.DisabledButton}
+                        onClick={() => vm.canSave && vm.save()}
+                    />
+                    <MenuButton label="Clear" width={120} onClick={vm.clear} />
+                    {vm.canDelete && <MenuButton label="Delete" width={120} onClick={vm.askRemove} />}
+                    <MenuButton label="Cancel" width={120} onClick={onClose} />
+                </Row>
+            )}
         </>
     );
 };

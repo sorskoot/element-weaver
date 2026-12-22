@@ -13,6 +13,7 @@ import {
     inputModeService,
     layoutService,
     recordsService,
+    savedRunService,
     scoreService,
     settingsService,
 } from '../bootstrap-services.ts';
@@ -182,6 +183,7 @@ export class MainMenuRootUI extends ReactUiBase {
                     inputModeService,
                     layoutService,
                     recordsService,
+                    savedRunService,
                     scoreService,
                     settingsService,
                 }}

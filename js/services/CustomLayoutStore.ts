@@ -1,6 +1,5 @@
 import {OpenStorage} from '../types/KeyValueStorage.ts';
-
-const STORAGE_KEY = 'element-weaver.layouts';
+import {JsonStore, parseList} from '../utils/JsonStore.ts';
 
 export interface CustomLayout {
     /** Used in the name, "My Grove 2". */
@@ -9,27 +8,10 @@ export interface CustomLayout {
     readonly cells: string;
 }
 
-/** Reads and writes the player's own layouts. Failures are reported and never thrown. */
-export class CustomLayoutStore {
-    public constructor(private readonly openStorage: OpenStorage) {}
-
-    public load(): readonly CustomLayout[] {
-        try {
-            const data: unknown = JSON.parse(this.openStorage().getItem(STORAGE_KEY) ?? '[]');
-            return Array.isArray(data) ? data.filter(isCustomLayout) : [];
-        } catch {
-            return [];
-        }
-    }
-
-    public save(layouts: readonly CustomLayout[]): boolean {
-        try {
-            this.openStorage().setItem(STORAGE_KEY, JSON.stringify(layouts));
-            return true;
-        } catch (error) {
-            console.warn('CustomLayoutStore: could not save layouts', error);
-            return false;
-        }
+/** The player's own layouts in browser storage. */
+export class CustomLayoutStore extends JsonStore<readonly CustomLayout[]> {
+    public constructor(openStorage: OpenStorage) {
+        super(openStorage, 'element-weaver.layouts', parseList(isCustomLayout));
     }
 }
 

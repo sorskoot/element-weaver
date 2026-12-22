@@ -14,6 +14,14 @@ function getHint({hasStartingMove, isolated}: LayoutAnalysis): string {
     return 'Select a space to add or remove a stone.';
 }
 
+type Question = 'merge' | 'delete';
+
+function getQuestion(question: Question, name: string, duplicateName?: string): {text: string; confirm: string} {
+    return question === 'merge'
+        ? {text: `Keep ${duplicateName} and remove ${name}?`, confirm: 'Merge'}
+        : {text: `Delete ${name}?`, confirm: 'Delete'};
+}
+
 /** Edits a copy of the selected layout. A built-in layout serves as the starting point for a new one. */
 export function useLayoutEditorViewModel(onClose: () => void) {
     const layouts = useLayoutService();
@@ -21,6 +29,9 @@ export function useLayoutEditorViewModel(onClose: () => void) {
     const [cells, setCells] = useState<readonly LayoutCell[]>(source.cells);
     const analysis = useMemo(() => analyzeLayout(cells), [cells]);
     const editedId = source.definition.custom ? source.definition.id : undefined;
+
+    /** Set while the player is asked to confirm something that removes a layout. */
+    const [question, setQuestion] = useState<Question>();
 
     const toggleCell = useCallback((target: LayoutCell) => {
         setCells((current) =>
@@ -30,28 +41,43 @@ export function useLayoutEditorViewModel(onClose: () => void) {
         );
     }, []);
     const clear = useCallback(() => setCells((current) => current.map((cell) => ({...cell, blocked: false}))), []);
-    const save = useCallback(() => {
+    const duplicate = useMemo(() => layouts.findDuplicate(cells, editedId), [layouts, cells, editedId]);
+    const commit = useCallback(() => {
         layouts.saveCustom(cells, editedId);
         onClose();
     }, [layouts, cells, editedId, onClose]);
-    const remove = useCallback(() => {
-        if (editedId) {
-            layouts.deleteCustom(editedId);
+    const save = useCallback(() => {
+        if (editedId && duplicate) {
+            setQuestion('merge');
+        } else {
+            commit();
         }
-        onClose();
-    }, [layouts, editedId, onClose]);
+    }, [editedId, duplicate, commit]);
+    const askRemove = useCallback(() => setQuestion('delete'), []);
+    const confirm = useCallback(() => {
+        if (question === 'merge') {
+            commit();
+        } else if (editedId) {
+            layouts.deleteCustom(editedId);
+            onClose();
+        }
+    }, [question, commit, layouts, editedId, onClose]);
+    const back = useCallback(() => setQuestion(undefined), []);
 
     return {
         title: editedId ? `Edit ${source.definition.name}` : 'New layout',
         cells,
         isolated: new Set(analysis.isolated),
         playableCount: analysis.playableCount,
-        hint: getHint(analysis),
+        hint: duplicate ? `This is the same as ${duplicate.definition.name}.` : getHint(analysis),
+        question: question && getQuestion(question, source.definition.name, duplicate?.definition.name),
         canSave: analysis.hasStartingMove,
         canDelete: !!editedId,
         toggleCell,
         clear,
         save,
-        remove,
+        askRemove,
+        confirm,
+        back,
     };
 }

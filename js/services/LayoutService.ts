@@ -19,11 +19,14 @@ interface CustomEntry {
 export class LayoutService {
     public readonly builtInLayouts: readonly ResolvedLayout[];
     public readonly selectedLayout: ReadonlySignal<ResolvedLayout>;
-    /** False when storage failed; the player's layouts then only last until the page closes. */
+    /** False when storage failed; changes to the player's layouts then only last until the page closes. */
     public readonly customLayoutsSaved: ReadonlySignal<boolean>;
     private readonly selected: Signal<ResolvedLayout>;
     private readonly saved = signal(true);
     private custom: readonly CustomEntry[];
+    /** Changes that still have to be saved, by design. They are applied to whatever is stored at that time. */
+    private readonly added = new Map<string, CustomLayout>();
+    private readonly removed = new Set<string>();
 
     public constructor(
         private readonly game: Pick<GameDefinition, 'layouts' | 'defaultLayoutId'>,
@@ -37,7 +40,9 @@ export class LayoutService {
             }
             ids.add(definition.id);
         }
-        this.custom = this.loadCustom();
+        const stored = store.read();
+        this.saved.value = !!stored;
+        this.custom = resolveAll(stored?.value ?? []);
         this.selected = signal(this.getLayout(game.defaultLayoutId));
         this.selectedLayout = this.selected;
         this.customLayoutsSaved = this.saved;
@@ -60,6 +65,15 @@ export class LayoutService {
         return layout;
     }
 
+    /** Finds the layout of a saved run. The player's own designs are found even after they were edited or deleted. */
+    public findPlayedLayout(id: string): ResolvedLayout | undefined {
+        const layout = this.layouts.find(({definition}) => definition.id === id);
+        if (layout || !id.startsWith(CUSTOM_ID_PREFIX)) {
+            return layout;
+        }
+        return resolveAll([{number: 0, cells: id.slice(CUSTOM_ID_PREFIX.length)}])[0]?.layout;
+    }
+
     /** Moves the selection through the layout list, wrapping at both ends. */
     public selectNext(step: 1 | -1): void {
         const {layouts} = this;
@@ -67,64 +81,119 @@ export class LayoutService {
         this.selected.value = layouts[(index + step + layouts.length) % layouts.length];
     }
 
+    /** Finds another layout of the player with this exact design. */
+    public findDuplicate(cells: readonly LayoutCell[], replacedId?: string): ResolvedLayout | undefined {
+        const id = getCustomId(encodeCells(cells));
+        return id === replacedId ? undefined : this.custom.find(({layout}) => layout.definition.id === id)?.layout;
+    }
+
     /**
      * Saves a design and selects it. Pass the id of the player's layout being edited to replace it.
-     * An unchanged or duplicate design selects the existing layout. Throws when the design is not playable.
+     * A duplicate design selects the existing layout, which also removes the one being edited; check
+     * `findDuplicate` first to let the player decide. Throws when the design is not playable.
      */
     public saveCustom(cells: readonly LayoutCell[], replacedId?: string): void {
-        const code = cells.map(({blocked}) => (blocked ? '1' : '0')).join('');
-        const others = this.custom.filter(({layout}) => layout.definition.id !== replacedId);
-        const duplicate = others.find(({source}) => source.cells === code);
-        const replaced = this.custom.find(({layout}) => layout.definition.id === replacedId);
-        if (!duplicate && others.length >= MAX_CUSTOM_LAYOUTS) {
-            throw new Error(`LayoutService: at most ${MAX_CUSTOM_LAYOUTS} custom layouts`);
+        const code = encodeCells(cells);
+        const replaced = this.custom.find(({layout}) => layout.definition.id === replacedId)?.source;
+        if (!this.findDuplicate(cells, replacedId)) {
+            if (!replaced && !this.canAddCustom) {
+                throw new Error(`LayoutService: at most ${MAX_CUSTOM_LAYOUTS} custom layouts`);
+            }
+            const number = replaced?.number ?? getFreeNumber(this.custom.map(({source}) => source));
+            const {source} = resolveCustom({number, cells: code});
+            this.discard(replaced);
+            this.added.set(code, source);
+        } else {
+            this.discard(replaced);
         }
-        const entry = duplicate ?? resolveCustom({number: replaced?.source.number ?? this.getFreeNumber(), cells: code});
-        const entries = duplicate ? others : [...others, entry].sort((a, b) => a.source.number - b.source.number);
-        this.setCustom(entries, entry.layout);
+        this.applyChanges(getCustomId(code));
     }
 
     public deleteCustom(id: string): void {
-        this.setCustom(
-            this.custom.filter(({layout}) => layout.definition.id !== id),
-            this.getLayout(this.game.defaultLayoutId)
-        );
+        this.discard(this.custom.find(({layout}) => layout.definition.id === id)?.source);
+        this.applyChanges(this.game.defaultLayoutId);
     }
 
-    private setCustom(entries: readonly CustomEntry[], selection: ResolvedLayout): void {
-        this.custom = entries;
+    /** Repeats a read or save that failed earlier. */
+    public retry(): void {
+        if (!this.saved.value) {
+            this.applyChanges(this.selected.value.definition.id);
+        }
+    }
+
+    private discard(source: CustomLayout | undefined): void {
+        if (source) {
+            this.added.delete(source.cells);
+            this.removed.add(source.cells);
+        }
+    }
+
+    private applyChanges(selectedId: string): void {
+        const result = this.store.update((stored) => this.merge(stored));
+        const sources = result?.value ?? this.merge(this.custom.map(({source}) => source));
+        if (result) {
+            this.added.clear();
+            this.removed.clear();
+        }
+        this.custom = resolveAll(sources);
         batch(() => {
-            this.saved.value = this.store.save(entries.map(({source}) => source));
-            this.selected.value = selection;
+            this.saved.value = !!result;
+            this.selected.value =
+                this.layouts.find(({definition}) => definition.id === selectedId) ??
+                this.getLayout(this.game.defaultLayoutId);
         });
     }
 
-    private getFreeNumber(): number {
-        const used = new Set(this.custom.map(({source}) => source.number));
-        let number = 1;
-        while (used.has(number)) {
-            number++;
-        }
-        return number;
-    }
-
-    private loadCustom(): readonly CustomEntry[] {
-        const entries = new Map<string, CustomEntry>();
-        for (const source of this.store.load()) {
-            try {
-                entries.set(source.cells, resolveCustom(source));
-            } catch (error) {
-                console.warn('LayoutService: skipped an invalid saved layout', error);
+    /** Can exceed the limit when stored layouts turn up after new ones were made, because none may get lost. */
+    private merge(stored: readonly CustomLayout[]): readonly CustomLayout[] {
+        const merged = stored.filter(({cells}) => !this.removed.has(cells));
+        for (const layout of this.added.values()) {
+            if (merged.some(({cells}) => cells === layout.cells)) {
+                continue;
             }
+            const taken = merged.some(({number}) => number === layout.number);
+            merged.push(taken ? {...layout, number: getFreeNumber(merged)} : layout);
         }
-        return [...entries.values()].slice(0, MAX_CUSTOM_LAYOUTS);
+        return merged.sort((a, b) => a.number - b.number);
     }
+}
+
+const CUSTOM_ID_PREFIX = 'custom-';
+
+/** The id contains the design itself, so an edited layout never shares scores with its older version. */
+function getCustomId(code: string): string {
+    return `${CUSTOM_ID_PREFIX}${code}`;
+}
+
+function encodeCells(cells: readonly LayoutCell[]): string {
+    return cells.map(({blocked}) => (blocked ? '1' : '0')).join('');
+}
+
+function getFreeNumber(layouts: readonly CustomLayout[]): number {
+    const used = new Set(layouts.map(({number}) => number));
+    let number = 1;
+    while (used.has(number)) {
+        number++;
+    }
+    return number;
+}
+
+/** Skips designs that cannot be played, and repeated ones. */
+function resolveAll(sources: readonly CustomLayout[]): readonly CustomEntry[] {
+    const entries = new Map<string, CustomEntry>();
+    for (const source of sources) {
+        try {
+            entries.set(source.cells, resolveCustom(source));
+        } catch (error) {
+            console.warn('LayoutService: skipped an invalid saved layout', error);
+        }
+    }
+    return [...entries.values()];
 }
 
 function resolveCustom(source: CustomLayout): CustomEntry {
     const cells = cellsInRadius(BOARD_RADIUS);
-    // The id contains the design itself, so an edited layout never shares scores with its older version.
-    const id = `custom-${source.cells}`;
+    const id = getCustomId(source.cells);
     if (source.cells.length !== cells.length) {
         throw new Error(`Layout ${id}: expected ${cells.length} cells`);
     }

@@ -1,6 +1,11 @@
 /** Returns the next number in [0, 1). */
 export type Random = () => number;
 
+/** Returns a seed that differs every time. */
+export function createSeed(): string {
+    return `${Date.now()}.${Math.random()}`;
+}
+
 /** Generator (mulberry32 over an FNV-1a hash) that yields the same sequence for the same seed on every device. */
 export function createSeededRandom(seed: string): Random {
     let state = 0x811c9dc5;

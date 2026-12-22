@@ -280,7 +280,12 @@ input on a headset, then check the shared board transform in the editor.**
 - [ ] **8. Improve onboarding, comfort and balance**
     - [x] Teach matching and rotation with a dismissible example for the active input device.
     - [x] Offer left-handed rotation, reduced bobbing and seated table height.
-    - [ ] Check all 15 symbols for readability without color at headset viewing distance.
+    - [x] Check all 15 symbols without color in a desktop render at approximate headset resolution (seated).
+      Clear mid-board and in the tray. In the far row, berry, pine cone, poppy, strawberry and lavender blur together,
+      most of all when turned; a turned leaf and feather also look alike.
+    - [ ] Enlarge the symbols about 1.5 times in Substance Designer (not by scaling the PNGs, to keep them crisp),
+      re-export the icon textures, then repeat the far-row check.
+    - [ ] Confirm symbol readability without color on a headset.
     - [x] Add score breakdowns, placement and clear cues, and optional haptics.
     - [x] Compare survival, invalid attempts, doubles, group sizes and points per turn by layout before tuning.
       See [balance comparison](balance-comparison.md).

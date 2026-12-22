@@ -1,7 +1,10 @@
 import {ReadonlySignal, signal} from '@preact/signals-core';
 import {PlacementResult} from '../types/DominoPiece.ts';
+import {ResolvedLayout} from '../types/LayoutDefinition.ts';
 import {GamePlayService} from './GamePlayService.ts';
 import {LayoutService} from './LayoutService.ts';
+import {RecordsService} from './RecordsService.ts';
+import {ScoreService} from './ScoreService.ts';
 
 export enum GameState {
     TitleScreen = 'title-screen',
@@ -15,17 +18,24 @@ export class GameFlowService {
     public readonly tileStatus = signal<'loading' | 'ready' | 'failed'>('loading');
     private readonly state = signal<GameState>(GameState.Menu);
     public readonly gameState: ReadonlySignal<GameState> = this.state;
+    /** Layout of the run in progress; cleared when it ends so a run is only recorded once. */
+    private runLayout?: ResolvedLayout;
     private resultsTimer?: ReturnType<typeof setTimeout>;
 
     public constructor(
         private readonly gamePlayService: GamePlayService,
         private readonly layoutService: LayoutService,
+        private readonly scoreService: ScoreService,
+        private readonly recordsService: RecordsService,
         gameOverDelayMs: number
     ) {
         gamePlayService.onMoveCompleted.add((result: PlacementResult) => {
-            if (!result.gameOver) {
+            if (!result.gameOver || !this.runLayout) {
                 return;
             }
+            // Record immediately, so closing the page during the results delay does not lose the score.
+            this.recordsService.submit(this.runLayout.definition.id, this.scoreService.score.value);
+            this.runLayout = undefined;
             // Leave the last placement visible briefly before clearing the table for the results.
             this.resultsTimer = setTimeout(() => {
                 this.gamePlayService.clearBoard();
@@ -36,12 +46,14 @@ export class GameFlowService {
 
     public startGame(): void {
         clearTimeout(this.resultsTimer);
-        this.gamePlayService.newGame(this.layoutService.selectedLayout.value);
+        this.runLayout = this.layoutService.selectedLayout.value;
+        this.gamePlayService.newGame(this.runLayout);
         this.state.value = GameState.Playing;
     }
 
     public returnToMenu(): void {
         clearTimeout(this.resultsTimer);
+        this.runLayout = undefined;
         this.gamePlayService.clearBoard();
         this.state.value = GameState.Menu;
     }

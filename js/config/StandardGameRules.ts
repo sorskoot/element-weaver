@@ -2,6 +2,7 @@ import {GameRulesConfig} from '../types/GameRulesConfig.ts';
 import {NATURE_TILES} from './TileDefinitions.ts';
 
 export const standardRules: GameRulesConfig = {
+    scoringVersion: 1,
     matchSize: 3,
     doubleChance: 0.24,
     tilePool: NATURE_TILES.map((tile) => ({id: tile.id, weight: 1})),

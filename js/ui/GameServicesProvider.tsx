@@ -2,12 +2,14 @@ import React, {createContext, useContext} from 'react';
 import {GameFlowService} from '../services/GameFlowService.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
 import {LayoutService} from '../services/LayoutService.ts';
+import {RecordsService} from '../services/RecordsService.ts';
 import {ScoreService} from '../services/ScoreService.ts';
 
 export interface GameServices {
     gameFlowService: GameFlowService;
     gamePlayService: GamePlayService;
     layoutService: LayoutService;
+    recordsService: RecordsService;
     scoreService: ScoreService;
 }
 
@@ -43,6 +45,10 @@ export function useGamePlayService() {
 
 export function useLayoutService() {
     return useGameServices().layoutService;
+}
+
+export function useRecordsService() {
+    return useGameServices().recordsService;
 }
 
 export function useScoreService() {

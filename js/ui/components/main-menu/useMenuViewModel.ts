@@ -1,6 +1,11 @@
-import {useCallback} from 'react';
+import {useCallback, useMemo} from 'react';
 import {GameState} from '../../../services/GameFlowService.ts';
-import {useGameFlowService, useLayoutService, useScoreService} from '../../GameServicesProvider.tsx';
+import {
+    useGameFlowService,
+    useLayoutService,
+    useRecordsService,
+    useScoreService,
+} from '../../GameServicesProvider.tsx';
 import {useSignalValue} from '../../hooks/useSignalValue.ts';
 
 export function useMenuViewModel() {
@@ -10,9 +15,16 @@ export function useMenuViewModel() {
     const score = useSignalValue(useScoreService().score);
     const layouts = useLayoutService();
     const layout = useSignalValue(layouts.selectedLayout);
+    const records = useRecordsService();
+    const lastRun = useSignalValue(records.lastRun);
+    // lastRun is a dependency because each finished run can change the best score.
+    const personalBest = useMemo(
+        () => records.getLeaderboard(layout.definition.id)[0]?.score,
+        [records, layout, lastRun]
+    );
     const play = useCallback(() => flow.startGame(), [flow]);
     const menu = useCallback(() => flow.returnToMenu(), [flow]);
     const previousLayout = useCallback(() => layouts.selectNext(-1), [layouts]);
     const nextLayout = useCallback(() => layouts.selectNext(1), [layouts]);
-    return {gameOver, tileStatus, score, layout, play, menu, previousLayout, nextLayout};
+    return {gameOver, tileStatus, score, layout, lastRun, personalBest, play, menu, previousLayout, nextLayout};
 }

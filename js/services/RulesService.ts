@@ -3,6 +3,7 @@ import {GameRulesConfig} from '../types/GameRulesConfig.ts';
 import {WeightedTile} from '../types/HexTile.ts';
 
 export class RulesService  {
+    public readonly modeId: string;
     public readonly rules: GameRulesConfig;
 
     public get doubleChance(): number {
@@ -19,6 +20,7 @@ export class RulesService  {
         if (!mode) {
             throw new Error(`RulesService: unknown mode ${game.defaultModeId}`);
         }
+        this.modeId = mode.id;
         this.rules = mode.rules;
     }
 }

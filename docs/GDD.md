@@ -149,7 +149,9 @@ These should only be explored after the core game has been thoroughly tested.
 
 - Record best scores.
 - Track scores per layout.
-- Support local leaderboards.
+- Support local leaderboards: the best five runs per layout, mode and scoring version, stored in the browser.
+- Equal scores rank by age, so the earlier run stays ahead and a tie is not a new personal best.
+- Increase `scoringVersion` when a rule or balance change makes scores incomparable. Older records are kept apart.
 
 ## User Interface
 
@@ -346,7 +348,7 @@ Components should not contain core gameplay logic.
 1. Make all layouts selectable from the menu (done).
 2. Complete the remaining gameplay HUD features.
 3. Game-over detection.
-4. High-score system.
+4. High-score system (done).
 5. Layout editor.
 6. Visual polish.
 

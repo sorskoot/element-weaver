@@ -3,6 +3,7 @@ import {Column, Panel, Row, Text} from '@wonderlandengine/react-ui/components';
 import {Align, Justify} from '@wonderlandengine/react-ui';
 import {colorSwatch} from '../../utils/colorSwatch.ts';
 import {LayoutThumbnail} from './layoutThumbnail.tsx';
+import {Leaderboard} from './leaderboard.tsx';
 import {useMenuViewModel} from './useMenuViewModel.ts';
 
 const MenuButton = ({label, onClick, width = 160}: {label: string; onClick: () => void; width?: number}) => (
@@ -34,6 +35,11 @@ const LayoutPicker = ({vm}: {vm: ReturnType<typeof useMenuViewModel>}) => {
                 color={colorSwatch.Text}
                 text={`Difficulty ${definition.difficulty} of 5 - ${playableCount} spaces`}
             />
+            <Text
+                fontSize={18}
+                color={colorSwatch.Text}
+                text={vm.personalBest === undefined ? 'No score yet' : `Personal best: ${formatNumber(vm.personalBest)}`}
+            />
         </Column>
     );
 };
@@ -53,16 +59,22 @@ export const MainMenu = () => {
         >
             <Text fontSize={32} color={colorSwatch.Text} text={vm.gameOver ? 'Game over' : '-=[ Element Weaver ]=-'} />
             {vm.gameOver ? (
-                <Text
-                    fontSize={24}
-                    color={colorSwatch.Text}
-                    text={`${vm.layout.definition.name} - Score: ${formatNumber(vm.score)}`}
-                />
+                <>
+                    <Text
+                        fontSize={24}
+                        color={colorSwatch.Text}
+                        text={`${vm.layout.definition.name} - Score: ${formatNumber(vm.score)}`}
+                    />
+                    {vm.lastRun && <Leaderboard run={vm.lastRun} />}
+                </>
             ) : (
                 <LayoutPicker vm={vm} />
             )}
             {vm.tileStatus === 'ready' ? (
-                <MenuButton label={vm.gameOver ? 'Replay' : 'Play'} onClick={vm.play} />
+                <Row gap={16}>
+                    <MenuButton label={vm.gameOver ? 'Replay' : 'Play'} onClick={vm.play} />
+                    {vm.gameOver && <MenuButton label="Menu" onClick={vm.menu} />}
+                </Row>
             ) : (
                 <Text
                     fontSize={20}
@@ -70,7 +82,6 @@ export const MainMenu = () => {
                     text={vm.tileStatus === 'failed' ? 'Tiles could not load. Reload to retry.' : 'Loading tiles...'}
                 />
             )}
-            {vm.gameOver && <MenuButton label="Menu" onClick={vm.menu} />}
         </Panel>
     );
 };

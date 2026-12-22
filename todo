@@ -19,7 +19,7 @@ Element Weaver:
         ✔ Enable all handcrafted layouts and make them selectable from the menu before starting a game. @done(26-12-22 01:35)
         ✔ Complete and show the gameplay HUD, including the existing score and multiplier view. @done(26-12-21 21:30)
         ✔ Detect game over when no valid domino placement remains, including isolated single-cell openings. @done(26-12-21 21:30)
-        ☐ Record and persist best scores per layout and provide local leaderboards.
+        ✔ Record and persist best scores per layout and provide local leaderboards. @done(26-12-22 01:45)
         ☐ Create a layout editor for defining disabled board cells.
 
     Scoring and Balancing:

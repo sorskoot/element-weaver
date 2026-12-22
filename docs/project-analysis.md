@@ -270,10 +270,10 @@ input on a headset, then check the shared board transform in the editor.**
         - [x] Stone Circle: 19 cells, with the outer ring blocked.
         - [x] Winding Path: 26 cells, with narrow gaps checked in all six directions.
     - [x] Add menu selection, show the selected layout on results and preserve it on Replay.
-- [ ] **7. Save local records**
-    - [ ] Save each finished run once, keyed by layout, mode and scoring version.
-    - [ ] Show personal bests and a bounded leaderboard with a documented tie rule.
-    - [ ] Check reloads, lower scores, duplicate results and unavailable storage without blocking Replay.
+- [x] **7. Save local records**
+    - [x] Save each finished run once, keyed by layout, mode and scoring version.
+    - [x] Show personal bests and a bounded leaderboard with a documented tie rule.
+    - [x] Check reloads, lower scores, duplicate results and unavailable storage without blocking Replay.
 - [ ] **8. Improve onboarding, comfort and balance**
     - [ ] Teach matching and rotation with a dismissible example for the active input device.
     - [ ] Offer left-handed rotation, reduced bobbing and seated table height.

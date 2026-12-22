@@ -169,6 +169,13 @@ These should only be explored after the core game has been thoroughly tested.
 - Equal scores rank by age, so the earlier run stays ahead and a tie is not a new personal best.
 - Increase `scoringVersion` when a rule or balance change makes scores incomparable. Older records are kept apart.
 
+## Input Rules
+
+- When a domino does not fit, a cross and a broken rim mark each obstructed half. A closed rim marks a half that would
+  fit. Beyond the board, only a cross appears on the edge. The cue stays hidden after a move until the aim changes.
+- Placing is locked for a moment after each move: 160 ms, or 380 ms plus 200 ms per extra group after a match, up to
+  900 ms. Rotating stays available. Input outside a running game is ignored.
+
 ## Guide and Settings
 
 The guide opens before the first run and stays available from the menu as "How to play". It shows an example match on

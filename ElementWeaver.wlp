@@ -1540,6 +1540,18 @@
                 0.0
             ]
         },
+        "247": {
+            "name": "PlacementCue",
+            "parent": "244",
+            "components": [
+                {
+                    "type": "placement-cue",
+                    "placement-cue": {
+                        "material": "214"
+                    }
+                }
+            ]
+        },
         "246": {
             "name": "GuideExample",
             "parent": "244",

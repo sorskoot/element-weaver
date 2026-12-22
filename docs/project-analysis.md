@@ -247,11 +247,12 @@ input on a headset, then check the shared board transform in the editor.**
     - [x] Gate Play on prefab readiness, validate names and show a loading failure message.
     - [x] Cancel outgoing tile visuals when a cell is reused or the board resets.
     - [x] Track cursor identity so one hand leaving a cell does not erase the other hand's preview.
-    - [ ] Check a throttled cold start, a missing prefab and recovery after reload.
+    - [x] Check a throttled cold start, a missing prefab and recovery after reload.
     - [ ] Play a full headset game with both rays. Verify hover handoff, stick rotation, results and Replay.
-    - [ ] Add a non-color invalid-placement cue visible in VR and check all six orientations at edges and holes.
-    - [ ] Check rapid placement during removal animations and prevent input during any locked or paused phase.
-    - [ ] Check 0% and 100% doubles and an unevenly weighted tile pool.
+    - [x] Add a non-color invalid-placement cue visible in VR and check all six orientations at edges and holes.
+      Checked on desktop; confirm its size and depth during the headset game.
+    - [x] Check rapid placement during removal animations and prevent input during any locked or paused phase.
+    - [x] Check 0% and 100% doubles and an unevenly weighted tile pool.
 - [ ] **5. Prepare the board model and renderer for more layouts**
     - [x] Centralize tile spawning and destroy only the meshes owned by each preview.
     - [x] Separate cell keys, tile kinds and piece IDs; keep mutable occupancy and blocked cells inside the model.

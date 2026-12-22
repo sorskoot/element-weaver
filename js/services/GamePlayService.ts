@@ -1,6 +1,6 @@
 import {HexagonTile} from '../classes/HexagonTile.ts';
 import {BoardSnapshot, GameModel} from '../models/GameModel.ts';
-import {DominoPiece, MatchedGroup, PieceQueue, PlacementResult} from '../types/DominoPiece.ts';
+import {DominoPiece, MatchedGroup, PieceQueue, PlacementResult, PlacementTarget} from '../types/DominoPiece.ts';
 import {CellKey, PlacedTile, TileKind} from '../types/HexTile.ts';
 import {ResolvedLayout} from '../types/LayoutDefinition.ts';
 import {EventEmitter} from '../utils/Events.ts';
@@ -63,6 +63,26 @@ export class GamePlayService {
             return;
         }
         return this.findPair(anchor, this.pieces.current.direction);
+    }
+
+    /** Describes both landing cells from this anchor, legal or not, so the player can see what is in the way. */
+    public getTargets(anchor: CellKey): [PlacementTarget, PlacementTarget] | undefined {
+        const first = this.gameModel.getCell(anchor);
+        if (!this.pieces || !first) {
+            return;
+        }
+        const {x, y, z} = first.neighbors()[this.pieces.current.direction];
+        return [this.toTarget(first), this.toTarget(new HexagonTile(x, y, z))];
+    }
+
+    private toTarget(cell: HexagonTile): PlacementTarget {
+        if (!this.gameModel.getCell(cell.id)) {
+            return {cell, status: 'outside'};
+        }
+        if (this.gameModel.isBlocked(cell.id)) {
+            return {cell, status: 'blocked'};
+        }
+        return {cell, status: this.gameModel.isFree(cell.id) ? 'free' : 'taken'};
     }
 
     private findPair(anchor: CellKey, direction: number): [HexagonTile, HexagonTile] | undefined {

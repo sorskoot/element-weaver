@@ -3,6 +3,7 @@ import {property} from '@wonderlandengine/api/decorators.js';
 import {CursorTarget} from '@wonderlandengine/components';
 import {HexagonTile} from '../classes/HexagonTile.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
+import {TilePlayService} from '../services/TilePlayService.ts';
 import {PieceQueue} from '../types/DominoPiece.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {TilePrefabs} from './tile-prefabs.ts';
@@ -57,7 +58,7 @@ export class TilePreviewNext extends Component {
     }
 
     private rotate = (): void => {
-        this.gameplay.rotatePreviewTileClockwise();
+        serviceLocator.get(TilePlayService).rotate(true);
     };
 
     private clear = (): void => {

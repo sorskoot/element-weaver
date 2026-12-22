@@ -1,3 +1,4 @@
+import type {HexagonTile} from '../classes/HexagonTile.ts';
 import {CellKey, PieceId, PlacedTile, TileKind} from './HexTile.ts';
 
 export interface DominoPiece {
@@ -10,6 +11,12 @@ export interface DominoPiece {
 export interface PieceQueue {
     readonly current: DominoPiece;
     readonly next: DominoPiece;
+}
+
+/** Where one half of the current domino would land; `outside` cells are not part of the board. */
+export interface PlacementTarget {
+    readonly cell: HexagonTile;
+    readonly status: 'free' | 'taken' | 'blocked' | 'outside';
 }
 
 export interface MatchedGroup {

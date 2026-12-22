@@ -1,18 +1,14 @@
 import {Component, InputComponent, Object3D} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
-import {GamePlayService} from '../services/GamePlayService.ts';
 import {GameFlowService, GameState} from '../services/GameFlowService.ts';
 import {InputMode, InputModeService} from '../services/InputModeService.ts';
 import {SettingsService} from '../services/SettingsService.ts';
+import {TilePlayService} from '../services/TilePlayService.ts';
 import {vec3} from 'gl-matrix';
 
 export class InputHelper extends Component {
     static TypeName = 'input-helper';
-
-    private get gamePlayService() {
-        return serviceLocator.get<GamePlayService>(GamePlayService);
-    }
 
     @property.object({required: true})
     leftControllerObject!: Object3D;
@@ -94,12 +90,7 @@ export class InputHelper extends Component {
     }
 
     private rotate(counterClockwise: boolean): void {
-        if (counterClockwise) {
-            this.gamePlayService.rotatePreviewTileCounterClockwise();
-            return;
-        }
-
-        this.gamePlayService.rotatePreviewTileClockwise();
+        serviceLocator.get(TilePlayService).rotate(!counterClockwise);
     }
 
     private onKeyDown = (event: KeyboardEvent): void => {

@@ -56,7 +56,12 @@ const gameFlowService = new GameFlowService(
     rulesService.rules.timing.gameOverDelayMs
 );
 const tileInteractionService = new TileInteractionService(gamePlayService);
-const tilePlayService = new TilePlayService(gamePlayService, tileInteractionService);
+const tilePlayService = new TilePlayService(
+    gamePlayService,
+    gameFlowService,
+    tileInteractionService,
+    rulesService.rules.timing
+);
 
 export function registerServices(): void {
     // Models

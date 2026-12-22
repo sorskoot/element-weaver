@@ -44,15 +44,35 @@ transparency. Only the counters use real-time light. They bring their own soft c
 
 | Model | Contents | Material |
 | --- | --- | --- |
-| `models/garden-worktable.glb` | Table, felt, tray and score plaque | 4096 px baked texture |
-| `models/garden-shelter.glb` | Shelter, bench, path, rocks and planting to about 10 m | 4096 px baked atlas; leaves use vertex colors |
+| `models/garden-worktable.glb` | Table, felt, tray and score plaque | 4096 px lightmap x repeating oak and felt |
+| `models/garden-shelter.glb` | Shelter, bench, path, rocks and planting to about 10 m | 2048 px lightmap x repeating timber, stone and ground; leaves use vertex colors |
 | `models/garden-backdrop.glb` | Everything farther away, painted on a dome | 4096 x 1024 px panorama |
 
+The table, shelter and ground use two textures, multiplied by `shaders/Lightmapped.frag`:
+
+- **Lightmap, first UV set:** light, shadow, haze, and the color of each plank or stone. It is unique per surface.
+- **Repeating texture, second UV set:** wood grain, felt fibers, stone and grass. These are the
+  `assets/textures/garden/garden_*.png` files, shared by every surface of that material.
+
+The lightmap has to be on the first UV set: Wonderland's texture streaming only looks at that set to decide what to load,
+so a lightmap on the second set stays blurry. For the same reason, keep the compression of the repeating textures on
+`none`. Phong's own lightmap feature is not used because it adds the real-time lights on top of the baked light.
+
+Pipelines draw in ID order. Keep `Lightmapped` (41) below every transparent pipeline, or the tiles' contact shadows are
+drawn before the table and show the page behind the game.
+
+To replace a repeating texture, overwrite its PNG with one that tiles, then run the `export` stage below. That stage
+divides the texture's average color out of the lightmap, so the overall look stays the same. `art/garden/tiles.py`
+generates the current textures and sets how many meters each one covers. After changing those sizes, bake `solids` and
+`table` again.
+
 To change the garden, edit `art/garden/build_garden.py`, or edit `art/garden-environment.blend` directly and skip the
-first command. Running the first command overwrites that file. Then rebuild the models:
+first command. Running the first command overwrites that file, and the second overwrites the repeating textures, so skip
+it if you replaced any. Then rebuild the models:
 
 ```powershell
 blender --background --factory-startup --python art/garden/build_garden.py
+blender -b --factory-startup -P art/garden/tiles.py
 blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- panorama
 blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- solids
 blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- foliage

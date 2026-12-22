@@ -3,7 +3,9 @@
     blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- <stage> [quality]
 
 Stages: panorama, solids, foliage, table (each caches arrays in the system temp folder), then export.
-All light is baked. The game draws the results with the Flat shader: texture x vertex colour, no lights, no alpha.
+Solid surfaces are drawn as lightmap (UV 0) x repeating texture (UV 1) by shaders/Lightmapped.frag. The lightmap holds
+everything that does not repeat: light, shadow, haze and the colour of each plank or stone. Foliage keeps its light in
+vertex colours. The repeating textures come from tiles.py.
 """
 import json
 import math
@@ -21,6 +23,7 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import imaging  # noqa: E402
+import tiles  # noqa: E402
 from grade import grade, haze  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -34,8 +37,10 @@ if bpy.context.mode != 'OBJECT':
     # The file may have been saved while editing a mesh.
     bpy.ops.object.mode_set(mode='OBJECT')
 EYE = np.array(bpy.data.objects['Panorama'].location)
-ATLAS = 4096
-GROUND_ROWS = 1024  # bottom strip of the atlas
+ATLAS = 4096  # table lightmap
+SOLID_ATLAS = 2048
+GROUND_ROWS = 512  # bottom strip of the solids lightmap
+LIGHTMAP_FACTOR = 1.6  # brightest lightmap value; must match lightmapFactor on the materials in ElementWeaver.wlp
 PANO_LOW, PANO_HIGH = math.radians(-14), math.radians(50)
 FRONT, SHARE = math.radians(75), .68  # 68% of the backdrop width covers the 150 degrees ahead
 SOLIDS = bpy.data.collections['NEAR solids']
@@ -270,6 +275,81 @@ def settings(samples):
     scene.view_settings.view_transform = 'Raw'
 
 
+def leave_detail_to_tiles():
+    """Evens out the fine procedural detail the repeating textures supply, so it is not baked a second time."""
+    for name in tiles.SURFACES:
+        t = bpy.data.materials[name].node_tree
+        for x in t.nodes:
+            if x.type == 'VALTORGB':
+                mid = tuple(x.color_ramp.evaluate(.5))
+                for e in x.color_ramp.elements:
+                    e.color = mid
+            elif x.type == 'BUMP' and name != 'Stone':
+                x.inputs['Strength'].default_value = 0
+            elif x.type == 'MAP_RANGE':
+                scale = x.inputs[0].links[0].from_node.inputs['Vector'].links[0].from_node.inputs[1].default_value
+                if max(scale) > 30:
+                    x.inputs['To Min'].default_value = x.inputs['To Max'].default_value = (x.inputs['To Min'].default_value + x.inputs['To Max'].default_value) / 2
+
+
+def corner_values(me, name, li, vi):
+    a = me.attributes[name]
+    v = np.empty(len(a.data) * 3, np.float32)
+    a.data.foreach_get('vector', v)
+    return v.reshape(-1, 3)[li if a.domain == 'CORNER' else vi]
+
+
+def tile_coordinates(me, li, vi, pi, pos):
+    """The tile of each triangle (-1 for none) and its repeating texture coordinates per corner."""
+    material = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get('material_index', material)
+    material = material[pi]
+    tile, uv = np.full(len(pi), -1), np.zeros((len(pi), 3, 2))
+    own = next((corner_values(me, n, li, vi) for n in ('part_co', 'grain') if n in me.attributes), pos).reshape(-1, 3, 3)
+    world = pos.reshape(-1, 3, 3)
+    for slot, m in enumerate(me.materials):
+        name, axis = tiles.SURFACES.get(m.name, (None, None))
+        k = np.flatnonzero(material == slot)
+        if name is None or not len(k):
+            continue
+        co = (own if isinstance(axis, int) else world)[k]
+        facing = np.abs(np.cross(co[:, 1] - co[:, 0], co[:, 2] - co[:, 0]))
+        if axis == 'top':
+            u, v = np.zeros(len(k), int), np.ones(len(k), int)
+        elif axis == 'box':
+            drop = facing.argmax(1)
+            u, v = np.where(drop == 0, 1, 0), np.where(drop == 2, 1, 2)
+        else:
+            b, c = [i for i in range(3) if i != axis]
+            u, v = np.full(len(k), axis), np.where(facing[:, b] > facing[:, c], c, b)
+        size = tiles.TILES[name][0]
+        row = np.arange(len(k))
+        tile[k] = tiles.NAMES.index(name)
+        uv[k] = np.stack([co[row, :, u] / size[0], co[row, :, v] / size[1]], -1)
+    return tile, uv.reshape(-1, 2).astype(np.float32)
+
+
+def bake_tile_map(o, img):
+    """Which tile covers each lightmap texel: 0 where nothing was baked, 1 for no tile, then the tiles in order."""
+    for s in o.material_slots:
+        name = tiles.SURFACES.get(s.material.name, (None,))[0]
+        m = bpy.data.materials.new('Tile map')
+        m.use_nodes = True
+        t = m.node_tree
+        t.nodes.clear()
+        e, out = t.nodes.new('ShaderNodeEmission'), t.nodes.new('ShaderNodeOutputMaterial')
+        e.inputs['Color'].default_value = (1, 1, 1, 1)
+        e.inputs['Strength'].default_value = 1 if name is None else 2 + tiles.NAMES.index(name)
+        t.links.new(e.outputs[0], out.inputs[0])
+        s.material = m
+    size = img.size[0]
+    target = bake_target(o, size, size, 'tile map')
+    scene.cycles.samples = 1
+    select([o], o)
+    bpy.ops.object.bake(type='EMIT', use_selected_to_active=False)
+    return np.round(pixels(target)[..., 0]).astype(np.uint8)
+
+
 def arrays(o, uv=True):
     """Triangle soup with per-corner attributes, welded later."""
     me = o.data
@@ -290,6 +370,7 @@ def arrays(o, uv=True):
         u = np.empty(len(me.loops) * 2, np.float32)
         me.uv_layers[0].uv.foreach_get('vector', u)
         out['uv'] = u.reshape(-1, 2)[li]
+        out['tile'], out['tile_uv'] = tile_coordinates(me, li, vi, pi, out['pos'])
     if 'part' in me.attributes:
         part = np.empty(len(me.polygons), np.int32)
         me.attributes['part'].data.foreach_get('value', part)
@@ -320,12 +401,13 @@ def stage_panorama():
     print('PANO', img.shape, h)
 
 
-DENSITY = {'Shelter': 1.0, 'Pot': 1.7, 'Soil': .7, 'Watering can': 1.9, 'Paving': .75, 'Rocks': .45, 'Dry stone wall': .38}
+DENSITY = {'Shelter': 1.0, 'Pot': 2.6, 'Soil': 1.0, 'Watering can': 2.9, 'Paving': .75, 'Rocks': .45, 'Dry stone wall': .38}
 
 
 def stage_solids():
     settings(192)
     far_garden(False)
+    leave_detail_to_tiles()
     names = [n for n in DENSITY]
     src = [SOLIDS.objects[n] for n in names]
     # Each solid gets its own shading target; leaves keep casting shadows on it.
@@ -347,14 +429,14 @@ def stage_solids():
     d[shelter & (cz[:, 1] < -1.9)] = .5
     d[shelter & (cz[:, 0] < -1.7) & (cz[:, 0] > -2.45) & (abs(cz[:, 2] - .6) < .04)] = 1.5
     me.attributes['density'].data.foreach_set('value', d)
-    unwrap(j, (.004, GROUND_ROWS / ATLAS + .002, .999, .999))
+    unwrap(j, (.002, GROUND_ROWS / SOLID_ATLAS + .002, .999, .999))
     g = SOLIDS.objects['Near ground'].copy()
     g.data = g.data.copy()
     scene.collection.objects.link(g)
     n = len(g.data.loops)
     uv = np.empty(n * 2, np.float32)
     g.data.uv_layers[0].uv.foreach_get('vector', uv)
-    uv = uv.reshape(-1, 2) * [1 - 2 / ATLAS, (GROUND_ROWS - 24) / ATLAS] + [1 / ATLAS, 8 / ATLAS]
+    uv = uv.reshape(-1, 2) * [1 - 2 / SOLID_ATLAS, (GROUND_ROWS - 24) / SOLID_ATLAS] + [1 / SOLID_ATLAS, 8 / SOLID_ATLAS]
     g.data.uv_layers[0].uv.foreach_set('vector', uv.astype(np.float32).ravel())
     for a, v in (('density', 1.0),):
         g.data.attributes.new(a, 'FLOAT', 'FACE').data.foreach_set('value', np.full(len(g.data.polygons), v, np.float32))
@@ -364,7 +446,7 @@ def stage_solids():
     bpy.ops.object.join()
     for o in SOLIDS.objects:
         o.hide_render = True
-    size = int(ATLAS * min(1, max(Q, .25)))
+    size = int(SOLID_ATLAS * min(1, max(Q, .25)))
     img = bake_target(j, size, size, 'solids')
     far_garden(True)
     select([j], j)
@@ -378,6 +460,7 @@ def stage_solids():
     az = np.where(np.abs(az) > math.pi / 2, np.sign(az) * math.pi - az, az)
     np.save(cache('solids.npy'), grade(haze(light[..., :3], d, az)).astype(np.float32))
     np.savez(cache('solids_mesh.npz'), **arrays(j))
+    np.save(cache('solids_tiles.npy'), bake_tile_map(j, img))
 
 
 def stage_foliage():
@@ -486,6 +569,7 @@ LAYERS = ('Felt', 'Cell', 'Rolled', 'Braid', 'Carved tray', 'Plaque', 'Score car
 def stage_table():
     settings(256)
     far_garden(False)
+    leave_detail_to_tiles()
     dg = bpy.context.evaluated_depsgraph_get()
     high, low = [], []
     for o in list(TABLE.all_objects):
@@ -587,21 +671,24 @@ def stage_table():
     bpy.ops.object.bake(type='COMBINED', use_selected_to_active=True, cage_extrusion=.007, max_ray_distance=.02)
     np.save(cache('table.npy'), grade(pixels(img)[..., :3]).astype(np.float32))
     np.savez(cache('table_mesh.npz'), **arrays(j))
+    np.save(cache('table_tiles.npy'), bake_tile_map(j, img))
     print('TABLE', len(j.data.loop_triangles))
 
 
 # ================================================================ export
-def weld(pos, uv, col):
-    key = np.concatenate([np.round(pos * 1e4), np.round(uv * 16384), col], 1).astype(np.int64)
+def weld(*fields):
+    """Merges corners that agree in every field. Fields are (values, steps per unit)."""
+    key = np.concatenate([np.round(np.asarray(v, np.float64) * k) for v, k in fields], 1).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     order = np.argsort(first)
     rank = np.empty_like(order)
     rank[order] = np.arange(len(order))
-    return pos[first[order]], uv[first[order]], col[first[order]], rank[inv.ravel()]
+    return [v[first[order]] for v, _ in fields] + [rank[inv.ravel()]]
 
 
-def write_glb(path, name, parts, png, scale=1.0, origin=(0, 0, 0)):
-    """Parts are (name, corner positions, uvs, sRGB byte colours); all share one unlit material."""
+def write_glb(path, name, parts, images, scale=1.0, origin=(0, 0, 0)):
+    """Parts are dicts with name, material, pos and any of uv (texture or lightmap), uv1 (repeating texture) and col (sRGB
+    bytes). Images map a material to its PNG; 'lightmap' is the one that every part with a uv1 shares."""
     blob, views, acc, meshes, nodes = bytearray(), [], [], [], []
 
     def view(data, target=None):
@@ -614,36 +701,45 @@ def write_glb(path, name, parts, png, scale=1.0, origin=(0, 0, 0)):
         blob.extend(data)
         return len(views) - 1
 
-    total = 0
-    for pname, pos, uv, col in parts:
-        p, u, c, idx = weld(pos, uv, col)
+    def accessor(a, kind, target=34962, **more):
+        acc.append({'bufferView': view(a.tobytes(), target), 'componentType': {'f': 5126, 'B': 5121, 'I': 5125}[a.dtype.char if a.dtype.char in 'fB' else 'I'], 'count': len(a), 'type': kind, **more})
+        return len(acc) - 1
+
+    names = list(images)
+    materials, total = [], 0
+    for part in parts:
+        channels = [k for k in ('uv', 'uv1', 'col') if k in part]
+        *values, idx = weld((part['pos'], 1e4), *((part[k], 1 if k == 'col' else 16384) for k in channels))
+        p = values[0]
         p = (p - np.array(origin)) / scale
         p = np.stack([p[:, 0], p[:, 2], -p[:, 1]], -1).astype(np.float32)
-        u = np.stack([u[:, 0], 1 - u[:, 1]], -1).astype(np.float32)
-        c = np.dstack([c[None], np.full((1, len(c), 1), 255)])[0].astype(np.uint8)
-        nrm = np.tile(np.array([0, 1, 0], np.float32), (len(p), 1))
-        base = len(acc)
-        acc.extend([
-            {'bufferView': view(p.tobytes(), 34962), 'componentType': 5126, 'count': len(p), 'type': 'VEC3', 'min': p.min(0).tolist(), 'max': p.max(0).tolist()},
-            {'bufferView': view(u.tobytes(), 34962), 'componentType': 5126, 'count': len(p), 'type': 'VEC2'},
-            {'bufferView': view(c.tobytes(), 34962), 'componentType': 5121, 'normalized': True, 'count': len(p), 'type': 'VEC4'},
-            {'bufferView': view(idx.astype(np.uint32).tobytes(), 34963), 'componentType': 5125, 'count': len(idx), 'type': 'SCALAR'},
-            {'bufferView': view(nrm.tobytes(), 34962), 'componentType': 5126, 'count': len(p), 'type': 'VEC3'}])
-        meshes.append({'name': pname, 'primitives': [{'attributes': {'POSITION': base, 'NORMAL': base + 4, 'TEXCOORD_0': base + 1, 'COLOR_0': base + 2}, 'indices': base + 3, 'material': 0}]})
-        nodes.append({'name': pname, 'mesh': len(meshes) - 1})
+        attributes = {'POSITION': accessor(p, 'VEC3', min=p.min(0).tolist(), max=p.max(0).tolist()), 'NORMAL': accessor(np.tile(np.array([0, 1, 0], np.float32), (len(p), 1)), 'VEC3')}
+        for k, v in zip(channels, values[1:]):
+            if k == 'col':
+                attributes['COLOR_0'] = accessor(np.column_stack([v, np.full(len(v), 255)]).astype(np.uint8), 'VEC4', normalized=True)
+            else:
+                attributes['TEXCOORD_1' if k == 'uv1' else 'TEXCOORD_0'] = accessor(np.stack([v[:, 0], 1 - v[:, 1]], -1).astype(np.float32), 'VEC2')
+        m = {'name': part['material'], 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 1}}
+        image = 'lightmap' if 'uv1' in part else part['material']
+        if image in images:
+            m['pbrMetallicRoughness']['baseColorTexture'] = {'index': names.index(image)}
+        m['extensions'] = {'KHR_materials_unlit': {}}
+        if m not in materials:
+            materials.append(m)
+        meshes.append({'name': part['name'], 'primitives': [{'attributes': attributes, 'indices': accessor(idx.astype(np.uint32), 'SCALAR', 34963), 'material': materials.index(m)}]})
+        nodes.append({'name': part['name'], 'mesh': len(meshes) - 1})
         total += len(idx) // 3
-        print('PART', pname, len(idx) // 3, 'tris', len(p), 'verts')
-    iv = view(open(png, 'rb').read())
+        print('PART', part['name'], len(idx) // 3, 'tris', len(p), 'verts')
+    pngs = [{'name': name if k == name else name + ' ' + k, 'mimeType': 'image/png', 'bufferView': view(open(images[k], 'rb').read())} for k in names]
     if len(nodes) == 1:
         nodes[0]['name'], root = name, 0
     else:
         root = len(nodes)
         nodes.append({'name': name, 'children': list(range(root))})
     g = {'asset': {'version': '2.0', 'generator': 'element-weaver bake_garden.py'}, 'scene': 0, 'scenes': [{'nodes': [root]}], 'nodes': nodes, 'meshes': meshes,
-         'extensionsUsed': ['KHR_materials_unlit'],
-         'materials': [{'name': name, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 1}, 'extensions': {'KHR_materials_unlit': {}}}],
-         'textures': [{'source': 0, 'sampler': 0}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 33071}],
-         'images': [{'name': name, 'mimeType': 'image/png', 'bufferView': iv}], 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
+         'extensionsUsed': ['KHR_materials_unlit'], 'materials': materials,
+         'textures': [{'source': i, 'sampler': 0} for i in range(len(names))], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 33071}],
+         'images': pngs, 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
     while len(blob) % 4:
         blob.append(0)
     g['buffers'][0]['byteLength'] = len(blob)
@@ -698,9 +794,9 @@ def sample(img, x, y):
     return (img[y0, x0] * (1 - fx) + img[y0, x1] * fx) * (1 - fy) + (img[y1, x0] * (1 - fx) + img[y1, x1] * fx) * fy
 
 
-def fill_holes(img):
+def fill_holes(img, baked):
     """Spreads baked colour into the unbaked texels, so filtering and mip levels never pull black into a seam."""
-    baked = (np.abs(img - grade(np.zeros(3))).max(-1) > .002).astype(np.float32)[..., None]
+    baked = baked.astype(np.float32)[..., None]
     levels = [(img * baked, baked)]
     while levels[-1][0].shape[0] > 1:
         levels.append(tuple(a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2] for a in levels[-1]))
@@ -708,6 +804,33 @@ def fill_holes(img):
     for c, w in reversed(levels[:-1]):
         fill = np.where(w > 0, c / np.maximum(w, 1e-6), fill.repeat(2, 0).repeat(2, 1))
     return fill.astype(np.float32)
+
+
+def tile_colours():
+    """Average sRGB colour of each repeating texture as it is on disk, with white first for surfaces without one."""
+    out = [np.ones(3)]
+    for name in tiles.NAMES:
+        img = bpy.data.images.load(tiles.path(name))
+        img.colorspace_settings.name = 'Non-Color'
+        out.append(pixels(img)[..., :3].mean((0, 1)))
+    return np.array(out, np.float32)
+
+
+def save_lightmap(path, lit, tile_map):
+    """Divides the finished look by the average texture colour: the shader multiplies the two back together."""
+    baked = tile_map > 0
+    light = lit / tile_colours()[np.maximum(tile_map, 1) - 1] / LIGHTMAP_FACTOR
+    print('LIGHTMAP', os.path.basename(path), light.shape[0], 'clipped %.2f%%' % ((light.max(-1) > 1)[baked].mean() * 100))
+    imaging.save_png(path, np.clip(fill_holes(light, baked), 0, 1)[::-1])
+
+
+def tiled_parts(mesh, prefix):
+    """One part per repeating texture, plus one for everything that only has a lightmap."""
+    for i in np.unique(mesh['tile']):
+        k = np.repeat(mesh['tile'] == i, 3)
+        label = 'Plain' if i < 0 else tiles.NAMES[i].capitalize()
+        part = {'name': f'{prefix} {label.lower()}', 'material': prefix + label, 'pos': mesh['pos'][k], 'uv': mesh['uv'][k], 'uv1': mesh['tile_uv'][k]}
+        yield part
 
 
 def stage_export():
@@ -738,34 +861,22 @@ def stage_export():
     P, U = np.array(P), np.array(U)
     q = [(r * (seg + 1) + i, (r + 1) * (seg + 1) + i, (r + 1) * (seg + 1) + i + 1, r * (seg + 1) + i + 1) for r in range(rows) for i in range(seg)]
     t = np.array([[a, c, b, a, d, c] for a, b, c, d in q]).ravel()
-    write_glb(os.path.join(out, 'garden-backdrop.glb'), 'GardenBackdrop', [('Backdrop', P[t], U[t], np.full((len(t), 3), 255))], cache('pano.png'))
-    # ---- shelter, ground and planting share one atlas
+    write_glb(os.path.join(out, 'garden-backdrop.glb'), 'GardenBackdrop', [{'name': 'Backdrop', 'material': 'GardenBackdrop', 'pos': P[t], 'uv': U[t]}], {'GardenBackdrop': cache('pano.png')})
+    # ---- shelter and ground share one lightmap; the planting only has vertex colours
     m = np.load(cache('solids_mesh.npz'))
-    atlas = fill_holes(np.load(cache('solids.npy')).copy())
-    s = atlas.shape[0]
-    white = max(4, s // 256)
-    atlas[s - white:, :white] = 1  # array rows run bottom-up here; the patch sits top-left
-    imaging.save_png(cache('atlas.png'), np.clip(atlas, 0, 1)[::-1] ** .94)
-    white_uv = np.array([white / 2 / s, 1 - white / 2 / s])
-    n = len(m['pos'])
-    part = np.repeat(m['part'], 3)
-    names = list(DENSITY) + ['Near ground']
-    parts = []
-    for label, sel in (('Shelter', ['Shelter', 'Pot', 'Soil', 'Watering can']), ('Ground', ['Paving', 'Rocks', 'Dry stone wall', 'Near ground'])):
-        k = np.isin(part, [names.index(x) for x in sel])
-        parts.append((label, m['pos'][k], m['uv'][k], np.full((k.sum(), 3), 255)))
+    save_lightmap(cache('solids.png'), np.clip(np.load(cache('solids.npy')), 0, 1) ** .94, np.load(cache('solids_tiles.npy')))
+    parts = list(tiled_parts(m, 'Garden'))
     f = np.load(cache('foliage.npz'))
     c = f['pos'].reshape(-1, 3, 3).mean(1)
     group = np.where(c[:, 1] < 1.2, 2, np.where(c[:, 0] < .4, 0, 1))
     for i, label in enumerate(('Planting left', 'Planting right', 'Planting behind')):
         k = np.repeat(group == i, 3)
-        parts.append((label, f['pos'][k], np.tile(white_uv, (k.sum(), 1)), np.clip(f['col'][k] * 255 + .5, 0, 255).astype(int)))
-    write_glb(os.path.join(out, 'garden-shelter.glb'), 'GardenShelter', parts, cache('atlas.png'))
+        parts.append({'name': label, 'material': 'GardenPlanting', 'pos': f['pos'][k], 'col': np.clip(f['col'][k] * 255 + .5, 0, 255).astype(int)})
+    write_glb(os.path.join(out, 'garden-shelter.glb'), 'GardenShelter', parts, {'lightmap': cache('solids.png')})
     # ---- worktable, in board units with the felt at the origin
     m = np.load(cache('table_mesh.npz'))
-    felt = np.clip(fill_holes(np.load(cache('table.npy')).copy()), 0, 1) ** .86 * [1.02, 1.0, .95]
-    imaging.save_png(cache('table.png'), felt[::-1])
-    write_glb(os.path.join(out, 'garden-worktable.glb'), 'GardenWorktable', [('GardenWorktable', m['pos'], m['uv'], np.full((len(m['pos']), 3), 255))], cache('table.png'), BOARD_SCALE, (0, 0, .5))
+    save_lightmap(cache('table.png'), np.clip(np.load(cache('table.npy')), 0, 1) ** .86 * [1.02, 1.0, .95], np.load(cache('table_tiles.npy')))
+    write_glb(os.path.join(out, 'garden-worktable.glb'), 'GardenWorktable', list(tiled_parts(m, 'Table')), {'lightmap': cache('table.png')}, BOARD_SCALE, (0, 0, .5))
 
 
 globals()['stage_' + STAGE]()

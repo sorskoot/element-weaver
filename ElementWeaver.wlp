@@ -1863,46 +1863,6 @@
             },
             "name": "Garden Backdrop"
         },
-        "250": {
-            "link": {
-                "name": "Shelter<GardenShelter",
-                "file": "models\\garden-shelter.glb"
-            },
-            "name": "Shelter",
-            "parent": "248"
-        },
-        "251": {
-            "link": {
-                "name": "Ground<GardenShelter",
-                "file": "models\\garden-shelter.glb"
-            },
-            "name": "Ground",
-            "parent": "248"
-        },
-        "252": {
-            "link": {
-                "name": "Planting left<GardenShelter",
-                "file": "models\\garden-shelter.glb"
-            },
-            "name": "Planting left",
-            "parent": "248"
-        },
-        "253": {
-            "link": {
-                "name": "Planting right<GardenShelter",
-                "file": "models\\garden-shelter.glb"
-            },
-            "name": "Planting right",
-            "parent": "248"
-        },
-        "254": {
-            "link": {
-                "name": "Planting behind<GardenShelter",
-                "file": "models\\garden-shelter.glb"
-            },
-            "name": "Planting behind",
-            "parent": "248"
-        },
         "255": {
             "name": "Next Label",
             "parent": "244",
@@ -1933,6 +1893,86 @@
                     }
                 }
             ]
+        },
+        "256": {
+            "link": {
+                "name": "Garden plain<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Garden plain",
+            "parent": "248"
+        },
+        "257": {
+            "link": {
+                "name": "Garden timber<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Garden timber",
+            "parent": "248"
+        },
+        "258": {
+            "link": {
+                "name": "Garden stone<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Garden stone",
+            "parent": "248"
+        },
+        "259": {
+            "link": {
+                "name": "Garden ground<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Garden ground",
+            "parent": "248"
+        },
+        "260": {
+            "link": {
+                "name": "Planting left<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Planting left",
+            "parent": "248"
+        },
+        "261": {
+            "link": {
+                "name": "Planting right<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Planting right",
+            "parent": "248"
+        },
+        "262": {
+            "link": {
+                "name": "Planting behind<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Planting behind",
+            "parent": "248"
+        },
+        "263": {
+            "link": {
+                "name": "Table plain<GardenWorktable",
+                "file": "models\\garden-worktable.glb"
+            },
+            "name": "Table plain",
+            "parent": "242"
+        },
+        "264": {
+            "link": {
+                "name": "Table oak<GardenWorktable",
+                "file": "models\\garden-worktable.glb"
+            },
+            "name": "Table oak",
+            "parent": "242"
+        },
+        "265": {
+            "link": {
+                "name": "Table felt<GardenWorktable",
+                "file": "models\\garden-worktable.glb"
+            },
+            "name": "Table felt",
+            "parent": "242"
         }
     },
     "meshes": {
@@ -2119,46 +2159,70 @@
                 "file": "assets\\models\\tile_empty.fbx"
             }
         },
-        "216": {
+        "222": {
             "link": {
-                "name": "GardenWorktable",
-                "file": "models\\garden-worktable.glb"
+                "name": "Backdrop",
+                "file": "models\\garden-backdrop.glb"
             }
         },
-        "217": {
+        "223": {
             "link": {
-                "name": "Shelter",
+                "name": "Garden plain",
                 "file": "models\\garden-shelter.glb"
             }
         },
-        "218": {
+        "224": {
             "link": {
-                "name": "Ground",
+                "name": "Garden timber",
                 "file": "models\\garden-shelter.glb"
             }
         },
-        "219": {
+        "225": {
+            "link": {
+                "name": "Garden stone",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "226": {
+            "link": {
+                "name": "Garden ground",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "227": {
             "link": {
                 "name": "Planting left",
                 "file": "models\\garden-shelter.glb"
             }
         },
-        "220": {
+        "228": {
             "link": {
                 "name": "Planting right",
                 "file": "models\\garden-shelter.glb"
             }
         },
-        "221": {
+        "229": {
             "link": {
                 "name": "Planting behind",
                 "file": "models\\garden-shelter.glb"
             }
         },
-        "222": {
+        "230": {
             "link": {
-                "name": "Backdrop",
-                "file": "models\\garden-backdrop.glb"
+                "name": "Table plain",
+                "file": "models\\garden-worktable.glb"
+            }
+        },
+        "231": {
+            "link": {
+                "name": "Table oak",
+                "file": "models\\garden-worktable.glb"
+            }
+        },
+        "232": {
+            "link": {
+                "name": "Table felt",
+                "file": "models\\garden-worktable.glb"
             }
         }
     },
@@ -2203,6 +2267,36 @@
             "link": {
                 "name": "texture_0",
                 "file": "models\\garden-backdrop.glb"
+            }
+        },
+        "91": {
+            "link": {
+                "name": "garden_oak.png",
+                "file": "assets\\textures\\garden\\garden_oak.png"
+            }
+        },
+        "92": {
+            "link": {
+                "name": "garden_felt.png",
+                "file": "assets\\textures\\garden\\garden_felt.png"
+            }
+        },
+        "93": {
+            "link": {
+                "name": "garden_timber.png",
+                "file": "assets\\textures\\garden\\garden_timber.png"
+            }
+        },
+        "94": {
+            "link": {
+                "name": "garden_stone.png",
+                "file": "assets\\textures\\garden\\garden_stone.png"
+            }
+        },
+        "95": {
+            "link": {
+                "name": "garden_ground.png",
+                "file": "assets\\textures\\garden\\garden_ground.png"
             }
         }
     },
@@ -2249,14 +2343,14 @@
         },
         "86": {
             "link": {
-                "name": "GardenWorktable",
+                "name": "GardenWorktable lightmap",
                 "file": "models\\garden-worktable.glb"
             },
             "compression": "uastc"
         },
         "87": {
             "link": {
-                "name": "GardenShelter",
+                "name": "GardenShelter lightmap",
                 "file": "models\\garden-shelter.glb"
             },
             "compression": "uastc"
@@ -2267,6 +2361,41 @@
                 "file": "models\\garden-backdrop.glb"
             },
             "compression": "uastc"
+        },
+        "89": {
+            "link": {
+                "name": "garden_oak.png",
+                "file": "assets\\textures\\garden\\garden_oak.png"
+            },
+            "compression": "none"
+        },
+        "90": {
+            "link": {
+                "name": "garden_felt.png",
+                "file": "assets\\textures\\garden\\garden_felt.png"
+            },
+            "compression": "none"
+        },
+        "91": {
+            "link": {
+                "name": "garden_timber.png",
+                "file": "assets\\textures\\garden\\garden_timber.png"
+            },
+            "compression": "none"
+        },
+        "92": {
+            "link": {
+                "name": "garden_stone.png",
+                "file": "assets\\textures\\garden\\garden_stone.png"
+            },
+            "compression": "none"
+        },
+        "93": {
+            "link": {
+                "name": "garden_ground.png",
+                "file": "assets\\textures\\garden\\garden_ground.png"
+            },
+            "compression": "none"
         }
     },
     "materials": {
@@ -2583,24 +2712,10 @@
                 ]
             }
         },
-        "218": {
-            "link": {
-                "name": "GardenShelter",
-                "file": "models\\garden-shelter.glb"
-            },
-            "pipeline": "253"
-        },
         "219": {
             "link": {
                 "name": "GardenBackdrop",
                 "file": "models\\garden-backdrop.glb"
-            },
-            "pipeline": "35"
-        },
-        "220": {
-            "link": {
-                "name": "GardenWorktable",
-                "file": "models\\garden-worktable.glb"
             },
             "pipeline": "35"
         },
@@ -2622,6 +2737,139 @@
                     1.0
                 ],
                 "font": "231"
+            }
+        },
+        "223": {
+            "link": {
+                "name": "GardenPlain",
+                "file": "models\\garden-shelter.glb"
+            },
+            "pipeline": "41",
+            "Lightmapped": {
+                "color": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "repeatingTexture": null,
+                "lightmapTexture": "89",
+                "lightmapFactor": 1.6
+            }
+        },
+        "224": {
+            "link": {
+                "name": "GardenTimber",
+                "file": "models\\garden-shelter.glb"
+            },
+            "pipeline": "41",
+            "Lightmapped": {
+                "color": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "repeatingTexture": "93",
+                "lightmapTexture": "89",
+                "lightmapFactor": 1.6
+            }
+        },
+        "225": {
+            "link": {
+                "name": "GardenStone",
+                "file": "models\\garden-shelter.glb"
+            },
+            "pipeline": "41",
+            "Lightmapped": {
+                "color": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "repeatingTexture": "94",
+                "lightmapTexture": "89",
+                "lightmapFactor": 1.6
+            }
+        },
+        "226": {
+            "link": {
+                "name": "GardenGround",
+                "file": "models\\garden-shelter.glb"
+            },
+            "pipeline": "41",
+            "Lightmapped": {
+                "color": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "repeatingTexture": "95",
+                "lightmapTexture": "89",
+                "lightmapFactor": 1.6
+            }
+        },
+        "227": {
+            "link": {
+                "name": "GardenPlanting",
+                "file": "models\\garden-shelter.glb"
+            },
+            "pipeline": "253"
+        },
+        "228": {
+            "link": {
+                "name": "TablePlain",
+                "file": "models\\garden-worktable.glb"
+            },
+            "pipeline": "41",
+            "Lightmapped": {
+                "color": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "repeatingTexture": null,
+                "lightmapTexture": "88",
+                "lightmapFactor": 1.6
+            }
+        },
+        "229": {
+            "link": {
+                "name": "TableOak",
+                "file": "models\\garden-worktable.glb"
+            },
+            "pipeline": "41",
+            "Lightmapped": {
+                "color": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "repeatingTexture": "91",
+                "lightmapTexture": "88",
+                "lightmapFactor": 1.6
+            }
+        },
+        "230": {
+            "link": {
+                "name": "TableFelt",
+                "file": "models\\garden-worktable.glb"
+            },
+            "pipeline": "41",
+            "Lightmapped": {
+                "color": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "repeatingTexture": "92",
+                "lightmapTexture": "88",
+                "lightmapFactor": 1.6
             }
         }
     },
@@ -2725,6 +2973,12 @@
         "251": {
             "link": {
                 "name": "Color.frag",
+                "file": "default"
+            }
+        },
+        "252": {
+            "link": {
+                "name": "Lightmapped.frag",
                 "file": "default"
             }
         }
@@ -2929,6 +3183,14 @@
                 "file": "default"
             }
         },
+        "41": {
+            "link": {
+                "name": "Flat Opaque Textured",
+                "file": "default"
+            },
+            "name": "Lightmapped",
+            "shader": "252"
+        },
         "219": {
             "link": {
                 "name": "Depth",
@@ -3029,13 +3291,13 @@
         },
         "253": {
             "link": {
-                "name": "Flat Opaque Textured",
+                "name": "Flat Opaque",
                 "file": "default"
             },
             "features": {
                 "VERTEX_COLORS": true
             },
-            "name": "Flat Baked"
+            "name": "Flat Vertex Colors"
         },
         "254": {
             "link": {
@@ -3127,6 +3389,31 @@
         },
         "264": {
             "fileName": "models/garden-backdrop.glb",
+            "importerName": "",
+            "colorSpace": "srgb"
+        },
+        "265": {
+            "fileName": "assets/textures/garden/garden_oak.png",
+            "importerName": "",
+            "colorSpace": "srgb"
+        },
+        "266": {
+            "fileName": "assets/textures/garden/garden_felt.png",
+            "importerName": "",
+            "colorSpace": "srgb"
+        },
+        "267": {
+            "fileName": "assets/textures/garden/garden_timber.png",
+            "importerName": "",
+            "colorSpace": "srgb"
+        },
+        "268": {
+            "fileName": "assets/textures/garden/garden_stone.png",
+            "importerName": "",
+            "colorSpace": "srgb"
+        },
+        "269": {
+            "fileName": "assets/textures/garden/garden_ground.png",
             "importerName": "",
             "colorSpace": "srgb"
         }

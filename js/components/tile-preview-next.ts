@@ -8,8 +8,8 @@ import {PieceQueue} from '../types/DominoPiece.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {TilePrefabs} from './tile-prefabs.ts';
 
-/** World-space half size of the tray's click target; PhysX ignores object scaling. */
-const TRAY_EXTENTS = [0.17, 0.03, 0.17];
+/** Half size of the tray's click target, in this object's units. */
+const TRAY_EXTENTS = [2.27, 0.4, 2.27];
 
 /** Shows the next domino. Selecting its tray turns the current one, for input without a stick, wheel or key. */
 export class TilePreviewNext extends Component {
@@ -33,9 +33,11 @@ export class TilePreviewNext extends Component {
         }
         this.tilePrefabs = prefabs;
         this.trayTarget = this.object.addComponent(CursorTarget);
+        // PhysX ignores object scaling, so convert the size to world units.
+        const scaling = this.object.getScalingWorld();
         this.trayCollider = this.object.addComponent(PhysXComponent, {
             shape: Shape.Box,
-            extents: TRAY_EXTENTS,
+            extents: TRAY_EXTENTS.map((extent, axis) => extent * scaling[axis]),
             static: true,
             active: false,
         });

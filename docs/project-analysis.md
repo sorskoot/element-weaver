@@ -259,9 +259,10 @@ input on a headset, then check the shared board transform in the editor.**
     - [x] Replace or remove the grid clone that returns itself. Expose read-only state for reactivated views.
     - [x] Publish one completed move result with placed cells, matched groups, score breakdown and end state.
     - [x] Share a board transform between grid and preview (`Board` object in `ElementWeaver.wlp`).
-    - [ ] Verify ray alignment and preview height after scaling `Board` in the editor and on a headset.
+    - [x] Verify ray alignment and preview height after scaling `Board` in the project (desktop, 0.075 to 0.3).
+    - [ ] Repeat the scaled `Board` check with both rays on a headset.
     - [x] Retire unused elemental rules, align project naming and update the backlog and build instructions.
-    - [ ] Delete the legacy six-slice `Tile` prefab in `Tiles.wlp`, then remove the `tile-materials` stub.
+    - [x] Delete the legacy six-slice `Tile` prefab in `Tiles.wlp`, then remove the `tile-materials` stub.
 - [x] **6. Enable handcrafted layouts**
     - [x] Resolve layout and mode at startup. Share cell generation between the board and menu thumbnails.
     - [x] Reject duplicate or out-of-bounds blockers and layouts with no legal starting pair.

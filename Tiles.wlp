@@ -3463,41 +3463,6 @@
         }
     },
     "objects": {
-        "1": {
-            "name": "Tile",
-            "scaling": [
-                1.0,
-                1.0,
-                1.0
-            ],
-            "hiddenForLightBaking": true,
-            "translation": [
-                2.0,
-                0.0,
-                0.0
-            ],
-            "components": [
-                {
-                    "type": "tile-materials",
-                    "tile-materials": {
-                        "fireMaterial": "2",
-                        "airMaterial": "5",
-                        "waterMaterial": "3",
-                        "spiritMaterial": "6",
-                        "earthMaterial": "4",
-                        "slices": [
-                            "5",
-                            "6",
-                            "8",
-                            "9",
-                            "10",
-                            "11"
-                        ]
-                    },
-                    "active": true
-                }
-            ]
-        },
         "2": {
             "name": "Placeholder",
             "scaling": [
@@ -3538,64 +3503,6 @@
                 }
             ]
         },
-        "3": {
-            "link": {
-                "name": "ND — Sketch.002",
-                "file": "assets\\models\\tile.fbx"
-            },
-            "parent": "1",
-            "scaling": [
-                1.0,
-                1.0,
-                1.0
-            ],
-            "translation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "rotation": [
-                0.0,
-                0.258819,
-                0.0,
-                0.9659258
-            ],
-            "components": [
-                {
-                    "originalIndex": 0,
-                    "active": true
-                }
-            ]
-        },
-        "5": {
-            "name": "Slice1",
-            "parent": "3",
-            "components": [
-                {
-                    "type": "mesh",
-                    "mesh": {
-                        "mesh": "2",
-                        "material": "2"
-                    }
-                }
-            ]
-        },
-        "6": {
-            "name": "Slice2",
-            "parent": "3",
-            "components": [
-                {
-                    "originalIndex": 2
-                },
-                {
-                    "type": "mesh",
-                    "mesh": {
-                        "mesh": "3",
-                        "material": "3"
-                    }
-                }
-            ]
-        },
         "7": {
             "name": "Light",
             "components": [
@@ -3623,64 +3530,6 @@
                 1.0,
                 1.0,
                 1.0
-            ]
-        },
-        "8": {
-            "name": "Slice3",
-            "parent": "3",
-            "components": [
-                {
-                    "originalIndex": 3
-                },
-                {
-                    "type": "mesh",
-                    "mesh": {
-                        "mesh": "4",
-                        "material": "4"
-                    }
-                }
-            ]
-        },
-        "9": {
-            "name": "Slice4",
-            "parent": "3",
-            "components": [
-                {
-                    "originalIndex": 4
-                },
-                {
-                    "type": "mesh",
-                    "mesh": {
-                        "mesh": "5",
-                        "material": "5"
-                    }
-                }
-            ]
-        },
-        "10": {
-            "name": "Slice5",
-            "parent": "3",
-            "components": [
-                {
-                    "type": "mesh",
-                    "mesh": {
-                        "mesh": "6",
-                        "material": "6"
-                    }
-                }
-            ]
-        },
-        "11": {
-            "name": "Slice6",
-            "parent": "3",
-            "components": [
-                {
-                    "type": "mesh",
-                    "mesh": {
-                        "mesh": "7",
-                        "material": "7"
-                    }
-                }
             ]
         },
         "12": {

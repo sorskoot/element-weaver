@@ -1,5 +1,5 @@
 import {PrefabsBase, wlUtils} from '@sorskoot/wonderland-components';
-import {Object3D} from '@wonderlandengine/api';
+import {Object3D, PhysXComponent} from '@wonderlandengine/api';
 import {quat} from 'gl-matrix';
 import {BLOCKED_TILE, NATURE_TILES} from '../config/TileDefinitions.ts';
 import {GameFlowService} from '../services/GameFlowService.ts';
@@ -41,6 +41,12 @@ export class TilePrefabs extends PrefabsBase {
             throw new Error('tile-prefabs: cannot spawn Placeholder');
         }
         object.parent = parent;
+        const collider = object.getComponent(PhysXComponent);
+        if (!collider) {
+            throw new Error('tile-prefabs: Placeholder has no collider');
+        }
+        // PhysX ignores object scaling, so size the hull like the board it belongs to.
+        collider.extents = object.getScalingWorld();
         // The cell link must exist before the cursor target becomes active.
         object.addComponent(TileData, {cell});
         wlUtils.setActive(object, true);

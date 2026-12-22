@@ -61,6 +61,10 @@ so a lightmap on the second set stays blurry. For the same reason, keep the comp
 Pipelines draw in ID order. Keep `Lightmapped` (41) below every transparent pipeline, or the tiles' contact shadows are
 drawn before the table and show the page behind the game.
 
+Tiles use `shaders/Physical.frag`, which overrides the engine shader of the same name. It samples a texture once when a
+material uses it for both albedo and emissive, so keep those two the same on tile materials. Compare it with the original
+after a Wonderland Engine update.
+
 To replace a repeating texture, overwrite its PNG with one that tiles, then run the `export` stage below. That stage
 divides the texture's average color out of the lightmap, so the overall look stays the same. `art/garden/tiles.py`
 generates the current textures and sets how many meters each one covers. After changing those sizes, bake `solids` and

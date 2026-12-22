@@ -4,6 +4,7 @@ import {DominoPiece, MatchedGroup, PieceQueue, PlacementResult} from '../types/D
 import {CellKey, PlacedTile, TileKind} from '../types/HexTile.ts';
 import {ResolvedLayout} from '../types/LayoutDefinition.ts';
 import {EventEmitter} from '../utils/Events.ts';
+import {Random} from '../utils/SeededRandom.ts';
 import {DominoService} from './DominoService.ts';
 import {ScoreService} from './ScoreService.ts';
 
@@ -44,13 +45,14 @@ export class GamePlayService {
         this.onQueueChanged.emit(undefined);
     }
 
-    public newGame(layout: ResolvedLayout): void {
+    public newGame(layout: ResolvedLayout, random: Random = Math.random): void {
         this.clearBoard();
         this.scoreService.clearScore();
         for (const {q, r, blocked} of layout.cells) {
             this.gameModel.addCell(q, -q - r, r, blocked);
         }
         this.onBoardCreated.emit();
+        this.dominoService.startSequence(random);
         this.pieces = {current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece()};
         this.onQueueChanged.emit(this.pieces);
     }

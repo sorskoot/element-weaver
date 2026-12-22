@@ -1,6 +1,8 @@
-import {ReadonlySignal, signal} from '@preact/signals-core';
+import {ReadonlySignal, Signal, signal} from '@preact/signals-core';
 import {PlacementResult} from '../types/DominoPiece.ts';
-import {ResolvedLayout} from '../types/LayoutDefinition.ts';
+import {RunSetup} from '../types/RunSetup.ts';
+import {createSeededRandom} from '../utils/SeededRandom.ts';
+import {ChallengeService} from './ChallengeService.ts';
 import {GamePlayService} from './GamePlayService.ts';
 import {LayoutService} from './LayoutService.ts';
 import {RecordsService} from './RecordsService.ts';
@@ -20,8 +22,11 @@ export class GameFlowService {
     public readonly tileStatus = signal<'loading' | 'ready' | 'failed'>('loading');
     private readonly state = signal<GameState>(GameState.Menu);
     public readonly gameState: ReadonlySignal<GameState> = this.state;
-    /** Layout of the run in progress; cleared when it ends so a run is only recorded once. */
-    private runLayout?: ResolvedLayout;
+    private readonly setup: Signal<RunSetup>;
+    /** Setup of the current or latest run. */
+    public readonly runSetup: ReadonlySignal<RunSetup>;
+    /** Cleared when a run ends so it is only recorded once. */
+    private runInProgress = false;
     private resultsTimer?: ReturnType<typeof setTimeout>;
 
     public constructor(
@@ -30,15 +35,18 @@ export class GameFlowService {
         private readonly scoreService: ScoreService,
         private readonly recordsService: RecordsService,
         private readonly settingsService: SettingsService,
+        private readonly challengeService: ChallengeService,
         gameOverDelayMs: number
     ) {
+        this.setup = signal(this.createLayoutSetup());
+        this.runSetup = this.setup;
         gamePlayService.onMoveCompleted.add((result: PlacementResult) => {
-            if (!result.gameOver || !this.runLayout) {
+            if (!result.gameOver || !this.runInProgress) {
                 return;
             }
             // Record immediately, so closing the page during the results delay does not lose the score.
-            this.recordsService.submit(this.runLayout.definition.id, this.scoreService.score.value);
-            this.runLayout = undefined;
+            this.recordsService.submit(this.setup.value.recordId, this.scoreService.score.value);
+            this.runInProgress = false;
             // Leave the last placement visible briefly before clearing the table for the results.
             this.resultsTimer = setTimeout(() => {
                 this.gamePlayService.clearBoard();
@@ -47,31 +55,52 @@ export class GameFlowService {
         });
     }
 
-    /** Starts a run, or opens the guide first when the player has never seen it. */
+    /** Plays the selected layout with dominoes that differ every run. */
     public play(): void {
-        if (this.settingsService.settings.value.guideSeen) {
-            this.startGame();
-        } else {
-            this.showGuide();
-        }
+        this.setup.value = this.createLayoutSetup();
+        this.startOrShowGuide();
     }
 
+    /** Plays today's challenge, which deals everyone the same dominoes. */
+    public playDaily(): void {
+        this.setup.value = this.challengeService.getDaily();
+        this.startOrShowGuide();
+    }
+
+    /** Opens the guide from the menu; continuing from it plays the selected layout. */
     public showGuide(): void {
+        this.setup.value = this.createLayoutSetup();
         this.state.value = GameState.Guide;
     }
 
+    /** The guide opens first when the player has never seen it. */
+    private startOrShowGuide(): void {
+        if (this.settingsService.settings.value.guideSeen) {
+            this.startGame();
+        } else {
+            this.state.value = GameState.Guide;
+        }
+    }
+
+    private createLayoutSetup(): RunSetup {
+        const layout = this.layoutService.selectedLayout.value;
+        return {recordId: layout.definition.id, name: layout.definition.name, layout};
+    }
+
+    /** Starts a run with the current setup, so a finished challenge can be replayed. */
     public startGame(): void {
         this.dismissGuide();
         clearTimeout(this.resultsTimer);
-        this.runLayout = this.layoutService.selectedLayout.value;
-        this.gamePlayService.newGame(this.runLayout);
+        const {layout, seed} = this.setup.value;
+        this.gamePlayService.newGame(layout, seed === undefined ? undefined : createSeededRandom(seed));
+        this.runInProgress = true;
         this.state.value = GameState.Playing;
     }
 
     public returnToMenu(): void {
         this.dismissGuide();
         clearTimeout(this.resultsTimer);
-        this.runLayout = undefined;
+        this.runInProgress = false;
         this.gamePlayService.clearBoard();
         this.state.value = GameState.Menu;
     }

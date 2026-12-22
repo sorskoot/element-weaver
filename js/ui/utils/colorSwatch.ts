@@ -31,6 +31,8 @@ export enum ColorName {
     MainButtonPressed,
     DisabledButton,
     DisabledText,
+    EditorSpace,
+    Warning,
     ElementFire,
     ElementWater,
     ElementEarth,
@@ -48,6 +50,8 @@ export const colorSwatch: MenuColors = {
     MainButtonPressed: '#1e8875',
     DisabledButton: '#606c81',
     DisabledText: '#393457',
+    EditorSpace: '#cfdcc4',
+    Warning: '#f7e476',
 
     ElementFire: '#ff2424',
     ElementWater: '#11adc1',

@@ -1,4 +1,5 @@
 import React, {createContext, useContext} from 'react';
+import {ChallengeService} from '../services/ChallengeService.ts';
 import {GameFlowService} from '../services/GameFlowService.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
 import {InputModeService} from '../services/InputModeService.ts';
@@ -8,6 +9,7 @@ import {ScoreService} from '../services/ScoreService.ts';
 import {SettingsService} from '../services/SettingsService.ts';
 
 export interface GameServices {
+    challengeService: ChallengeService;
     gameFlowService: GameFlowService;
     gamePlayService: GamePlayService;
     inputModeService: InputModeService;
@@ -39,6 +41,10 @@ export function useGameServices(): GameServices {
 }
 
 // Convenience exports for the services
+export function useChallengeService() {
+    return useGameServices().challengeService;
+}
+
 export function useGameFlowService() {
     return useGameServices().gameFlowService;
 }

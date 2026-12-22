@@ -9,6 +9,8 @@ import {GamePlayService} from './services/GamePlayService.ts';
 import {GameFlowService} from './services/GameFlowService.ts';
 import {TileInteractionService} from './services/TileInteractionService.ts';
 import {TilePlayService} from './services/TilePlayService.ts';
+import {ChallengeService} from './services/ChallengeService.ts';
+import {CustomLayoutStore} from './services/CustomLayoutStore.ts';
 import {LayoutService} from './services/LayoutService.ts';
 import {RecordsService} from './services/RecordsService.ts';
 import {InputModeService} from './services/InputModeService.ts';
@@ -21,7 +23,12 @@ const gameModel = new GameModel();
 const configModel = new ConfigModel();
 const configService = new ConfigService(configModel);
 const rulesService = new RulesService(ELEMENT_WEAVER);
-const layoutService = new LayoutService(ELEMENT_WEAVER);
+const layoutService = new LayoutService(ELEMENT_WEAVER, new CustomLayoutStore(openStorage));
+const challengeService = new ChallengeService(
+    layoutService.builtInLayouts,
+    rulesService.modeId,
+    rulesService.rules.scoringVersion
+);
 const scoreService = new ScoreService(rulesService.rules.scoring);
 const recordsService = new RecordsService(
     rulesService.modeId,
@@ -45,6 +52,7 @@ const gameFlowService = new GameFlowService(
     scoreService,
     recordsService,
     settingsService,
+    challengeService,
     rulesService.rules.timing.gameOverDelayMs
 );
 const tileInteractionService = new TileInteractionService(gamePlayService);
@@ -61,6 +69,7 @@ export function registerServices(): void {
     serviceLocator.registerSingleton(TileInteractionService, tileInteractionService);
     serviceLocator.registerSingleton(TilePlayService, tilePlayService);
     serviceLocator.registerSingleton(LayoutService, layoutService);
+    serviceLocator.registerSingleton(ChallengeService, challengeService);
     serviceLocator.registerSingleton(RecordsService, recordsService);
     serviceLocator.registerSingleton(SettingsService, settingsService);
     serviceLocator.registerSingleton(InputModeService, inputModeService);
@@ -74,6 +83,7 @@ export {
     gamePlayService,
     gameFlowService,
     layoutService,
+    challengeService,
     tileInteractionService,
     tilePlayService,
     recordsService,

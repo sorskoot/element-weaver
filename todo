@@ -20,7 +20,7 @@ Element Weaver:
         ✔ Complete and show the gameplay HUD, including the existing score and multiplier view. @done(26-12-21 21:30)
         ✔ Detect game over when no valid domino placement remains, including isolated single-cell openings. @done(26-12-21 21:30)
         ✔ Record and persist best scores per layout and provide local leaderboards. @done(26-12-22 01:45)
-        ☐ Create a layout editor for defining disabled board cells.
+        ✔ Create a layout editor for defining disabled board cells. @done(26-12-22 02:10)
 
     Scoring and Balancing:
         ✔ Make score values configurable and account for tiles removed, group size, multiple groups, and multiple types matched in one placement. @done(26-12-21 21:30)

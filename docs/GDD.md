@@ -50,7 +50,7 @@ game files are required. After changing tile assets, restart the watcher to rebu
 - Layouts disable specific cells on the board.
 - Initial layouts are handcrafted.
 - Layouts create different strategic challenges.
-- Future versions may include a layout editor.
+- Players can design their own layouts in the layout editor.
 - Available layouts: Cozy Grove (37 cells), Stream Path (30), Garden Patch (25), Stone Circle (19) and Winding Path (26).
 
 ### End Condition
@@ -142,6 +142,22 @@ These should only be explored after the core game has been thoroughly tested.
 - Continue until no adjacent empty pair remains after resolving all matches, regardless of the current rotation.
 - The final score appears with Replay and Menu actions. Replay resets the score, multiplier, board and both pieces.
 - Highest score wins.
+
+### Daily Challenge
+
+- Everyone gets the same built-in layout and the same dominoes on a given UTC date. Replay deals them again.
+- Each day has its own local leaderboard. Scores stay on the device; there is no online ranking.
+- The seed combines the date, mode and `scoringVersion`. Increase the version when rules, dealing or built-in layouts
+  change, so a new version gets a new challenge. The domino dealer has its own generator, so visual effects cannot
+  change the sequence.
+
+## Layout Editor
+
+- "New layout" starts from a copy of the selected layout. Selecting a space adds or removes a stone.
+- The editor counts playable spaces and marks spaces that no domino can ever reach. Those are allowed.
+- Saving requires two open spaces side by side.
+- Up to five layouts are saved in the browser. They can be edited and deleted.
+- Scores belong to the exact design, so an edited layout starts a new leaderboard.
 
 ## Progression
 
@@ -364,7 +380,7 @@ Components should not contain core gameplay logic.
 2. Complete the remaining gameplay HUD features.
 3. Game-over detection.
 4. High-score system (done).
-5. Layout editor.
+5. Layout editor (done).
 6. Visual polish.
 
 

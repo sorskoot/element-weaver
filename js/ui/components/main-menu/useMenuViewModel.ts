@@ -1,12 +1,15 @@
 import {useCallback, useMemo, useState} from 'react';
 import {GameState} from '../../../services/GameFlowService.ts';
 import {
+    useChallengeService,
     useGameFlowService,
     useLayoutService,
     useRecordsService,
     useScoreService,
 } from '../../GameServicesProvider.tsx';
 import {useSignalValue} from '../../hooks/useSignalValue.ts';
+
+export type MenuScreen = 'home' | 'settings' | 'editor';
 
 export function useMenuViewModel() {
     const flow = useGameFlowService();
@@ -22,8 +25,19 @@ export function useMenuViewModel() {
         () => records.getLeaderboard(layout.definition.id)[0]?.score,
         [records, layout, lastRun]
     );
-    const [settingsOpen, setSettingsOpen] = useState(false);
-    const toggleSettings = useCallback(() => setSettingsOpen((open) => !open), []);
+    const runName = useSignalValue(flow.runSetup).name;
+    const customLayoutsSaved = useSignalValue(layouts.customLayoutsSaved);
+    const daily = useChallengeService().getDaily();
+    const dailyBest = useMemo(
+        () => records.getLeaderboard(daily.recordId)[0]?.score,
+        [records, daily.recordId, lastRun]
+    );
+    const [screen, setScreen] = useState<MenuScreen>('home');
+    const showHome = useCallback(() => setScreen('home'), []);
+    const openSettings = useCallback(() => setScreen('settings'), []);
+    const openEditor = useCallback(() => setScreen('editor'), []);
+    const replay = useCallback(() => flow.startGame(), [flow]);
+    const playDaily = useCallback(() => flow.playDaily(), [flow]);
     const play = useCallback(() => flow.play(), [flow]);
     const guide = useCallback(() => flow.showGuide(), [flow]);
     const menu = useCallback(() => flow.returnToMenu(), [flow]);
@@ -36,9 +50,18 @@ export function useMenuViewModel() {
         layout,
         lastRun,
         personalBest,
-        settingsOpen,
-        toggleSettings,
+        runName,
+        customLayoutsSaved,
+        canEdit: layout.definition.custom || layouts.canAddCustom,
+        daily,
+        dailyBest,
+        screen,
+        showHome,
+        openSettings,
+        openEditor,
         play,
+        replay,
+        playDaily,
         guide,
         menu,
         previousLayout,

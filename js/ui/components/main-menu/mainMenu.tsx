@@ -3,6 +3,7 @@ import {formatNumber} from '@sorskoot/wonderland-components';
 import {Column, Panel, Row, Text} from '@wonderlandengine/react-ui/components';
 import {Align, Justify} from '@wonderlandengine/react-ui';
 import {colorSwatch} from '../../utils/colorSwatch.ts';
+import {LayoutEditor} from '../layout-editor/layoutEditor.tsx';
 import {MenuButton} from '../menuButton.tsx';
 import {LayoutThumbnail} from './layoutThumbnail.tsx';
 import {Leaderboard} from './leaderboard.tsx';
@@ -22,16 +23,49 @@ const LayoutPicker = ({vm}: {vm: ReturnType<typeof useMenuViewModel>}) => {
             <Text
                 fontSize={18}
                 color={colorSwatch.Text}
-                text={`Difficulty ${definition.difficulty} of 5 - ${playableCount} spaces`}
+                text={
+                    definition.difficulty === undefined
+                        ? `Your layout - ${playableCount} spaces`
+                        : `Difficulty ${definition.difficulty} of 5 - ${playableCount} spaces`
+                }
             />
             <Text
                 fontSize={18}
                 color={colorSwatch.Text}
                 text={vm.personalBest === undefined ? 'No score yet' : `Personal best: ${formatNumber(vm.personalBest)}`}
             />
+            {definition.custom && !vm.customLayoutsSaved && (
+                <Text fontSize={16} color={colorSwatch.Text} text="Your layouts could not be saved on this device." />
+            )}
         </Column>
     );
 };
+
+const HomeButtons = ({vm}: {vm: ReturnType<typeof useMenuViewModel>}) => (
+    <>
+        <Row gap={12}>
+            <MenuButton label="Play" width={200} onClick={vm.play} />
+            <MenuButton label="Play daily" width={200} onClick={vm.playDaily} />
+        </Row>
+        <Text
+            fontSize={18}
+            color={colorSwatch.Text}
+            text={`${vm.daily.name}${vm.dailyBest === undefined ? '' : ` - Best: ${formatNumber(vm.dailyBest)}`}`}
+        />
+        <Row gap={12}>
+            <MenuButton label="How to play" width={150} height={60} onClick={vm.guide} />
+            {vm.canEdit && (
+                <MenuButton
+                    label={vm.layout.definition.custom ? 'Edit layout' : 'New layout'}
+                    width={150}
+                    height={60}
+                    onClick={vm.openEditor}
+                />
+            )}
+            <MenuButton label="Settings" width={150} height={60} onClick={vm.openSettings} />
+        </Row>
+    </>
+);
 
 const Card = ({children}: {children: ReactNode}) => (
     <Panel
@@ -50,12 +84,19 @@ const Card = ({children}: {children: ReactNode}) => (
 export const MainMenu = () => {
     const vm = useMenuViewModel();
 
-    if (vm.settingsOpen) {
+    if (vm.screen === 'settings') {
         return (
             <Card>
                 <Text fontSize={32} color={colorSwatch.Text} text="Settings" />
                 <SettingsPanel />
-                <MenuButton label="Done" onClick={vm.toggleSettings} />
+                <MenuButton label="Done" onClick={vm.showHome} />
+            </Card>
+        );
+    }
+    if (vm.screen === 'editor') {
+        return (
+            <Card>
+                <LayoutEditor onClose={vm.showHome} />
             </Card>
         );
     }
@@ -68,7 +109,7 @@ export const MainMenu = () => {
                     <Text
                         fontSize={24}
                         color={colorSwatch.Text}
-                        text={`${vm.layout.definition.name} - Score: ${formatNumber(vm.score)}`}
+                        text={`${vm.runName} - Score: ${formatNumber(vm.score)}`}
                     />
                     {vm.lastRun && <Leaderboard run={vm.lastRun} />}
                 </>
@@ -76,15 +117,14 @@ export const MainMenu = () => {
                 <LayoutPicker vm={vm} />
             )}
             {vm.tileStatus === 'ready' ? (
-                <Row gap={16}>
-                    {!vm.gameOver && <MenuButton label="How to play" onClick={vm.guide} />}
-                    <MenuButton label={vm.gameOver ? 'Replay' : 'Play'} onClick={vm.play} />
-                    {vm.gameOver ? (
+                vm.gameOver ? (
+                    <Row gap={16}>
+                        <MenuButton label="Replay" onClick={vm.replay} />
                         <MenuButton label="Menu" onClick={vm.menu} />
-                    ) : (
-                        <MenuButton label="Settings" onClick={vm.toggleSettings} />
-                    )}
-                </Row>
+                    </Row>
+                ) : (
+                    <HomeButtons vm={vm} />
+                )
             ) : (
                 <Text
                     fontSize={20}

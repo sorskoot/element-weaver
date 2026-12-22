@@ -5,7 +5,9 @@ export interface LayoutDefinition {
     name: string;
     subtitle: string;
     description: string;
-    difficulty: 1 | 2 | 3 | 4 | 5;
+    /** Not set for layouts made by the player. */
+    difficulty?: 1 | 2 | 3 | 4 | 5;
+    custom?: boolean;
     radius: number;
     blocked: readonly Axial[];
     accent: string;
@@ -14,6 +16,13 @@ export interface LayoutDefinition {
 
 export interface LayoutCell extends Axial {
     readonly blocked: boolean;
+}
+
+export interface LayoutAnalysis {
+    readonly playableCount: number;
+    /** Playable cells without a playable neighbor; no domino can ever cover them. */
+    readonly isolated: readonly LayoutCell[];
+    readonly hasStartingMove: boolean;
 }
 
 /** A validated layout with every board cell listed. The board and the menu thumbnail both use this list. */

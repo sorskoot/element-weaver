@@ -282,6 +282,6 @@ input on a headset, then check the shared board transform in the editor.**
     - [x] Add score breakdowns, placement and clear cues, and optional haptics.
     - [x] Compare survival, invalid attempts, doubles, group sizes and points per turn by layout before tuning.
       See [balance comparison](balance-comparison.md).
-- [ ] **9. Add creative and repeatable play options**
-    - [ ] Build a layout editor with playable counts, isolated-cell warnings and starting-move validation.
-    - [ ] Add seeded challenges with a versioned ruleset and gameplay randomness independent of visual effects.
+- [x] **9. Add creative and repeatable play options**
+    - [x] Build a layout editor with playable counts, isolated-cell warnings and starting-move validation.
+    - [x] Add seeded challenges with a versioned ruleset and gameplay randomness independent of visual effects.

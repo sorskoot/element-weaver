@@ -7,6 +7,7 @@ import {colorSwatch} from './utils/colorSwatch.ts';
 import {useSignalValue} from './hooks/useSignalValue.ts';
 import {GameServicesProvider, useGameFlowService} from './GameServicesProvider.tsx';
 import {
+    challengeService,
     gameFlowService,
     gamePlayService,
     inputModeService,
@@ -160,6 +161,7 @@ export class MainMenuRootUI extends ReactUiBase {
         return (
             <GameServicesProvider
                 services={{
+                    challengeService,
                     gameFlowService,
                     gamePlayService,
                     inputModeService,

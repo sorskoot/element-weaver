@@ -9,7 +9,7 @@
  */
 
 import {WonderlandEngine} from '@wonderlandengine/api';
-import {gameFlowService, registerServices} from './bootstrap-services.ts';
+import {challengeService, gameFlowService, registerServices} from './bootstrap-services.ts';
 import {enableFoveation} from './utils/foveation.ts';
 import {watchInterruptions} from './utils/interruptions.ts';
 
@@ -41,10 +41,12 @@ import {MainMenuRootUI} from './ui/root-ui.tsx';
 export default function (engine: WonderlandEngine) {
     registerServices();
     enableFoveation(engine);
+    // Not in bootstrap-services.ts: the editor loads that file too, but has no timers.
+    challengeService.watchDate();
     watchInterruptions(
         engine,
         () => gameFlowService.pause(),
-        () => gameFlowService.retrySaves()
+        () => gameFlowService.handleReturn()
     );
     /* wle:auto-register:start */
 engine.registerComponent(AudioListener);

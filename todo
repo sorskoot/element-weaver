@@ -36,6 +36,8 @@ Element Weaver:
         ☐ Figure out a way to have objects be disabled when in AR mode
 
     Design:
+        ☐ Replace the Quest 1 style VR controllers with a custom design that fits the garden, before release. @high
+            ~ Showing no controllers would already look better, so hide them until the design is ready.
         ☐ Refine the leaves on the garden bushes and review their shape, grouping and shading from the player's seat in VR.
         ✓ Create better models and textures for tiles. @done(26-08-05 08:51)
             ~ Maybe make them wooden and a bit thicker that normal dominos

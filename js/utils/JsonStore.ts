@@ -22,8 +22,8 @@ export class JsonStore<T> {
     public read(): {readonly value: T} | undefined {
         try {
             return {value: this.decode(this.openStorage().getItem(this.key)).value};
-        } catch (error) {
-            console.warn(`JsonStore: could not read ${this.key}`, error);
+        } catch {
+            // Not logged: the editor has no storage and would warn on every load. The UI tells the player.
             return undefined;
         }
     }

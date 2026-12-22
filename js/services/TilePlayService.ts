@@ -35,6 +35,14 @@ export class TilePlayService {
         }
     }
 
+    /** How long placing stays locked after a move. Removed tiles must be out of sight by then. */
+    public getLockMs(matchedGroups: number): number {
+        const {placementLockMs, matchBaseLockMs, matchComboLockMs, maxMatchLockMs} = this.timing;
+        return matchedGroups
+            ? Math.min(matchBaseLockMs + (matchedGroups - 1) * matchComboLockMs, maxMatchLockMs)
+            : placementLockMs;
+    }
+
     private isPlaying(): boolean {
         return this.gameFlowService.gameState.value === GameState.Playing;
     }
@@ -46,10 +54,6 @@ export class TilePlayService {
     };
 
     private onMoveCompleted = ({matched}: PlacementResult): void => {
-        const {placementLockMs, matchBaseLockMs, matchComboLockMs, maxMatchLockMs} = this.timing;
-        const lock = matched.length
-            ? Math.min(matchBaseLockMs + (matched.length - 1) * matchComboLockMs, maxMatchLockMs)
-            : placementLockMs;
-        this.lockedUntil = performance.now() + lock;
+        this.lockedUntil = performance.now() + this.getLockMs(matched.length);
     };
 }

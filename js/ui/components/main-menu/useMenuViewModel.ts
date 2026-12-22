@@ -35,7 +35,7 @@ export function useMenuViewModel() {
         useSignalValue(savedRuns.saved),
         useSignalValue(useSettingsService().saved),
     ].every(Boolean);
-    const daily = useChallengeService().getDaily();
+    const daily = useSignalValue(useChallengeService().daily);
     const dailyBest = useMemo(
         () => records.getLeaderboard(daily.recordId)[0]?.score,
         [records, daily.recordId, lastRun]

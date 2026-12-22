@@ -2,21 +2,33 @@
 
 ## Core Concept
 
-Element Weaver is a cozy VR tile-matching game that combines domino placement with match-3 gameplay on a hexagonal board.
+Element Weaver is a cozy VR tile-matching game that combines domino placement with match-3 gameplay on a hexagonal
+board.
 
-Players place domino-shaped pieces made from two colored hexagons. Creating groups of three or more connected tiles of the same color removes the entire group and awards points.
+Players place domino-shaped pieces made from two hexagonal tiles, each with a nature-themed type. Creating groups of
+three or more connected tiles of the same type removes the entire group and awards points.
 
 The goal is to survive as long as possible and achieve the highest score.
 
 ## Platform
 
 - Primary platform: VR
-- Also playable in a desktop browser
-- Desktop controls: press Space to rotate the current domino preview 60° clockwise; mouse-wheel rotation remains available.
+- Also playable in a desktop browser, with a mouse or by touch
 - Built with Wonderland Engine
 
 `npm run build` and `npm run watch` package `Tiles.wlp` before the main scene. Both `Tiles.bin` and the main
 game files are required. After changing tile assets, restart the watcher to rebuild the prefab.
+
+### Controls
+
+| Input | Place | Turn the domino 60° | Pause |
+| --- | --- | --- | --- |
+| Mouse and keyboard | Click a space | Mouse wheel, either way; Space, clockwise | Escape or the pause button |
+| Touch | Tap a space | Tap the Next tray, clockwise | Tap the pause button |
+| VR controllers | Point and pull the trigger | Push the right stick sideways, either way | B, Y or the pause button |
+| Hand tracking | Point and pinch | Pinch the Next tray, clockwise | Pinch the pause button |
+
+A setting moves turning to the left stick. The Next tray works with every input. Escape, B and Y also resume.
 
 ## Core Design Pillars
 
@@ -47,11 +59,19 @@ game files are required. After changing tile assets, restart the watcher to rebu
 ### Layouts
 
 - Players select a layout from the menu before starting a game.
-- Layouts disable specific cells on the board.
-- Initial layouts are handcrafted.
+- Layouts block specific cells on the board. A blocked cell holds a low gray stone.
+- The built-in layouts are handcrafted.
 - Layouts create different strategic challenges.
 - Players can design their own layouts in the layout editor.
-- Available layouts: Cozy Grove (37 cells), Stream Path (30), Garden Patch (25), Stone Circle (19) and Winding Path (26).
+- The menu shows a thumbnail, the number of spaces, the difficulty and the personal best of the selected layout.
+
+| Built-in layout | Playable cells | Difficulty (of 5) |
+| --- | --- | --- |
+| Cozy Grove | 37 | 1 |
+| Stream Path | 30 | 2 |
+| Garden Patch | 25 | 3 |
+| Stone Circle | 19 | 4 |
+| Winding Path | 26 | 5 |
 
 ### End Condition
 
@@ -65,15 +85,17 @@ Examples:
 ## Dominoes
 
 - Every piece consists of two connected hexagons.
-- Dominoes may face any of the six hex-grid directions.
+- Dominoes may face any of the six hex-grid directions. Each one is dealt in a random direction.
 - Both hexes must fit on empty cells.
 - Overlapping existing tiles is not allowed.
 
-### Colors
+### Tile Types
 
-- 15 nature-themed tile types.
+- 15 nature-themed tile types: mushroom, leaf, raindrop, sunflower, berry, acorn, pine cone, feather, strawberry,
+  carrot, clover, lavender, pumpkin, daisy and poppy.
+- Every type is equally likely.
 - Tile types, rather than visual colors, determine matches.
-- No wildcard color.
+- No wildcard type.
 - Duplicate-type dominoes are allowed.
 - 76% of generated dominoes contain two different tile types.
 - 24% of generated dominoes contain two identical tile types.
@@ -100,7 +122,7 @@ Factors:
 - Number of tiles removed.
 - Group size.
 - Multiple groups removed in a single placement.
-- Multiple colors matched in a single placement.
+- Multiple types matched in a single placement.
 
 Standard scoring is configured in `js/config/StandardGameRules.ts`:
 
@@ -118,10 +140,14 @@ If the game proves too easy during playtesting, difficulty should primarily be a
 
 - Board size.
 - Board layouts.
-- Number of colors.
-- Domino color distribution.
+- Number of tile types.
+- Distribution of tile types over the dominoes.
 
 The game should not rely on gravity, automatic board growth, refill mechanics, or cascading systems.
+
+The [balance comparison](balance-comparison.md) records how simulated players fare on each layout. A simple bot lasts a
+median of 87 moves on Cozy Grove and 21 on Stream Path, and matches of five or more tiles are rare. Compare human runs
+before changing difficulty labels, rules or scoring.
 
 Potential future additions include special tiles, but these are not part of the core design.
 
@@ -129,8 +155,8 @@ Examples:
 
 - Bomb tiles.
 - Locked tiles.
-- Color-clearing tiles.
-- Blocker tiles.
+- Type-clearing tiles.
+- Blockers that appear during play, unlike the fixed stones of a layout.
 
 These should only be explored after the core game has been thoroughly tested.
 
@@ -138,9 +164,11 @@ These should only be explored after the core game has been thoroughly tested.
 
 ### Endless
 
-- Primary game mode.
+- Primary game mode, started with Play.
 - Continue until no adjacent empty pair remains after resolving all matches, regardless of the current rotation.
-- The final score appears with Replay and Menu actions. Replay resets the score, multiplier, board and both pieces.
+- The score is recorded at once. A second later the results card shows the layout, the final score and the local top
+  five with this run marked, plus Replay and Menu.
+- Replay keeps the layout and resets the score, multiplier, board and both pieces.
 - Highest score wins.
 
 ### Daily Challenge
@@ -156,8 +184,10 @@ These should only be explored after the core game has been thoroughly tested.
 - "New layout" starts from a copy of the selected layout. Selecting a space adds or removes a stone.
 - The editor counts playable spaces and marks spaces that no domino can ever reach. Those are allowed.
 - Saving requires two open spaces side by side.
-- Up to five layouts are saved in the browser. They can be edited and deleted; deleting asks for confirmation.
-- When an edit matches another saved layout, the editor asks before removing the edited one.
+- Up to five layouts are saved in the browser, named "My Grove" with a number. They can be edited and deleted; deleting
+  asks for confirmation. With five saved, "New layout" is hidden until one is deleted.
+- Saving a new design that already exists selects the saved one. When an edit matches another saved layout, the editor
+  asks before removing the edited one.
 - Scores belong to the exact design, so an edited layout starts a new leaderboard.
 
 ## Progression
@@ -172,8 +202,10 @@ These should only be explored after the core game has been thoroughly tested.
 
 ## Input Rules
 
+- When a domino fits, a gold line traces both landing cells and the pair floats above them.
 - When a domino does not fit, a cross and a broken rim mark each obstructed half. A closed rim marks a half that would
   fit. Beyond the board, only a cross appears on the edge. The cue stays hidden after a move until the aim changes.
+- Matched tiles disappear one by one and are gone before placing unlocks.
 - Placing is locked for a moment after each move: 160 ms, or 380 ms plus 200 ms per extra group after a match, up to
   900 ms. Rotating stays available. Input outside a running game is ignored.
 
@@ -204,36 +236,57 @@ Selecting the Next tray turns the current domino one step. This gives touch and 
 
 Settings are saved in the browser. Only choices the player made are stored; the rest follows the defaults:
 
-- Reduced motion: steady previews and no drop when a domino lands. It can be on, off or follow the system,
-  which is the default.
+- Reduced motion: steady previews without bobbing and no drop when a domino lands. It can be on, off or follow the
+  system, which is the default.
 - Sound effects: a knock for a placement, rising notes for a match and a chord for a cleared board.
 - Music: two quiet tracks, piano and ambient, with a pause between them.
 - Garden sounds: a soft breeze with occasional birdsong. Sources are in `static/audio/CREDITS.md`.
 - VR only: turn with the left stick, standing table height (30 cm higher; the default suits seated play) and vibration.
 
+Sound effects, music, garden sounds and vibration start on. The left stick and standing height start off.
+
 ## User Interface
 
 Visible during gameplay:
 
-- Current score.
-- Current domino.
-- Next domino preview.
-- Points earned by the last move, itemized in the near-left corner.
+- Current score and multiplier, in the far-left corner.
+- Current domino, floating over a legal pair.
+- Next domino preview, in the tray at the near right.
+- Points earned by the last move, itemized in the near-left corner. Only the parts that earned points are listed.
+- Pause button, in the far-right corner.
 
-The score and multiplier HUD replaces the main menu in the same world-space UI root. Both readouts are left-aligned
-in the table's top-left corner, inset from its edges and outside the tile placement area. The HUD is display-only:
-its raycast collider is disabled during gameplay so hover and placement input reaches the board beneath it. The
-collider is enabled in the main menu and on the results screen. The current preview appears over a legal pair;
-the next preview shows the queued domino in its starting orientation.
+All screens share one world-space UI panel on the table. The HUD is display-only: the panel's raycast collider is off
+during play, so hover and placement input reaches the board beneath it. It is on for the menu, guide, pause card, layout
+editor and results. The next preview shows the queued domino in its starting orientation.
 
-Optional polish:
+The main menu offers Continue when a run is saved, Play, Play daily, How to play, New layout or Edit layout, and
+Settings. It also reports when the tiles are loading or fail to load, and when the browser cannot save scores.
+
+Feedback in the game:
+
+- A placed domino drops onto the board with a knock.
+- Matched tiles disappear one after another, with rising notes.
+- VR controllers vibrate briefly on a placement and longer on a match.
+
+Optional polish, not built:
 
 - Floating score popups.
-- Match effects.
-- Placement effects.
+- Particle effects.
 - Layout-specific presentation.
 
 ## Visual Direction
+
+This section is the art target. The garden and table are in the game; the
+[visual design guide](visual-design.md) describes how they are built. The game still differs from the target in these
+places:
+
+| Part | In the game now | Target |
+| --- | --- | --- |
+| Menu, pause and results | Plain cream cards | Oak frame, woven trim and distinct focus and press states |
+| Multiplier label | `Multiplier:` | `Streak` |
+| Score plaque | Lies flat on the table | Angled toward the player |
+| Match | Tiles disappear one after another | All groups light up together and fade; one score gain is shown |
+| Shelter | First version of the garden bushes | Refined leaf shapes, grouping and shading |
 
 ### Cozy Grove: the garden worktable
 
@@ -246,7 +299,7 @@ moves; nothing in it needs their attention to play.
 
 *Environment reference.* Use this painting for the player's sightline, the balance of light and shade, and the
 relationship between the board, score plaque and tray. Use the actual game grid for cell count, spacing and
-placement. The paintings describe the intended artwork, not the current build or a dimensioned model.
+placement. The paintings describe the intended artwork, not a screenshot or a dimensioned model.
 
 ### Composition from the player's seat
 
@@ -277,7 +330,7 @@ rather than shrinking or stretching individual cells to match the painting.
 | Woven trim | Inset a narrow braid of cream, ochre and deep teal between the wood and felt. Turn it around corners. |
 | Playing surface | Stretch matte sage felt across one inset. Use fine, low-contrast fibers without sparkles. |
 | Empty cells | Press shallow hex seams into the felt. Give each lip a soft highlight and a darker inner edge. |
-| Blocked cells | For later layouts, fit a low gray stone into the recess. Give it no printed symbol or landing glow. |
+| Blocked cells | Fit a low gray stone into the recess. Give it no printed symbol or landing glow. |
 
 Keep the pattern inside the playable footprint. There is no decorative ring of empty hexagons beyond the board.
 Derive the seams, landing outlines and hit areas from the same cell centers. Keep the board, previews, plaque
@@ -373,26 +426,36 @@ type recognition, placement cues and gameplay rules across themes.
 
 The project follows a lightweight MVVM-inspired architecture.
 
+`js/bootstrap-services.ts` constructs all services and registers them for the components and UI. Events announce
+discrete changes, such as a completed move. Signals hold state that the UI displays, such as the score.
+
 ### Models
 
-- GameState.
-- BoardModel.
-- DominoModel.
-- LayoutModel.
+- `GameModel`: the board cells, blocked cells and placed tiles.
+- Plain types for dominoes, layouts, placement results and saved runs, in `js/types/`.
+- Static rules, layouts and tile definitions, in `js/config/`.
 
 ### Services
 
-- Domino generation.
-- Placement validation.
-- Match detection.
-- Match resolution.
-- Scoring.
-- High score management.
+| Service | Responsibility |
+| --- | --- |
+| `GamePlayService` | Current and next domino, placement, match resolution and the legal-move check |
+| `TilePlayService` | Entry point for player input, including the lock after a move |
+| `GameFlowService` | Game state: menu, playing, paused and results |
+| `DominoService`, `RulesService` | Domino generation |
+| `ScoreService` | Score and multiplier |
+| `LayoutService` | Built-in and custom layouts, and the selected one |
+| `ChallengeService` | Seed and layout of the daily challenge |
+| `RecordsService` | Local high scores |
+| `SavedRunService` | The unfinished run |
+| `SettingsService` | Player settings |
+| `InputModeService` | Active input, for the instructions |
+
+Everything saved in the browser goes through `JsonStore`, which reads and merges before each write.
 
 ### ViewModels
 
-- Presentation state.
-- Data exposed to views and UI.
+React hooks turn service state into data for the HUD, menu, guide and layout editor, for example `useHudViewModel`.
 
 ### Wonderland Components
 
@@ -403,14 +466,16 @@ The project follows a lightweight MVVM-inspired architecture.
 
 Components should not contain core gameplay logic.
 
-## Planned Implementation Order
+## Status
 
-1. Make all layouts selectable from the menu (done).
-2. Complete the remaining gameplay HUD features.
-3. Game-over detection.
-4. High-score system (done).
-5. Layout editor (done).
-6. Visual polish.
+The game is playable from start to finish. The core rules, five layouts, layout editor, daily challenge, high scores,
+save and continue, pause, guide, settings, sound and garden scene are in place.
 
+Still open:
 
+1. Check the complete game on a headset: automatic pause, both hands, both table heights, symbol readability in the far
+   row, sound when entering and leaving VR, and performance on a full board and during a large clear.
+2. Bring the menus and match feedback closer to the art target.
+3. Compare human runs across layouts before tuning the balance.
 
+The [implementation checklist](project-analysis.md) tracks these in detail.

@@ -32721,12 +32721,6 @@
     }
   };
 
-  // js/services/GamePlayService.ts
-  var GamePlayService_exports = {};
-  __export(GamePlayService_exports, {
-    GamePlayService: () => GamePlayService
-  });
-
   // node_modules/@preact/signals-core/dist/signals-core.module.js
   var i = Symbol.for("preact-signals");
   function t() {
@@ -33435,19 +33429,7 @@
     }
   };
 
-  // js/services/GameFlowService.ts
-  var GameFlowService_exports = {};
-  __export(GameFlowService_exports, {
-    GameFlowService: () => GameFlowService,
-    GameState: () => GameState
-  });
-
   // js/utils/SeededRandom.ts
-  var SeededRandom_exports = {};
-  __export(SeededRandom_exports, {
-    createSeed: () => createSeed,
-    createSeededRandom: () => createSeededRandom
-  });
   function createSeed() {
     return `${Date.now()}.${Math.random()}`;
   }
@@ -33465,15 +33447,6 @@
   }
 
   // js/services/GameFlowService.ts
-  var GameState = /* @__PURE__ */ ((GameState2) => {
-    GameState2["TitleScreen"] = "title-screen";
-    GameState2["Menu"] = "menu";
-    GameState2["Guide"] = "guide";
-    GameState2["Playing"] = "playing";
-    GameState2["Paused"] = "paused";
-    GameState2["GameOver"] = "game-over";
-    return GameState2;
-  })(GameState || {});
   var GameFlowService = class {
     constructor(gamePlayService2, layoutService2, scoreService2, recordsService2, settingsService2, challengeService2, savedRunService2, gameOverDelayMs) {
       this.gamePlayService = gamePlayService2;
@@ -33520,7 +33493,8 @@
     }
     /** Plays today's challenge, which deals everyone the same dominoes. */
     playDaily() {
-      this.setup.value = this.challengeService.getDaily();
+      this.challengeService.refresh();
+      this.setup.value = this.challengeService.daily.value;
       this.startOrShowGuide();
     }
     /** Continues the saved run where the player left it. */
@@ -33593,6 +33567,11 @@
       } else {
         this.pause();
       }
+    }
+    /** Catches up with what may have changed while the player was away. */
+    handleReturn() {
+      this.challengeService.refresh();
+      this.retrySaves();
     }
     /** Repeats reads and saves that failed earlier. */
     retrySaves() {
@@ -33711,6 +33690,11 @@
         this.gamePlayService.rotatePreviewTileCounterClockwise();
       }
     }
+    /** How long placing stays locked after a move. Removed tiles must be out of sight by then. */
+    getLockMs(matchedGroups) {
+      const { placementLockMs, matchBaseLockMs, matchComboLockMs, maxMatchLockMs } = this.timing;
+      return matchedGroups ? Math.min(matchBaseLockMs + (matchedGroups - 1) * matchComboLockMs, maxMatchLockMs) : placementLockMs;
+    }
     isPlaying() {
       return this.gameFlowService.gameState.value === "playing" /* Playing */;
     }
@@ -33720,18 +33704,36 @@
       }
     };
     onMoveCompleted = ({ matched }) => {
-      const { placementLockMs, matchBaseLockMs, matchComboLockMs, maxMatchLockMs } = this.timing;
-      const lock = matched.length ? Math.min(matchBaseLockMs + (matched.length - 1) * matchComboLockMs, maxMatchLockMs) : placementLockMs;
-      this.lockedUntil = performance.now() + lock;
+      this.lockedUntil = performance.now() + this.getLockMs(matched.length);
     };
   };
 
   // js/services/ChallengeService.ts
+  var DAY_MS = 24 * 60 * 60 * 1e3;
+  var MAX_CHECK_INTERVAL_MS = 60 * 1e3;
   var ChallengeService = class {
     constructor(layouts, modeId, rulesVersion) {
       this.layouts = layouts;
       this.modeId = modeId;
       this.rulesVersion = rulesVersion;
+      this.current = y(this.getDaily());
+      this.daily = this.current;
+    }
+    /** Today's challenge. Runs keep the setup they started with. */
+    daily;
+    current;
+    /** Replaces the challenge as soon as the UTC date changes. */
+    watchDate() {
+      this.refresh();
+      const untilMidnight = DAY_MS - Date.now() % DAY_MS;
+      setTimeout(() => this.watchDate(), Math.min(untilMidnight, MAX_CHECK_INTERVAL_MS));
+    }
+    /** Makes sure `daily` belongs to the current date. */
+    refresh() {
+      const today = this.getDaily();
+      if (today.recordId !== this.current.value.recordId) {
+        this.current.value = today;
+      }
     }
     getDaily(now = /* @__PURE__ */ new Date()) {
       const day = now.toISOString().slice(0, 10);
@@ -33741,12 +33743,6 @@
       return { recordId: `daily-${day}`, name: `Daily ${label}, ${layout2.definition.name}`, layout: layout2, seed: seed2 };
     }
   };
-
-  // js/services/CustomLayoutStore.ts
-  var CustomLayoutStore_exports = {};
-  __export(CustomLayoutStore_exports, {
-    CustomLayoutStore: () => CustomLayoutStore
-  });
 
   // js/utils/JsonStore.ts
   var JsonStore_exports = {};
@@ -33764,8 +33760,7 @@
     read() {
       try {
         return { value: this.decode(this.openStorage().getItem(this.key)).value };
-      } catch (error) {
-        console.warn(`JsonStore: could not read ${this.key}`, error);
+      } catch {
         return void 0;
       }
     }
@@ -33835,13 +33830,6 @@
   }
 
   // js/services/LayoutService.ts
-  var LayoutService_exports = {};
-  __export(LayoutService_exports, {
-    LayoutService: () => LayoutService,
-    MAX_CUSTOM_LAYOUTS: () => MAX_CUSTOM_LAYOUTS,
-    analyzeLayout: () => analyzeLayout,
-    resolveLayout: () => resolveLayout
-  });
   var MAX_CUSTOM_LAYOUTS = 5;
   var LayoutService = class {
     constructor(game, store) {
@@ -34051,11 +34039,6 @@
   }
 
   // js/services/RecordsService.ts
-  var RecordsService_exports = {};
-  __export(RecordsService_exports, {
-    LEADERBOARD_SIZE: () => LEADERBOARD_SIZE,
-    RecordsService: () => RecordsService
-  });
   var LEADERBOARD_SIZE = 5;
   var RecordsService = class {
     constructor(modeId, scoringVersion, openStorage2) {
@@ -34131,10 +34114,6 @@
   };
 
   // js/services/SavedRunService.ts
-  var SavedRunService_exports = {};
-  __export(SavedRunService_exports, {
-    SavedRunService: () => SavedRunService
-  });
   var SavedRunService = class {
     current = y(void 0);
     savedRun = this.current;
@@ -34195,10 +34174,6 @@
   }
 
   // js/services/SettingsService.ts
-  var SettingsService_exports = {};
-  __export(SettingsService_exports, {
-    SettingsService: () => SettingsService
-  });
   var SettingsService = class {
     /** The player's choices on top of the defaults. */
     settings;
@@ -34419,8 +34394,9 @@
     ambienceGain;
     track;
     trackIndex = 0;
-    calls = [];
-    ambienceRequested = false;
+    calls = /* @__PURE__ */ new Map();
+    bedPlaying = false;
+    ambienceLoading = false;
     musicEnabled = false;
     ambienceEnabled = false;
     suspended = false;
@@ -34443,6 +34419,7 @@
         if (this.musicEnabled && this.track?.paused && !this.track.ended) {
           this.playTrack();
         }
+        void this.loadAmbience();
       }
       return this.context.state === "running";
     }
@@ -34536,40 +34513,58 @@
       if (!this.ambienceEnabled) {
         return;
       }
-      if (!this.ambienceRequested) {
-        this.ambienceRequested = true;
-        void this.loadAmbience(this.context, this.ambienceGain);
-      }
+      void this.loadAmbience();
       this.scheduleCall();
     }
-    async loadAmbience(context, output) {
-      const load = async (url) => {
-        try {
-          const response = await fetch(url);
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return await context.decodeAudioData(await response.arrayBuffer());
-        } catch (error) {
-          console.warn(`SoundscapePlayer: could not load ${url}`, error);
-          return void 0;
+    /** Downloads the parts that are still missing, so a failed download is tried again the next time. */
+    async loadAmbience() {
+      const { context, ambienceGain } = this;
+      if (!context || !ambienceGain || !this.ambienceEnabled || this.ambienceLoading) {
+        return;
+      }
+      this.ambienceLoading = true;
+      const { bed, calls } = this.soundscape.ambience;
+      const loadBed = async () => {
+        const buffer = await this.loadBuffer(context, bed.url);
+        if (buffer) {
+          this.bedPlaying = true;
+          this.playBed(context, ambienceGain, buffer);
         }
       };
-      const { bed, calls } = this.soundscape.ambience;
-      const [bedBuffer, ...callBuffers] = await Promise.all([bed.url, ...calls.urls].map(load));
-      this.calls = callBuffers.filter((buffer) => buffer !== void 0);
-      if (bedBuffer) {
-        const source = context.createBufferSource();
-        const gain = context.createGain();
-        source.buffer = bedBuffer;
-        source.loop = true;
-        source.loopStart = bed.loopStart;
-        source.loopEnd = bed.loopEnd;
-        gain.gain.setValueAtTime(0, context.currentTime);
-        gain.gain.linearRampToValueAtTime(bed.volume, context.currentTime + FADE_SECONDS);
-        source.connect(gain).connect(output);
-        source.start(0, bed.loopStart);
+      const loadCall = async (url) => {
+        const buffer = await this.loadBuffer(context, url);
+        if (buffer) {
+          this.calls.set(url, buffer);
+        }
+      };
+      const missingCalls = calls.urls.filter((url) => !this.calls.has(url));
+      await Promise.all([...this.bedPlaying ? [] : [loadBed()], ...missingCalls.map(loadCall)]);
+      this.ambienceLoading = false;
+    }
+    async loadBuffer(context, url) {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return await context.decodeAudioData(await response.arrayBuffer());
+      } catch (error) {
+        console.warn(`SoundscapePlayer: could not load ${url}`, error);
+        return void 0;
       }
+    }
+    playBed(context, output, buffer) {
+      const { bed } = this.soundscape.ambience;
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = bed.loopStart;
+      source.loopEnd = bed.loopEnd;
+      gain.gain.setValueAtTime(0, context.currentTime);
+      gain.gain.linearRampToValueAtTime(bed.volume, context.currentTime + FADE_SECONDS);
+      source.connect(gain).connect(output);
+      source.start(0, bed.loopStart);
     }
     scheduleCall() {
       const { minIntervalSeconds, maxIntervalSeconds } = this.soundscape.ambience.calls;
@@ -34579,14 +34574,15 @@
       }, randomBetween(minIntervalSeconds, maxIntervalSeconds) * 1e3);
     }
     playCall() {
-      if (!this.calls.length || !this.context || !this.ambienceGain || this.context.state !== "running") {
+      const calls = [...this.calls.values()];
+      if (!calls.length || !this.context || !this.ambienceGain || this.context.state !== "running") {
         return;
       }
       const { minVolume, maxVolume } = this.soundscape.ambience.calls;
       const source = this.context.createBufferSource();
       const gain = this.context.createGain();
       const panner = this.context.createStereoPanner();
-      source.buffer = this.calls[Math.floor(Math.random() * this.calls.length)];
+      source.buffer = calls[Math.floor(Math.random() * calls.length)];
       source.playbackRate.value = randomBetween(0.92, 1.06);
       gain.gain.value = randomBetween(minVolume, maxVolume);
       panner.pan.value = randomBetween(-0.8, 0.8);
@@ -34597,18 +34593,23 @@
 
   // js/components/garden-soundscape.ts
   var UNLOCK_EVENTS = ["pointerdown", "pointerup", "keydown"];
+  var SESSION_UNLOCK_EVENTS = ["select", "selectend"];
   var GardenSoundscape = class extends Component3 {
     player = new SoundscapePlayer(GARDEN_SOUNDSCAPE);
     unsubscribeSettings;
+    unlocked = false;
+    session;
     onActivate() {
       this.unsubscribeSettings = serviceLocator.get(SettingsService).settings.subscribe(({ music, ambience }) => {
         this.player.setMusicEnabled(music);
         this.player.setAmbienceEnabled(ambience);
       });
-      UNLOCK_EVENTS.forEach((event) => window.addEventListener(event, this.unlock));
+      if (!this.unlocked) {
+        UNLOCK_EVENTS.forEach((event) => window.addEventListener(event, this.unlock));
+      }
       document.addEventListener("visibilitychange", this.updateSuspended);
       this.engine.onXRSessionStart.add(this.onSessionStart);
-      this.engine.onXRSessionEnd.add(this.updateSuspended);
+      this.engine.onXRSessionEnd.add(this.onSessionEnd);
       this.updateSuspended();
     }
     onDeactivate() {
@@ -34616,20 +34617,32 @@
       this.removeUnlockListeners();
       document.removeEventListener("visibilitychange", this.updateSuspended);
       this.engine.onXRSessionStart.remove(this.onSessionStart);
-      this.engine.xr?.session.removeEventListener("visibilitychange", this.updateSuspended);
-      this.engine.onXRSessionEnd.remove(this.updateSuspended);
+      this.engine.onXRSessionEnd.remove(this.onSessionEnd);
+      this.session?.removeEventListener("visibilitychange", this.updateSuspended);
+      this.session = void 0;
       this.player.setSuspended(true);
     }
     unlock = async () => {
       if (await this.player.unlock()) {
+        this.unlocked = true;
         this.removeUnlockListeners();
       }
     };
     removeUnlockListeners() {
       UNLOCK_EVENTS.forEach((event) => window.removeEventListener(event, this.unlock));
+      SESSION_UNLOCK_EVENTS.forEach((event) => this.session?.removeEventListener(event, this.unlock));
     }
     onSessionStart = (session) => {
+      this.session = session;
       session.addEventListener("visibilitychange", this.updateSuspended);
+      this.updateSuspended();
+      if (!this.unlocked) {
+        SESSION_UNLOCK_EVENTS.forEach((event) => session.addEventListener(event, this.unlock));
+        void this.unlock();
+      }
+    };
+    onSessionEnd = () => {
+      this.session = void 0;
       this.updateSuspended();
     };
     /** The page can count as hidden while the game runs in a headset, so the session decides there. */
@@ -34843,6 +34856,8 @@
   });
   var SETTLE_HEIGHT = 0.25;
   var SETTLE_SECONDS = 0.15;
+  var REMOVAL_START_SECONDS = 0.2;
+  var REMOVAL_MARGIN_SECONDS = 0.05;
   var HexGrid = class extends Component3 {
     hexTiles = /* @__PURE__ */ new Map();
     /** Drop targets and blocked terrain; both stay for the whole run. */
@@ -34918,8 +34933,12 @@
           this.settling.push({ object, x: x2, z, elapsed: 0 });
         }
       }
+      const lockSeconds = serviceLocator.get(TilePlayService).getLockMs(result.matched.length) / 1e3;
+      const stagger = lockSeconds - REMOVAL_MARGIN_SECONDS - REMOVAL_START_SECONDS;
+      const last = Math.max(1, result.removed.length - 1);
       result.removed.forEach((cell, index) => {
-        this.hexTiles.get(cell)?.addComponent(SelfDestruct, { lifeTime: 0.2 + index * 0.1 });
+        const lifeTime = REMOVAL_START_SECONDS + stagger * (index / last);
+        this.hexTiles.get(cell)?.addComponent(SelfDestruct, { lifeTime });
       });
     };
     spawnTile(tile) {
@@ -35686,15 +35705,6 @@
     engine.registerComponent(TileInteraction);
   }
 
-  // js/types/KeyValueStorage.ts
-  var KeyValueStorage_exports = {};
-
-  // js/types/SavedRun.ts
-  var SavedRun_exports = {};
-
-  // js/types/ScoreRecord.ts
-  var ScoreRecord_exports = {};
-
   // js/ui/GameServicesProvider.tsx
   var GameServicesProvider_exports = {};
   __export(GameServicesProvider_exports, {
@@ -35751,10 +35761,10 @@
     return useGameServices().settingsService;
   }
 
-  // js/ui/components/layout-editor/layoutEditor.tsx
-  var layoutEditor_exports = {};
-  __export(layoutEditor_exports, {
-    LayoutEditor: () => LayoutEditor
+  // js/ui/components/main-menu/layoutThumbnail.tsx
+  var layoutThumbnail_exports = {};
+  __export(layoutThumbnail_exports, {
+    LayoutThumbnail: () => LayoutThumbnail
   });
 
   // node_modules/@wonderlandengine/react-ui/dist/helpers/props-helpers.js
@@ -39223,9 +39233,77 @@
     ElementSpirit: "#ad02aa"
   };
 
-  // js/ui/components/menuButton.tsx
+  // js/ui/components/main-menu/layoutThumbnail.tsx
   var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
-  var MenuButton = (props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  var CELL_SIZE = 26;
+  var CELL_GAP = 4;
+  var BLOCKED_SIZE = 12;
+  var LayoutThumbnail = ({ layout: layout2 }) => {
+    const rows = /* @__PURE__ */ new Map();
+    for (const cell of layout2.cells) {
+      rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { gap: CELL_GAP, children: cells.map((cell) => {
+      const size = cell.blocked ? BLOCKED_SIZE : CELL_SIZE;
+      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        Panel,
+        {
+          width: size,
+          height: size,
+          margin: (CELL_SIZE - size) / 2,
+          rounding: size / 2,
+          resolution: 3,
+          backgroundColor: cell.blocked ? colorSwatch.DisabledButton : layout2.definition.accent,
+          justifyContent: Justify.Center
+        },
+        `${layout2.definition.id}:${cell.q}`
+      );
+    }) }, r2)) });
+  };
+
+  // js/ui/components/main-menu/leaderboard.tsx
+  var leaderboard_exports = {};
+  __export(leaderboard_exports, {
+    Leaderboard: () => Leaderboard
+  });
+  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var formatDate = (playedAt) => new Date(playedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  function getHeading({ isPersonalBest, historyKnown, leaderboard }) {
+    if (!historyKnown) {
+      return "Earlier scores could not be read.";
+    }
+    return isPersonalBest ? "New personal best!" : `Personal best: ${formatNumber(leaderboard[0].score)}`;
+  }
+  var Leaderboard = ({ run }) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Column, { gap: 8, width: 360, alignItems: Align.Center, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+      Text,
+      {
+        fontSize: 20,
+        color: colorSwatch.Text,
+        text: getHeading(run)
+      }
+    ),
+    run.leaderboard.map((record, index) => {
+      const isThisRun = record === run.entry;
+      const color = isThisRun ? colorSwatch.MainButtonHover : colorSwatch.Text;
+      return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 18, color, text: `${index + 1}.  ${formatNumber(record.score)}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 18, color, text: isThisRun ? "This game" : formatDate(record.playedAt) })
+      ] }, `${record.playedAt}:${index}`);
+    }),
+    !run.saved && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This score could not be saved on this device." })
+  ] });
+
+  // js/ui/components/main-menu/mainMenu.tsx
+  var mainMenu_exports = {};
+  __export(mainMenu_exports, {
+    Card: () => Card,
+    MainMenu: () => MainMenu
+  });
+
+  // js/ui/components/menuButton.tsx
+  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
+  var MenuButton = (props) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
     Panel,
     {
       onClick: props.onClick,
@@ -39235,15 +39313,11 @@
       backgroundColor: props.color ?? colorSwatch.MainButton,
       justifyContent: Justify.Center,
       alignItems: Align.Center,
-      children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 20, text: props.label })
+      children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { fontSize: 20, text: props.label })
     }
   );
 
   // js/ui/components/layout-editor/useLayoutEditorViewModel.ts
-  var useLayoutEditorViewModel_exports = {};
-  __export(useLayoutEditorViewModel_exports, {
-    useLayoutEditorViewModel: () => useLayoutEditorViewModel
-  });
   var import_react13 = __toESM(require_react(), 1);
   function getHint({ hasStartingMove, isolated }) {
     if (!hasStartingMove) {
@@ -39314,23 +39388,23 @@
   }
 
   // js/ui/components/layout-editor/layoutEditor.tsx
-  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
-  var CELL_SIZE = 60;
-  var CELL_GAP = 6;
+  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
+  var CELL_SIZE2 = 60;
+  var CELL_GAP2 = 6;
   var STONE_SIZE = 32;
-  var EditorCell = ({ blocked, isolated, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+  var EditorCell = ({ blocked, isolated, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
     Panel,
     {
       onClick,
-      width: CELL_SIZE,
-      height: CELL_SIZE,
-      rounding: CELL_SIZE / 2,
+      width: CELL_SIZE2,
+      height: CELL_SIZE2,
+      rounding: CELL_SIZE2 / 2,
       resolution: 4,
       backgroundColor: isolated ? colorSwatch.Warning : colorSwatch.EditorSpace,
       justifyContent: Justify.Center,
       alignItems: Align.Center,
       children: [
-        blocked && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        blocked && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
           Panel,
           {
             width: STONE_SIZE,
@@ -39340,7 +39414,7 @@
             backgroundColor: colorSwatch.DisabledButton
           }
         ),
-        isolated && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: "!" })
+        isolated && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: "!" })
       ]
     }
   );
@@ -39350,9 +39424,9 @@
     for (const cell of vm.cells) {
       rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: `${vm.title} - ${vm.playableCount} spaces` }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { gap: CELL_GAP, children: cells.map((cell) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: `${vm.title} - ${vm.playableCount} spaces` }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { gap: CELL_GAP2, children: cells.map((cell) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         EditorCell,
         {
           blocked: cell.blocked,
@@ -39361,12 +39435,12 @@
         },
         cell.q
       )) }, r2)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: vm.question?.text ?? vm.hint }),
-      vm.question ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { gap: 12, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Back", width: 120, onClick: vm.back }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: vm.question.confirm, width: 120, onClick: vm.confirm })
-      ] }, "question") : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { gap: 12, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: vm.question?.text ?? vm.hint }),
+      vm.question ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { gap: 12, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Back", width: 120, onClick: vm.back }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: vm.question.confirm, width: 120, onClick: vm.confirm })
+      ] }, "question") : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { gap: 12, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
           MenuButton,
           {
             label: "Save",
@@ -39375,84 +39449,12 @@
             onClick: () => vm.canSave && vm.save()
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Clear", width: 120, onClick: vm.clear }),
-        vm.canDelete && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Delete", width: 120, onClick: vm.askRemove }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Cancel", width: 120, onClick: onClose })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Clear", width: 120, onClick: vm.clear }),
+        vm.canDelete && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Delete", width: 120, onClick: vm.askRemove }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Cancel", width: 120, onClick: onClose })
       ] }, "actions")
     ] });
   };
-
-  // js/ui/components/main-menu/layoutThumbnail.tsx
-  var layoutThumbnail_exports = {};
-  __export(layoutThumbnail_exports, {
-    LayoutThumbnail: () => LayoutThumbnail
-  });
-  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
-  var CELL_SIZE2 = 26;
-  var CELL_GAP2 = 4;
-  var BLOCKED_SIZE = 12;
-  var LayoutThumbnail = ({ layout: layout2 }) => {
-    const rows = /* @__PURE__ */ new Map();
-    for (const cell of layout2.cells) {
-      rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
-    }
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { gap: CELL_GAP2, children: cells.map((cell) => {
-      const size = cell.blocked ? BLOCKED_SIZE : CELL_SIZE2;
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-        Panel,
-        {
-          width: size,
-          height: size,
-          margin: (CELL_SIZE2 - size) / 2,
-          rounding: size / 2,
-          resolution: 3,
-          backgroundColor: cell.blocked ? colorSwatch.DisabledButton : layout2.definition.accent,
-          justifyContent: Justify.Center
-        },
-        `${layout2.definition.id}:${cell.q}`
-      );
-    }) }, r2)) });
-  };
-
-  // js/ui/components/main-menu/leaderboard.tsx
-  var leaderboard_exports = {};
-  __export(leaderboard_exports, {
-    Leaderboard: () => Leaderboard
-  });
-  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
-  var formatDate = (playedAt) => new Date(playedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  function getHeading({ isPersonalBest, historyKnown, leaderboard }) {
-    if (!historyKnown) {
-      return "Earlier scores could not be read.";
-    }
-    return isPersonalBest ? "New personal best!" : `Personal best: ${formatNumber(leaderboard[0].score)}`;
-  }
-  var Leaderboard = ({ run }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Column, { gap: 8, width: 360, alignItems: Align.Center, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-      Text,
-      {
-        fontSize: 20,
-        color: colorSwatch.Text,
-        text: getHeading(run)
-      }
-    ),
-    run.leaderboard.map((record, index) => {
-      const isThisRun = record === run.entry;
-      const color = isThisRun ? colorSwatch.MainButtonHover : colorSwatch.Text;
-      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 18, color, text: `${index + 1}.  ${formatNumber(record.score)}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 18, color, text: isThisRun ? "This game" : formatDate(record.playedAt) })
-      ] }, `${record.playedAt}:${index}`);
-    }),
-    !run.saved && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This score could not be saved on this device." })
-  ] });
-
-  // js/ui/components/main-menu/mainMenu.tsx
-  var mainMenu_exports = {};
-  __export(mainMenu_exports, {
-    Card: () => Card,
-    MainMenu: () => MainMenu
-  });
 
   // js/ui/components/main-menu/settingsPanel.tsx
   var settingsPanel_exports = {};
@@ -39549,7 +39551,7 @@
       useSignalValue(savedRuns.saved),
       useSignalValue(useSettingsService().saved)
     ].every(Boolean);
-    const daily = useChallengeService().getDaily();
+    const daily = useSignalValue(useChallengeService().daily);
     const dailyBest = (0, import_react15.useMemo)(
       () => records.getLeaderboard(daily.recordId)[0]?.score,
       [records, daily.recordId, lastRun]
@@ -39715,29 +39717,6 @@
     ] });
   };
 
-  // js/ui/components/pause/pauseMenu.tsx
-  var pauseMenu_exports = {};
-  __export(pauseMenu_exports, {
-    PauseMenu: () => PauseMenu
-  });
-  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-  var PauseMenu = () => {
-    const flow = useGameFlowService();
-    const score = useSignalValue(useScoreService().score);
-    const saved = useSignalValue(useSavedRunService().saved);
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Card, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: "Paused" }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 24, color: colorSwatch.Text, text: `Score: ${formatNumber(score)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Resume", width: 200, onClick: () => flow.resume() }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Row, { gap: 16, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Restart", onClick: () => flow.restart() }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Quit", onClick: () => flow.returnToMenu() })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 18, color: colorSwatch.Text, text: "Quit keeps this run. Restart does not." }),
-      !saved && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This run could not be saved on this device." })
-    ] });
-  };
-
   // js/ui/root-ui.tsx
   var root_ui_exports = {};
   __export(root_ui_exports, {
@@ -39783,10 +39762,10 @@
   }
 
   // js/ui/components/hud/hud.tsx
-  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
   var Hud = () => {
     const vm = useHudViewModel();
-    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
       Column,
       {
         gap: 10,
@@ -39796,9 +39775,9 @@
         justifyContent: Justify.SpaceBetween,
         alignItems: Align.FlexStart,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Column, { gap: 10, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Column, { gap: 10, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
               Text,
               {
                 color: colorSwatch.Text,
@@ -39808,7 +39787,7 @@
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Column, { gap: 6, children: vm.turnLines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { color: colorSwatch.Text, fontSize: 18, textAlign: "left", text: line }, line)) })
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Column, { gap: 6, children: vm.turnLines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { color: colorSwatch.Text, fontSize: 18, textAlign: "left", text: line }, line)) })
         ]
       }
     );
@@ -39851,7 +39830,7 @@
   }
 
   // js/ui/components/guide/guide.tsx
-  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
   var Guide = () => {
     const vm = useGuideViewModel();
     const lines = [
@@ -39862,7 +39841,7 @@
     ];
     return (
       // The card stays low so the example on the board remains visible above it.
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Column, { width: "100%", height: "100%", padding: 150, justifyContent: Justify.FlexEnd, alignItems: Align.Center, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Column, { width: "100%", height: "100%", padding: 150, justifyContent: Justify.FlexEnd, alignItems: Align.Center, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
         Panel,
         {
           backgroundColor: colorSwatch.Card,
@@ -39873,16 +39852,35 @@
           justifyContent: Justify.Center,
           alignItems: Align.Center,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 30, color: colorSwatch.Text, text: "How to play" }),
-            lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: line }, line)),
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Row, { gap: 16, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Play", onClick: vm.play }),
-              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { fontSize: 30, color: colorSwatch.Text, text: "How to play" }),
+            lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: line }, line)),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Row, { gap: 16, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(MenuButton, { label: "Play", onClick: vm.play }),
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
             ] })
           ]
         }
       ) })
     );
+  };
+
+  // js/ui/components/pause/pauseMenu.tsx
+  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
+  var PauseMenu = () => {
+    const flow = useGameFlowService();
+    const score = useSignalValue(useScoreService().score);
+    const saved = useSignalValue(useSavedRunService().saved);
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Card, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: "Paused" }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 24, color: colorSwatch.Text, text: `Score: ${formatNumber(score)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Resume", width: 200, onClick: () => flow.resume() }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Row, { gap: 16, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Restart", onClick: () => flow.restart() }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(MenuButton, { label: "Quit", onClick: () => flow.returnToMenu() })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 18, color: colorSwatch.Text, text: "Quit keeps this run. Restart does not." }),
+      !saved && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This run could not be saved on this device." })
+    ] });
   };
 
   // js/ui/root-ui.tsx
@@ -40034,24 +40032,6 @@
     property.int(1e3)
   ], MainMenuRootUI.prototype, "height", 2);
 
-  // js/utils/interruptions.ts
-  var interruptions_exports = {};
-  __export(interruptions_exports, {
-    watchInterruptions: () => watchInterruptions
-  });
-  function watchInterruptions(engine, onInterrupted, onReturned) {
-    const report = (interrupted) => interrupted ? onInterrupted() : onReturned();
-    document.addEventListener("visibilitychange", () => {
-      if (!engine.xr) {
-        report(document.hidden);
-      }
-    });
-    engine.onXRSessionStart.add((session) => {
-      session.addEventListener("visibilitychange", () => report(session.visibilityState !== "visible"));
-    });
-    engine.onXRSessionEnd.add(onInterrupted);
-  }
-
   // cache/element-weaver/js/_editor_index.js
   _registerEditor(dist_exports);
   _registerEditor(dist_exports3);
@@ -40070,30 +40050,15 @@
   _registerEditor(tile_prefabs_exports);
   _registerEditor(tile_preview_next_exports);
   _registerEditor(tile_preview_exports);
-  _registerEditor(CustomLayoutStore_exports);
-  _registerEditor(GameFlowService_exports);
-  _registerEditor(GamePlayService_exports);
-  _registerEditor(LayoutService_exports);
-  _registerEditor(RecordsService_exports);
-  _registerEditor(SavedRunService_exports);
-  _registerEditor(SettingsService_exports);
   _registerEditor(tiles_exports);
-  _registerEditor(KeyValueStorage_exports);
-  _registerEditor(SavedRun_exports);
-  _registerEditor(ScoreRecord_exports);
   _registerEditor(GameServicesProvider_exports);
-  _registerEditor(layoutEditor_exports);
-  _registerEditor(useLayoutEditorViewModel_exports);
   _registerEditor(layoutThumbnail_exports);
   _registerEditor(leaderboard_exports);
   _registerEditor(mainMenu_exports);
   _registerEditor(settingsPanel_exports);
   _registerEditor(useMenuViewModel_exports);
-  _registerEditor(pauseMenu_exports);
   _registerEditor(root_ui_exports);
   _registerEditor(JsonStore_exports);
-  _registerEditor(SeededRandom_exports);
-  _registerEditor(interruptions_exports);
 })();
 /*! Bundled license information:
 

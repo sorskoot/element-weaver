@@ -3,6 +3,7 @@ import {Component, Object3D, WonderlandEngine} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
 import {GamePlayService} from '../services/GamePlayService.ts';
 import {SettingsService} from '../services/SettingsService.ts';
+import {TilePlayService} from '../services/TilePlayService.ts';
 import {PlacementResult} from '../types/DominoPiece.ts';
 import {CellKey, PlacedTile} from '../types/HexTile.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
@@ -12,6 +13,10 @@ import {TilePrefabs} from './tile-prefabs.ts';
 /** Height and duration of the short drop when a domino lands. */
 const SETTLE_HEIGHT = 0.25;
 const SETTLE_SECONDS = 0.15;
+/** Matched tiles stay this long before the first one goes, so the match can be seen. */
+const REMOVAL_START_SECONDS = 0.2;
+/** The last matched tile goes this long before the next placement, a few frames to spare. */
+const REMOVAL_MARGIN_SECONDS = 0.05;
 
 export class HexGrid extends Component {
     public static TypeName = 'hex-grid';
@@ -107,9 +112,14 @@ export class HexGrid extends Component {
                 this.settling.push({object, x, z, elapsed: 0});
             }
         }
+        // Tiles go one by one, faster in larger groups, so every cleared cell looks free once placing is allowed.
+        const lockSeconds = serviceLocator.get(TilePlayService).getLockMs(result.matched.length) / 1000;
+        const stagger = lockSeconds - REMOVAL_MARGIN_SECONDS - REMOVAL_START_SECONDS;
+        const last = Math.max(1, result.removed.length - 1);
         // Retain the handle until reuse or reset so a fast placement can cancel the outgoing mesh.
         result.removed.forEach((cell, index) => {
-            this.hexTiles.get(cell)?.addComponent(SelfDestruct, {lifeTime: 0.2 + index * 0.1});
+            const lifeTime = REMOVAL_START_SECONDS + stagger * (index / last);
+            this.hexTiles.get(cell)?.addComponent(SelfDestruct, {lifeTime});
         });
     };
 

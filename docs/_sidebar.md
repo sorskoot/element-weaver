@@ -1,5 +1,5 @@
-- [GDD](GDD.md)
-- [Visual Design Guide](visual-design.md)
 - [Balance Comparison](balance-comparison.md)
+- [GDD](GDD.md)
 - [Project Analysis](project-analysis.md)
 - [README](README.md)
+- [Visual Design](visual-design.md)

@@ -73,7 +73,8 @@ export class GameFlowService {
 
     /** Plays today's challenge, which deals everyone the same dominoes. */
     public playDaily(): void {
-        this.setup.value = this.challengeService.getDaily();
+        this.challengeService.refresh();
+        this.setup.value = this.challengeService.daily.value;
         this.startOrShowGuide();
     }
 
@@ -157,8 +158,14 @@ export class GameFlowService {
         }
     }
 
+    /** Catches up with what may have changed while the player was away. */
+    public handleReturn(): void {
+        this.challengeService.refresh();
+        this.retrySaves();
+    }
+
     /** Repeats reads and saves that failed earlier. */
-    public retrySaves(): void {
+    private retrySaves(): void {
         this.settingsService.retry();
         this.layoutService.retry();
         this.recordsService.retry();

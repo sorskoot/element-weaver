@@ -4,7 +4,7 @@ Design and technical documentation for **Element Weaver**, a cozy VR tile-matchi
 
 ## Contents
 
-- [Game Design Document](GDD.md): the core concept, rules, scoring, UI, and planned architecture.
+- [Game Design Document](GDD.md): the core concept, rules, scoring, UI, architecture and current status.
 - [Visual Design Guide](visual-design.md): current tile artwork and proposed table, surroundings, UI and feedback.
 
 ## Viewing the docs locally

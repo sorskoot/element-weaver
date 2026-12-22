@@ -11,8 +11,9 @@ export class SoundscapePlayer {
     private ambienceGain?: GainNode;
     private track?: HTMLAudioElement;
     private trackIndex = 0;
-    private calls: AudioBuffer[] = [];
-    private ambienceRequested = false;
+    private readonly calls = new Map<string, AudioBuffer>();
+    private bedPlaying = false;
+    private ambienceLoading = false;
     private musicEnabled = false;
     private ambienceEnabled = false;
     private suspended = false;
@@ -39,6 +40,7 @@ export class SoundscapePlayer {
             if (this.musicEnabled && this.track?.paused && !this.track.ended) {
                 this.playTrack();
             }
+            void this.loadAmbience();
         }
         return this.context.state === 'running';
     }
@@ -143,41 +145,61 @@ export class SoundscapePlayer {
         if (!this.ambienceEnabled) {
             return;
         }
-        if (!this.ambienceRequested) {
-            this.ambienceRequested = true;
-            void this.loadAmbience(this.context, this.ambienceGain);
-        }
+        void this.loadAmbience();
         this.scheduleCall();
     }
 
-    private async loadAmbience(context: AudioContext, output: GainNode): Promise<void> {
-        const load = async (url: string): Promise<AudioBuffer | undefined> => {
-            try {
-                const response = await fetch(url);
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-                return await context.decodeAudioData(await response.arrayBuffer());
-            } catch (error) {
-                console.warn(`SoundscapePlayer: could not load ${url}`, error);
-                return undefined;
+    /** Downloads the parts that are still missing, so a failed download is tried again the next time. */
+    private async loadAmbience(): Promise<void> {
+        const {context, ambienceGain} = this;
+        if (!context || !ambienceGain || !this.ambienceEnabled || this.ambienceLoading) {
+            return;
+        }
+        this.ambienceLoading = true;
+        const {bed, calls} = this.soundscape.ambience;
+        const loadBed = async (): Promise<void> => {
+            const buffer = await this.loadBuffer(context, bed.url);
+            if (buffer) {
+                this.bedPlaying = true;
+                this.playBed(context, ambienceGain, buffer);
             }
         };
-        const {bed, calls} = this.soundscape.ambience;
-        const [bedBuffer, ...callBuffers] = await Promise.all([bed.url, ...calls.urls].map(load));
-        this.calls = callBuffers.filter((buffer) => buffer !== undefined);
-        if (bedBuffer) {
-            const source = context.createBufferSource();
-            const gain = context.createGain();
-            source.buffer = bedBuffer;
-            source.loop = true;
-            source.loopStart = bed.loopStart;
-            source.loopEnd = bed.loopEnd;
-            gain.gain.setValueAtTime(0, context.currentTime);
-            gain.gain.linearRampToValueAtTime(bed.volume, context.currentTime + FADE_SECONDS);
-            source.connect(gain).connect(output);
-            source.start(0, bed.loopStart);
+        const loadCall = async (url: string): Promise<void> => {
+            const buffer = await this.loadBuffer(context, url);
+            if (buffer) {
+                this.calls.set(url, buffer);
+            }
+        };
+        const missingCalls = calls.urls.filter((url) => !this.calls.has(url));
+        await Promise.all([...(this.bedPlaying ? [] : [loadBed()]), ...missingCalls.map(loadCall)]);
+        this.ambienceLoading = false;
+    }
+
+    private async loadBuffer(context: AudioContext, url: string): Promise<AudioBuffer | undefined> {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            return await context.decodeAudioData(await response.arrayBuffer());
+        } catch (error) {
+            console.warn(`SoundscapePlayer: could not load ${url}`, error);
+            return undefined;
         }
+    }
+
+    private playBed(context: AudioContext, output: GainNode, buffer: AudioBuffer): void {
+        const {bed} = this.soundscape.ambience;
+        const source = context.createBufferSource();
+        const gain = context.createGain();
+        source.buffer = buffer;
+        source.loop = true;
+        source.loopStart = bed.loopStart;
+        source.loopEnd = bed.loopEnd;
+        gain.gain.setValueAtTime(0, context.currentTime);
+        gain.gain.linearRampToValueAtTime(bed.volume, context.currentTime + FADE_SECONDS);
+        source.connect(gain).connect(output);
+        source.start(0, bed.loopStart);
     }
 
     private scheduleCall(): void {
@@ -189,14 +211,15 @@ export class SoundscapePlayer {
     }
 
     private playCall(): void {
-        if (!this.calls.length || !this.context || !this.ambienceGain || this.context.state !== 'running') {
+        const calls = [...this.calls.values()];
+        if (!calls.length || !this.context || !this.ambienceGain || this.context.state !== 'running') {
             return;
         }
         const {minVolume, maxVolume} = this.soundscape.ambience.calls;
         const source = this.context.createBufferSource();
         const gain = this.context.createGain();
         const panner = this.context.createStereoPanner();
-        source.buffer = this.calls[Math.floor(Math.random() * this.calls.length)];
+        source.buffer = calls[Math.floor(Math.random() * calls.length)];
         source.playbackRate.value = randomBetween(0.92, 1.06);
         gain.gain.value = randomBetween(minVolume, maxVolume);
         panner.pan.value = randomBetween(-0.8, 0.8);

@@ -155,6 +155,13 @@ Nunito, already paired on the docs site, are good references. Use medium or bold
 digit widths so the score does not shift as it grows. Use dark ink on pale surfaces and ivory on deep teal.
 Aim for at least 4.5:1 text contrast and check the rendered result under scene lighting.
 
+### Garden Weaver logo
+
+![Garden Weaver in stacked lettering beside overlapping Mushroom and Leaf tiles](assets/garden-weaver.svg)
+
+The **Garden Pair** logo uses Fredoka SemiBold in dark ink on warm paper. Keep the tiles and lettering together
+and scale them as a unit. Use this artwork in place of the earlier title shown in the menu painting below.
+
 ## UI design guide
 
 **Make the menus feel like a scorekeeper's board that came in the puzzle box.** The oak frame stays in place
@@ -173,8 +180,7 @@ horizontal bands. As a starting proportion, give the title a quarter of the usab
 the utility row the remaining quarter. Adjust for legibility at the table rather than matching the image pixel for
 pixel.
 
-- **Title:** stack “Element” over “Weaver” in rounded, dark lettering. Overlap a Mushroom and Leaf counter beside
-  the wordmark. Keep the sprigs small and flat. The title counters are decoration, not selectable pieces.
+- **Title:** center the Garden Weaver logo in the top band. The Mushroom and Leaf tiles are decorative, not selectable.
 - **Left column:** center the layout thumbnail between two round oak arrow buttons. Build it from the same cells
   as the board, including stones. Cozy Grove must show 37 spaces in rows of 4, 5, 6, 7, 6, 5 and 4, even where
   the painted example differs. Under it, show the name, difficulty where applicable, playable count and best.

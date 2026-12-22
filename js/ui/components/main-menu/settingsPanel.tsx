@@ -8,7 +8,9 @@ import {MenuButton} from '../menuButton.tsx';
 
 const OPTIONS: readonly {key: keyof Settings; label: string}[] = [
     {key: 'reducedMotion', label: 'Reduced motion'},
-    {key: 'sound', label: 'Sound'},
+    {key: 'sound', label: 'Sound effects'},
+    {key: 'music', label: 'Music'},
+    {key: 'ambience', label: 'Garden sounds'},
     {key: 'leftHandedRotation', label: 'VR: turn with left stick'},
     {key: 'standingTable', label: 'VR: standing table height'},
     {key: 'haptics', label: 'VR: vibration'},

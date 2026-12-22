@@ -40,6 +40,8 @@ const settingsService = new SettingsService(openStorage, {
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     standingTable: false,
     sound: true,
+    music: true,
+    ambience: true,
     haptics: true,
     guideSeen: false,
 });

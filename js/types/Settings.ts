@@ -5,7 +5,11 @@ export interface Settings {
     readonly reducedMotion: boolean;
     /** Raise the table for standing play. It is at seated height otherwise. */
     readonly standingTable: boolean;
+    /** Short cues for placements, matches and a cleared board. */
     readonly sound: boolean;
+    readonly music: boolean;
+    /** Breeze and birdsong. */
+    readonly ambience: boolean;
     readonly haptics: boolean;
     readonly guideSeen: boolean;
 }

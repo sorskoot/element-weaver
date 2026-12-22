@@ -192,7 +192,9 @@ Selecting the Next tray turns the current domino one step. This gives touch and 
 Settings are saved in the browser:
 
 - Reduced motion: steady previews and no drop when a domino lands. It follows the system preference until changed.
-- Sound: a knock for a placement, rising notes for a match and a chord for a cleared board.
+- Sound effects: a knock for a placement, rising notes for a match and a chord for a cleared board.
+- Music: two quiet tracks, piano and ambient, with a pause between them.
+- Garden sounds: a soft breeze with occasional birdsong. Sources are in `static/audio/CREDITS.md`.
 - VR only: turn with the left stick, standing table height (30 cm higher; the default suits seated play) and vibration.
 
 ## User Interface

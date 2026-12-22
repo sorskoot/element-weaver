@@ -1735,6 +1735,9 @@
                     "type": "move-feedback"
                 },
                 {
+                    "type": "garden-soundscape"
+                },
+                {
                     "type": "input-helper",
                     "input-helper": {
                         "rightControllerObject": "129",

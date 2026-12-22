@@ -34,7 +34,10 @@
             "parent": "205",
             "components": [
                 {
-                    "type": "view"
+                    "type": "view",
+                    "view": {
+                        "fov": 84.0
+                    }
                 },
                 {
                     "type": "cursor",
@@ -61,15 +64,15 @@
                 }
             ],
             "translation": [
-                -0.0,
-                0.5814604,
-                0.0760746
+                0.0,
+                0.1,
+                0.772
             ],
             "rotation": [
-                -0.4999999,
+                -0.2419219,
                 0.0,
-                -4.310341594759848e-8,
-                0.8660253
+                0.0,
+                0.9702957
             ],
             "scaling": [
                 1.0,
@@ -145,9 +148,14 @@
                 {
                     "type": "light",
                     "light": {
-                        "intensity": 3.0,
+                        "intensity": 5.0,
                         "type": "sun",
-                        "shadows": false
+                        "shadows": false,
+                        "color": [
+                            1.0,
+                            0.93,
+                            0.8
+                        ]
                     }
                 }
             ],
@@ -157,10 +165,10 @@
                 -1.6599016
             ],
             "rotation": [
-                0.3505288,
-                0.5148388,
-                -0.3505288,
-                0.6994282
+                -0.4776605,
+                -0.3674311,
+                0.0,
+                0.7980191
             ],
             "scaling": [
                 0.9999992,
@@ -174,14 +182,19 @@
                 {
                     "type": "light",
                     "light": {
-                        "intensity": 3.3329999
+                        "intensity": 7.0,
+                        "color": [
+                            1.0,
+                            0.9499999,
+                            0.86
+                        ]
                     }
                 }
             ],
             "translation": [
-                -1.0,
-                3.0,
-                -1.0
+                0.4,
+                2.9,
+                2.2999999
             ],
             "rotation": [
                 0.0,
@@ -1580,7 +1593,10 @@
             "name": "Prefabs",
             "components": [
                 {
-                    "type": "tile-prefabs"
+                    "type": "tile-prefabs",
+                    "tile-prefabs": {
+                        "shadowMaterial": "221"
+                    }
                 }
             ]
         },
@@ -1640,9 +1656,9 @@
                 1.0
             ],
             "scaling": [
-                6.6666667,
-                6.6666667,
-                6.6666667
+                6.6666665,
+                6.6666665,
+                6.6666665
             ]
         },
         "236": {
@@ -1673,7 +1689,7 @@
             ],
             "translation": [
                 -1.0,
-                0.0099998,
+                0.0099997,
                 -1.0
             ]
         },
@@ -1810,12 +1826,12 @@
             "parent": "244",
             "translation": [
                 4.94,
-                0.0933333,
+                0.0933332,
                 4.94
             ],
             "rotation": [
                 0.0,
-                0.0089999,
+                0.0089998,
                 0.0,
                 0.9999595
             ],
@@ -1829,6 +1845,91 @@
                     "type": "tile-preview-next",
                     "tile-preview-next": {
                         "tilePrefabsObject": "208"
+                    }
+                }
+            ]
+        },
+        "248": {
+            "link": {
+                "name": "GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Garden Shelter"
+        },
+        "249": {
+            "link": {
+                "name": "GardenBackdrop",
+                "file": "models\\garden-backdrop.glb"
+            },
+            "name": "Garden Backdrop"
+        },
+        "250": {
+            "link": {
+                "name": "Shelter<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Shelter",
+            "parent": "248"
+        },
+        "251": {
+            "link": {
+                "name": "Ground<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Ground",
+            "parent": "248"
+        },
+        "252": {
+            "link": {
+                "name": "Planting left<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Planting left",
+            "parent": "248"
+        },
+        "253": {
+            "link": {
+                "name": "Planting right<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Planting right",
+            "parent": "248"
+        },
+        "254": {
+            "link": {
+                "name": "Planting behind<GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "name": "Planting behind",
+            "parent": "248"
+        },
+        "255": {
+            "name": "Next Label",
+            "parent": "244",
+            "translation": [
+                4.92,
+                0.262,
+                3.873
+            ],
+            "rotation": [
+                -0.7070782,
+                0.0063639,
+                0.0063639,
+                0.7070782
+            ],
+            "scaling": [
+                1.6,
+                1.6,
+                1.6
+            ],
+            "components": [
+                {
+                    "type": "text",
+                    "text": {
+                        "text": "Next",
+                        "alignment": "center",
+                        "verticalAlignment": "middle",
+                        "material": "222"
                     }
                 }
             ]
@@ -2017,6 +2118,48 @@
                 "name": "mesh_0",
                 "file": "assets\\models\\tile_empty.fbx"
             }
+        },
+        "216": {
+            "link": {
+                "name": "GardenWorktable",
+                "file": "models\\garden-worktable.glb"
+            }
+        },
+        "217": {
+            "link": {
+                "name": "Shelter",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "218": {
+            "link": {
+                "name": "Ground",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "219": {
+            "link": {
+                "name": "Planting left",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "220": {
+            "link": {
+                "name": "Planting right",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "221": {
+            "link": {
+                "name": "Planting behind",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "222": {
+            "link": {
+                "name": "Backdrop",
+                "file": "models\\garden-backdrop.glb"
+            }
         }
     },
     "textures": {
@@ -2042,6 +2185,24 @@
             "link": {
                 "name": "texture_1",
                 "file": "models\\oculus-touch-v2-right.glb"
+            }
+        },
+        "88": {
+            "link": {
+                "name": "texture_0",
+                "file": "models\\garden-worktable.glb"
+            }
+        },
+        "89": {
+            "link": {
+                "name": "texture_0",
+                "file": "models\\garden-shelter.glb"
+            }
+        },
+        "90": {
+            "link": {
+                "name": "texture_0",
+                "file": "models\\garden-backdrop.glb"
             }
         }
     },
@@ -2085,6 +2246,27 @@
                 256,
                 256
             ]
+        },
+        "86": {
+            "link": {
+                "name": "GardenWorktable",
+                "file": "models\\garden-worktable.glb"
+            },
+            "compression": "uastc"
+        },
+        "87": {
+            "link": {
+                "name": "GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "compression": "uastc"
+        },
+        "88": {
+            "link": {
+                "name": "GardenBackdrop",
+                "file": "models\\garden-backdrop.glb"
+            },
+            "compression": "uastc"
         }
     },
     "materials": {
@@ -2387,12 +2569,59 @@
             "name": "Sky",
             "pipeline": "229",
             "Sky": {
+                "colorStop0": [
+                    0.9599999,
+                    0.93,
+                    0.8399999,
+                    1.0
+                ],
                 "colorStop1": [
-                    0.1921568,
-                    0.1921568,
-                    0.1921568,
+                    0.5199999,
+                    0.5799999,
+                    0.55,
                     1.0
                 ]
+            }
+        },
+        "218": {
+            "link": {
+                "name": "GardenShelter",
+                "file": "models\\garden-shelter.glb"
+            },
+            "pipeline": "253"
+        },
+        "219": {
+            "link": {
+                "name": "GardenBackdrop",
+                "file": "models\\garden-backdrop.glb"
+            },
+            "pipeline": "35"
+        },
+        "220": {
+            "link": {
+                "name": "GardenWorktable",
+                "file": "models\\garden-worktable.glb"
+            },
+            "pipeline": "35"
+        },
+        "221": {
+            "name": "Tile Shadow",
+            "pipeline": "254"
+        },
+        "222": {
+            "link": {
+                "name": "DefaultFontMaterial",
+                "file": "default"
+            },
+            "name": "Label Ink",
+            "Text": {
+                "color": [
+                    0.2235,
+                    0.2039,
+                    0.3412,
+                    1.0
+                ],
+                "font": "231"
             }
         }
     },
@@ -2797,6 +3026,28 @@
             "name": "Physical Alpha",
             "blending": true,
             "castShadows": false
+        },
+        "253": {
+            "link": {
+                "name": "Flat Opaque Textured",
+                "file": "default"
+            },
+            "features": {
+                "VERTEX_COLORS": true
+            },
+            "name": "Flat Baked"
+        },
+        "254": {
+            "link": {
+                "name": "Flat Opaque",
+                "file": "default"
+            },
+            "features": {
+                "VERTEX_COLORS": true
+            },
+            "name": "Flat Shadow",
+            "blending": true,
+            "castShadows": false
         }
     },
     "files": {
@@ -2866,6 +3117,16 @@
         },
         "262": {
             "fileName": "models/garden-worktable.glb",
+            "importerName": "",
+            "colorSpace": "srgb"
+        },
+        "263": {
+            "fileName": "models/garden-shelter.glb",
+            "importerName": "",
+            "colorSpace": "srgb"
+        },
+        "264": {
+            "fileName": "models/garden-backdrop.glb",
             "importerName": "",
             "colorSpace": "srgb"
         }

@@ -4,7 +4,7 @@
 open spaces and possible matches second, and the garden when they look up. Give the tiles the richest color, the
 sharpest outlines and the smallest details. Let everything else get quieter with distance from the board.
 
-The first section describes the current game. The rest proposes a direction for Cozy Grove, not a list of finished
+The first section describes the current game. The rest is the direction it follows, not a list of finished
 assets. See the [game design document](GDD.md) for rules and interaction requirements.
 
 ## What the game looks like today
@@ -28,14 +28,40 @@ crosshatched cap, the mushroom's cream spots and the raindrop's curved reflectio
 The face color is a second clue, never the matching rule. Berry and strawberry both sit on reddish wood, but one
 is a cluster of purple circles and the other is a single pointed fruit.
 
-The current table is a plain gray slab against a light background. Cozy Grove has 37 pale cyan cell markers. A
-legal pair floats over the board; the smaller next pair sits at the near-right corner. The score and multiplier
+The worktable stands under an open shelter that looks out over a stone path, ferns and shrubs to a hazy forest. A
+legal pair floats over the board above two gold outlines; the smaller next pair sits in the near-right tray. The score and multiplier
 occupy the far-left corner. Play and results use the center of the same world-space surface.
 
 **Asset references:** `js/config/TileDefinitions.ts` lists the playable types. `Tiles.wlp` pairs the wooden mesh
 in `assets/models/tile_wood.fbx` with `*_icon_*` face maps and `*_clean_*` side maps in `assets/textures`.
 Each set includes base color, normal and packed occlusion/roughness/metallic maps. Rock is separate from the
 15 playable types. The reference sheet uses only the playable face maps.
+
+### How the garden is built
+
+All light on the garden and table is baked in Blender, so the headset draws them unlit, without shadows or
+transparency. Only the counters use real-time light. They bring their own soft contact shadow.
+
+| Model | Contents | Material |
+| --- | --- | --- |
+| `models/garden-worktable.glb` | Table, felt, tray and score plaque | 4096 px baked texture |
+| `models/garden-shelter.glb` | Shelter, bench, path, rocks and planting to about 10 m | 4096 px baked atlas; leaves use vertex colors |
+| `models/garden-backdrop.glb` | Everything farther away, painted on a dome | 4096 x 1024 px panorama |
+
+To change the garden, edit `art/garden/build_garden.py`, or edit `art/garden-environment.blend` directly and skip the
+first command. Running the first command overwrites that file. Then rebuild the models:
+
+```powershell
+blender --background --factory-startup --python art/garden/build_garden.py
+blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- panorama
+blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- solids
+blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- foliage
+blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- table
+blender -b art/garden-environment.blend -P art/garden/bake_garden.py -- export
+```
+
+Add `0.25` after a stage name for a fast draft. The bake expects an NVIDIA GPU with OptiX. Colors and haze are set
+in `art/garden/grade.py`. The table itself still comes from `art/garden-worktable.blend`.
 
 ## Proposed direction: the garden worktable
 

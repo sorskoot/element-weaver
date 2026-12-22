@@ -46,20 +46,23 @@ const CROSS: Bar[] = [
 ];
 
 type Status = PlacementTarget['status'];
+/** `landing` marks both cells of a legal move. */
+type Shape = Status | 'landing';
 
 const OBSTRUCTED = [...createRim(0.4), ...CROSS];
 
-/** Heights sit just above the surface being marked: felt, a tile (0.8 high) or a flattened stone. */
-const SHAPES: Record<Status, {readonly bars: readonly Bar[]; readonly height: number}> = {
+/** Heights sit just above the surface being marked: felt, a tile (0.4 high) or a flattened stone. */
+const SHAPES: Record<Shape, {readonly bars: readonly Bar[]; readonly height: number}> = {
     free: {bars: createRim(0), height: 0.06},
-    taken: {bars: OBSTRUCTED, height: 0.86},
+    landing: {bars: createRim(0), height: 0.06},
+    taken: {bars: OBSTRUCTED, height: 0.46},
     blocked: {bars: OBSTRUCTED, height: 0.34},
     // Beyond the edge only the cross is drawn, so it never looks like an extra space.
     outside: {bars: CROSS, height: 0.12},
 };
 
 /**
- * Explains why the current domino does not fit: a cross and broken rim on each obstructed half and a closed rim on a
+ * Traces the landing cells of a legal move in gold, and explains why a domino does not fit: a cross and broken rim on each obstructed half and a closed rim on a
  * half that would fit. The shapes carry the meaning, so it works without color, sound or a mouse pointer.
  */
 export class PlacementCue extends Component {
@@ -69,7 +72,7 @@ export class PlacementCue extends Component {
     declare public material: Material;
 
     /** One object per shape for each half of the domino. */
-    private halves: Record<Status, Object3D>[] = [];
+    private halves: Record<Shape, Object3D>[] = [];
     private unsubscribeHover?: () => void;
 
     private get gameplay(): GamePlayService {
@@ -82,6 +85,8 @@ export class PlacementCue extends Component {
         }
         const light = this.createMaterial([0.98, 0.96, 0.92, 1]);
         const dark = this.createMaterial([0.22, 0.2, 0.34, 1]);
+        const gold = this.createMaterial([1, 0.93, 0.6, 1]);
+        const amber = this.createMaterial([0.86, 0.66, 0.26, 1]);
         const shapes = Object.entries(SHAPES).map(([name, {bars}]) => ({
             name,
             front: this.createMesh(bars, 0, 0.02),
@@ -90,8 +95,9 @@ export class PlacementCue extends Component {
         this.halves = [0, 1].map(() => {
             const objects = shapes.map(({name, front, back}) => {
                 const object = this.engine.scene.addObject(this.object);
-                object.addComponent(MeshComponent, {mesh: back, material: dark});
-                object.addComponent(MeshComponent, {mesh: front, material: light});
+                const legal = name === 'landing';
+                object.addComponent(MeshComponent, {mesh: back, material: legal ? amber : dark});
+                object.addComponent(MeshComponent, {mesh: front, material: legal ? gold : light});
                 return [name, object];
             });
             return Object.fromEntries(objects);
@@ -125,13 +131,15 @@ export class PlacementCue extends Component {
         this.hide();
         const anchor = serviceLocator.get(TileInteractionService).currentHoveredTile.value;
         const targets = anchor && this.gameplay.getTargets(anchor.id);
-        if (!anchor || !targets || targets.every(({status}) => status === 'free')) {
+        if (!anchor || !targets) {
             return;
         }
+        const legal = targets.every(({status}) => status === 'free');
         targets.forEach(({cell, status}, index) => {
             const {x, y} = this.getPosition(anchor, cell, status === 'outside');
-            const object = this.halves[index][status];
-            object.setPositionLocal([x, SHAPES[status].height, y]);
+            const shape = legal ? 'landing' : status;
+            const object = this.halves[index][shape];
+            object.setPositionLocal([x, SHAPES[shape].height, y]);
             object.setScalingLocal([1, 1, 1]);
         });
     };

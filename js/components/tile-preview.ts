@@ -15,6 +15,8 @@ export class TilePreview extends Component {
     declare public tilePrefabsObject: Object3D;
     declare private tilePrefabs: TilePrefabs;
     private tiles: Object3D[] = [];
+    /** Stay on the felt while the tiles hover, so the landing cells stay clear. */
+    private shadows: Object3D[] = [];
     private readonly positions = [vec3.create(), vec3.create()];
     private visible = false;
     private elapsed = 0;
@@ -60,12 +62,13 @@ export class TilePreview extends Component {
     }
 
     private clear = (): void => {
-        for (const tile of this.tiles) {
-            if (!tile.isDestroyed) {
-                tile.destroy();
+        for (const object of [...this.tiles, ...this.shadows]) {
+            if (!object.isDestroyed) {
+                object.destroy();
             }
         }
         this.tiles = [];
+        this.shadows = [];
         this.visible = false;
         this.engine.canvas.style.cursor = 'default';
     };
@@ -77,8 +80,9 @@ export class TilePreview extends Component {
         }
         const piece = queue.current;
         this.tiles = [piece.first, piece.second].map((kind) =>
-            this.tilePrefabs.spawnTile(kind, this.object, piece.direction)
+            this.tilePrefabs.spawnTile(kind, this.object, piece.direction, false)
         );
+        this.shadows = this.tiles.map(() => this.tilePrefabs.spawnShadow(this.object));
         this.refresh();
     };
 
@@ -95,11 +99,14 @@ export class TilePreview extends Component {
         this.visible = !!pair;
         this.engine.canvas.style.cursor = pair ? 'none' : anchor ? 'not-allowed' : 'default';
         this.tiles.forEach((tile, index) => {
+            const shadow = this.shadows[index];
             tile.setScalingLocal(pair ? [1, 1, 1] : [0, 0, 0]);
+            shadow.setScalingLocal(pair ? [1, 1, 1] : [0, 0, 0]);
             if (pair) {
                 const pos = pair[index].to2D();
                 vec3.set(this.positions[index], pos.x, 0.25, pos.y);
                 tile.setPositionLocal(this.positions[index]);
+                shadow.setPositionLocal([pos.x, shadow.getPositionLocal()[1], pos.y]);
             }
         });
     };

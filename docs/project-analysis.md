@@ -1,294 +1,235 @@
 # Element Weaver: gameplay and technical review
 
-Reviewed 21 December 2026 at `a79d63e` against the [game design document](GDD.md) (GDD).
+**22 December 2026 | `b57f54b` | Standard rules, scoring version 1**
 
-**Finish one complete Endless run on Cozy Grove before expanding the layout menu.** The board accepts dominoes and
-clears connected groups, but players cannot earn points, finish a run or start another through the UI. There is also
-an edge placement that throws instead of rejecting the move. More layouts would multiply these problems, especially
-on boards with holes.
+**The core game is playable. Protect saved progress next.** The blockers from the 21 December review are resolved:
+players can place and score dominoes, finish a run and replay it. All five layouts, the editor, Daily Challenge,
+local records, pause, the garden and its soundscape are now implemented. The most consequential remaining issue is
+that a failed storage read can lead to a successful write that replaces existing scores or layouts.
 
-This changes the order proposed in the GDD, not the intended scope. Keep the fixed board, type-based matching, no
-gravity and no cascades. The most useful next milestone is a scored game that ends correctly and can be replayed
-without reloading the page.
+**VR playtest:** on 22 December the player reported that the game was good to play and looked good in VR.
+Keep the current table, garden and interaction style as the baseline. This is positive evidence for the overall
+experience, not a reason to assume every controller combination, accessibility setting or performance target passed.
 
-## Evidence and boundaries
+## What changed and what was checked
 
-- **Observed** means exercised in memory using the TypeScript services, not a simulated description of their behavior.
-  I bundled the services with esbuild and used Node 24.22.2, controlled pieces for board scenarios, and the installed
-  random generator for the distribution check. The project type-check passed with `tsc --noEmit`.
-- **Source finding** means the behavior follows from the code or serialized scene. **Runtime risk** means the path
-  exists but its frequency or visible effect still needs a browser or headset check. I did not package or play the
-  game in Wonderland Editor. No frame-rate, comfort or visual-quality measurements are implied.
-- The review covers `js`, the two `.wlp` projects, configuration, dependency behavior and the [backlog](../todo).
-  Generated outputs were excluded. The GDD and active game code take precedence over older elemental-card terminology.
+This review compares the current source and scenes with the [game design document](GDD.md), the
+[visual design guide](visual-design.md) and the previous review at `a79d63e`. The checks below ran in memory
+against the current TypeScript services with temporary storage, not the player's browser data. `npm run typecheck`
+passed. No fresh browser packaging, headset session or frame-time measurement was performed for this review.
 
-**Keep what works.** The empty board has 37 playable cells and 24 blocked border placeholders. Separate placeholder
-and occupancy grids let cleared cells become available again. The iterative search starts at the two placed halves,
-which is sufficient because only those cells can create new connections. Equal halves are adjacent and need only one
-search. All 15 nature prefab names resolve in `Tiles.wlp`. The HUD and its signal subscriptions already exist.
+### Gameplay results
 
-## Fixes for the next playable build
+For each layout, start a fresh sequence with seed `review-2026-12-22`. Take the first legal anchor in board order
+at the current orientation. If none fits, rotate clockwise and try again. Stop when the queue ends. This is a
+repeatable check for stalled turns and end conditions, **not a comparison of difficulty**.
 
-### 1. Reject off-board input safely and make the preview tell the truth
+| Layout | Playable cells | Legal moves made | Final score | Ended normally |
+| --- | ---: | ---: | ---: | --- |
+| Cozy Grove | 37 | 17 | 170 | Yes |
+| Stream Path | 30 | 14 | 200 | Yes |
+| Garden Patch | 25 | 11 | 110 | Yes |
+| Stone Circle | 19 | 10 | 160 | Yes |
+| Winding Path | 26 | 11 | 110 | Yes |
 
-**Observed failure.** On an empty board, point direction 1 from cube cell `(3,-3,0)` toward `(4,-4,0)`.
-`getTilePositions` returns two positions, but `placeTile` rejects the pair. Start instead on `(4,-4,0)` facing
-`(5,-5,0)` and placement throws while reading `id` from an undefined placeholder.
+- **Placement:** on the five empty boards, all 1,110 cell and direction combinations agreed between `getTargets`
+  and `getPlacement`. The 560 legal combinations also agreed on the exact two cells. This includes checking
+  blocked anchors at service level; it does not measure the accuracy of a physical ray.
+- **Scoring:** the original Leaf/Berry example now clears both triples in one move for **480 points**: 10 for
+  placement, 120 for six tiles, 50 for the second group and 300 for clearing the board. The run continues.
+- **Dealing:** the current seeded dealer produced 24,025 doubles in 100,000 draws with the same review seed,
+  consistent with the 24% target. The previous sample used a different generator.
+- **Daily and pause:** two runs of the 22 December UTC challenge produced the same Garden Patch moves and score
+  (10 moves, 100 points). Paused placement and rotation left the score and queue unchanged. Resume allowed
+  rotation, Restart restored the daily opening pair and Quit returned to the menu without recording a result.
 
-In [GamePlayService](../js/services/GamePlayService.ts), `canPlace` checks both halves even if the first is blocked.
-It assumes every unoccupied position has a placeholder. The outer ring violates this assumption when facing outward.
-[HexGrid](../js/components/hex-grid.ts) hides blocked meshes only. The `Placeholder` object in `Tiles.wlp` also has
-PhysX, cursor-target and tile-interaction components. Both desktop and XR cursors use PhysX. Invisible targets are
-therefore a plausible input route; the exception was reproduced at service level, not via a headset.
+### What to preserve
 
-**Change:** give gameplay one non-mutating placement query returning the two coordinates, validity and reason
-(`outside`, `blocked`, `occupied`). Check existence before accessing IDs. Use it for hover, rotation, click and the
-legal-move scan. Recheck at commit time. Disable interaction on decorative border cells; do not rely on hiding meshes.
-For in-board obstacles, show a distinct blocked surface. Use an outline or symbol as well as color for invalid moves.
+[GamePlayService](../js/services/GamePlayService.ts) resolves both halves before publishing one completed move.
+The scene can rebuild from a board snapshot. [GameFlowService](../js/services/GameFlowService.ts)
+records a finished run before the results delay and retains its setup for Replay. Keep these boundaries. In
+particular, do not move scoring into visual callbacks or regenerate a finished Daily from the current clock.
 
-**Accept when:** try both halves against an occupied cell, a hole and the perimeter in all six directions. No invalid
-attempt changes the board, score, streak or queue. Each valid preview identifies exactly the two cells committed.
+The table, shelter and backdrop now use baked lighting, repeating surface detail and soft counter shadows.
+The scene registers music and garden ambience, and all nine configured MP3s are present. Use the
+[garden asset notes](visual-design.md#how-the-garden-is-built) when changing textures or draw order. The current
+visuals have positive headset feedback; prioritize specific readability and performance checks over a redesign.
 
-### 2. Resolve the whole move before scoring or notifying observers
+## Fixes, in priority order
 
-**Observed failure.** Seed leaves at `(-2,2,0)` and `(-1,1,0)`, berries at `(2,-2,0)` and `(3,-3,0)`. Place
-leaf then berry from the origin in direction 1. Both triples disappear, but the first removal callback sees three
-tiles remaining and the second sees zero. The HUD's underlying values remain **score 0, multiplier 1**.
+### 1. High: a failed read can overwrite saved progress
 
-[GamePlayService](../js/services/GamePlayService.ts) calls `handleMatch` before searching the second type. This
-does not lose the second group under the current rules, but observers see a partially resolved turn. The injected
-[ScoreService](../js/services/ScoreService.ts) is never called, even for reset. Its dormant formula uses 10 points
-per matched tile and a `spirit` flag. [StandardGameRules](../js/config/StandardGameRules.ts) instead specifies
-10 per placement, 20 per matched tile, a large-group threshold of five, a 50-point bonus rate and 300 for a clear.
-The [HUD](../js/ui/components/hud/useHudViewModel.ts) is reading the right signals; changing the view won't fix this.
+**Reproduced with a storage adapter that throws on read and later permits writes.** This is different from
+permanently unavailable storage, where the existing in-memory fallback is useful.
 
-**Change:** collect all qualifying groups against the same post-placement board, using the configured `matchSize`
-instead of literal `3`. Remove their union, evaluate the clear, score once and publish one completed move. Adapt the
-existing [PlacementResult](../js/types/DominoPiece.ts) rather than reconstructing groups from renderer events.
-Include the placed types and positions so instantly removed pieces can still animate. Reset score and streak on start.
+| Starting data | Action | Observed result |
+| --- | --- | --- |
+| Best of 500 | Fail the read when submitting 100; allow the write | Only 100 remains, marked saved and a new best |
+| Two layouts | Fail the startup read, restore access, save a third | Only the new layout remains, marked saved |
 
-**Decide before tuning:** does the large bonus apply to every tile in a qualifying group or only tiles from the fifth
-onward? Does the multiplier apply to placement and clear bonuses? Do consecutive scoring turns advance it? Under the
-current rules two groups always mean two types, so rewarding both independently always stacks those bonuses.
-Document that choice explicitly. Do not call the old score method once per group: it would increase the multiplier
-between two halves of the same move.
+[RecordsService](../js/services/RecordsService.ts) and [CustomLayoutStore](../js/services/CustomLayoutStore.ts)
+return an empty list on failure. Callers cannot tell a missing key from an unreadable one. The next save replaces
+the entire key. [SettingsService](../js/services/SettingsService.ts) has a similar default-then-write pattern.
 
-**Accept when:** at starting multiplier, the two triples above give 10 placement + 120 matched + 300 clear = 430
-before any new multi-group bonus. They do not qualify as one group of six. Swapping resolution order changes nothing.
-Also check a double joining two existing clusters, a five-tile group, a legal miss, an invalid click and a restart.
+**Fix:** distinguish missing, loaded and unreadable data. Keep new changes in memory while the stored value is
+unknown. Retry the read before replacing it. Merge pending results once using the existing tie rule; reconcile
+layouts by design without silently discarding any when the five-slot limit is reached. Preserve malformed data
+until the player explicitly chooses recovery or reset. Show a session-only notice without blocking play.
 
-### 3. End a run when no adjacent free pair remains
+**Acceptance:** after recovery and reload, 500 still ranks ahead of 100, all three distinct layouts survive
+and repeated retries do not duplicate a score. If storage stays unavailable, Replay still works and the UI
+does not claim persistence. Keep the existing behavior for a genuinely new player with no stored keys.
 
-**Observed failure.** Starting empty, cycle through `NATURE_TILES` in order, two entries per domino. Start each at
-direction 1, take the first free placeholder in model order with a free playable neighbor, and advance the direction
-by one modulo six until placement succeeds. After 17 legal moves only `(3,-2,-1)`, `(2,-3,1)` and `(-1,3,-2)`
-remain free. None touch. The state is still `playing`. A separate one-free-cell case also stayed in play.
+### 2. Medium: saving a duplicate edit silently removes a layout
 
-[GameFlowService](../js/services/GameFlowService.ts) declares `GameOver` but only transitions from Menu to Playing.
-[Root UI](../js/ui/root-ui.tsx) renders only those two states and enables its collider only in Menu. Simply assigning
-`GameOver` would hide the UI rather than present a way out.
+**Reproduced.** Save an open board as My Grove 1 and a board with one stone as My Grove 2. Edit My Grove 1 to
+match My Grove 2 and save. Only My Grove 2 remains. This does not erase the old score key, but the original
+design is no longer available in the picker.
 
-**Change:** after all removals, scan playable empty anchors and their six neighbors using the placement query.
-At most 222 directed checks are needed on Cozy Grove. Type and current orientation do not constrain placement because
-every piece rotates freely. Check once at layout creation too. Let gameplay report the result and flow own the
-transition. Freeze board input immediately, show final score, layout, Replay and Menu, and enable the results collider.
-Hide previews, clear hover and cancel any pending end delay on restart. Do not draw another piece for a finished run.
+[LayoutService.saveCustom](../js/services/LayoutService.ts) removes the edited entry before checking for a duplicate.
+When a match exists, it saves the shorter list. The [editor](../js/ui/components/layout-editor/layoutEditor.tsx)
+then closes without explaining the merge. Delete also acts immediately.
 
-**Accept when:** isolated holes end the game; one adjacent pair keeps it alive even if rotation is needed. A move
-that fills the last pair but clears a group continues. Replay starts a clean board with fresh previews and one active
-set of input handlers. Menu and results accept clicks; the display-only HUD never intercepts board rays.
+**Fix:** distinguish creating an existing design from replacing one. For a duplicate edit, show which saved
+layout matches and let the player cancel or explicitly merge. Offer confirmation or undo for Delete. Show a
+failed-save notice even after deletion selects a built-in layout; the current warning requires a custom selection.
 
-### 4. Make rotation and preview state consistent
+**Acceptance:** Cancel preserves both designs and their scores. An intentional merge selects the surviving
+design. An unchanged edit consumes no extra slot. A failed delete is visibly session-only.
 
-**Source findings.** [InputHelper](../js/components/input-helper.ts) sends Space to the clockwise operation, which
-decrements the direction. In [HexagonTile](../js/classes/HexagonTile.ts), direction 1 is right and direction 0 is
-upper-right when viewed from above with negative Z up. Space therefore moves the second half counterclockwise.
-[EWUtils](../js/utils/EWUtils.ts) also maps direction to mesh yaw. Check the offset and art together, not just method
-names.
+### 3. Medium: unrelated settings freeze the system's reduced-motion preference
 
-[TilePreview](../js/components/tile-preview.ts) creates new halves at zero scale. Only hover restores their scale.
-Rotation without hover changes the piece but not mesh yaw; re-entering hover updates positions only. After placement,
-the interaction service toggles a signal the preview does not consume. With a stationary ray and no new hover event,
-the replacement can stay hidden. [TilePreviewNext](../js/components/tile-preview-next.ts) always uses direction 0
-geometry even though the queued direction is random.
+**Reproduced.** Start with system reduced motion off, change only sound, then reopen with system reduced motion
+on. The game still reads `false`. Dismissing the first-run guide can trigger the same write without the player
+ever visiting Settings.
 
-**Change:** render from the current piece, active anchor and placement query whenever any of them changes. Share
-one direction-to-offset mapping across the board and previews. Either show the actual queued orientation or explicitly
-present the next pair as an orientation-neutral tray. Restore the desktop cursor on deactivation as well as unhover.
+[Bootstrap](../js/bootstrap-services.ts) samples the system preference. `SettingsService.set` writes every
+resolved value, so the next launch treats an inherited default as an explicit choice. The GDD promises to follow
+the system until the player changes the setting.
 
-**Accept when:** Space takes right to lower-right, six presses restore the original pose, and wheel and stick agree.
-Rotate off-board, re-enter, place without moving the pointer, then rotate again. Check both meshes and occupied cells.
+**Fix:** persist explicit overrides separately from defaults. Provide a way to return to “Use system” because
+existing saved booleans do not reveal the player's original intent. Apply system changes while that mode is active.
 
-### 5. Correct the double probability before balancing difficulty
+**Acceptance:** changing audio or dismissing the guide does not pin motion. An explicit override survives reload.
+Both preview bobbing and the placement drop follow the effective preference.
 
-**Observed failure.** [DominoService](../js/services/DominoService.ts) forces a double 24% of the time, but otherwise
-draws again from all 15 equally weighted types. Another one in 15 of those draws repeats the first. The expected
-total is **29.07%, not 24%**. With the installed RNG seeded to `12345`, 100,000 calls to `nextPiece()` produced
-29,229 doubles. All pieces also had ID `1`: the counter never advances. Board cells currently use coordinate keys,
-so this is an identity problem for history or replay, not evidence of overwritten board cells.
+### 4. Medium: the Daily label can disagree with the run after UTC midnight
 
-**Change:** on the distinct branch exclude the first type and sample from the remaining positive weights. Reject
-an empty pool or an impossible distinct draw at configuration time. Increment IDs per draw or remove the unused
-identity contract. Avoid generating two discarded pieces in the gameplay constructor before `newGame`.
+**Source finding, not a witnessed UI failure.** [The menu](../js/ui/components/main-menu/useMenuViewModel.ts)
+reads `getDaily()` during render. The Play daily action asks for the date again. An idle menu has no midnight
+refresh. In the current rules, the service changes from Garden Patch on 22 December to Stream Path on 23 December
+at 00:00 UTC. A player can see yesterday's layout and best score while starting today's challenge.
 
-**Accept when:** a zero double chance never repeats a type; 100% always repeats it. Repeat the seeded measurement
-near 24% and check that a weighted pool preserves relative weights among eligible second types.
+**Fix:** refresh the displayed setup and best together at UTC rollover and on returning to the page. Recheck
+the displayed date at launch. Keep an already started run and its Replay bound to their original seed and record ID.
 
-## Improvements to reliability and maintainability
+**Acceptance:** leave the menu open across midnight, then repeat with the tab hidden. The visible challenge,
+opening queue and leaderboard must refer to the same date. Finish yesterday's run after midnight and replay it.
 
-### Guard startup and turn boundaries
+### 5. Lower priority: align visual feedback with input timing
 
-- **Loading risk:** [TilePrefabs](../js/components/tile-prefabs.ts) inherits asynchronous loading of `Tiles.bin`.
-  In `@sorskoot/wonderland-components` 1.6.2, `spawn` returns null before loading or for a missing name. The grid and
-  both previews immediately dereference it. Gate Play on `isLoaded` or `onPrefabsLoaded`, validate required names
-  once, and surface a load failure with recovery. Try a throttled cold start and a missing prefab in a development
-  build. Do not enter Playing with a half-built board.
-- **Animation risk:** the model frees cells immediately, while `HexGrid.onTilesRemoved` schedules destruction after
-  0.05, 0.15, 0.25 seconds and so on. The renderer drops its references immediately. A quick move can reuse a cell
-  while its old mesh remains; a restart cannot clean those meshes through the map. Keep retiring visuals separate
-  and cancellable. Align their duration with a bounded resolving phase, or make them clearly non-occupying effects.
-  The alternate replacement path passes `delay: 500`; the installed `SelfDestruct` uses `lifeTime` in seconds.
-- **Input ownership:** [TilePlayService](../js/services/TilePlayService.ts) ignores the placement result, and rotation
-  bypasses flow entirely. Gate both commands at the same boundary for menu, resolving, pause and results. Use the
-  configured timing values only where needed; a delayed callback must not affect a later run.
-- **Two XR rays:** scene objects 126 and 212 provide separate cursors, but
-  [TileInteraction](../js/components/tile-interaction.ts) discards cursor identity. Either hand's unhover clears
-  the shared preview, and a click can target a different anchor
-  from the one shown. Track the active pointer and ignore unrelated exits. Verify with both rays over different cells,
-  then move one away. Allow rotation-hand selection; only the right stick is currently read.
+**Source finding.** [TilePlayService](../js/services/TilePlayService.ts) locks placement for 380 ms after one
+group or 580 ms after two. [HexGrid](../js/components/hex-grid.ts) removes meshes after 200 ms plus 100 ms per
+index. The last tile of a triple is scheduled for 400 ms; the last of two triples for 700 ms. The model is
+already correct and reuse destroys the old mesh. The risk is that a legal cell still looks occupied.
 
-### Make layouts data-driven before exposing them
+**Fix:** share a visual deadline or shorten the stagger for larger clears. Keep rotation available during the
+placement lock. Do not lengthen every turn to accommodate rare large groups.
 
-[GameDefinition](../js/config/GameDefinition.ts) describes a default layout and mode, but the
-[menu](../js/ui/components/main-menu/mainMenu.tsx) only starts a game. `newGame` expands three open rings and
-one blocked ring regardless of that definition.
-[RulesService](../js/services/RulesService.ts) exposes only the pool and double chance. Uncommenting the layouts
-will not change gameplay, and Stone Circle refers to a missing `cellsInRadius` helper.
+**Acceptance:** aim at the last cleared cell as soon as input unlocks. Check a triple, two simultaneous triples
+and a larger group with reduced motion both on and off. No departing tile should obscure a legal landing cue.
 
-Resolve a layout and mode once at start. Enumerate cells within the configured radius, map axial `q, r` to cube
-`x = q, z = r, y = -q - r`, then apply unique in-bounds blocked cells. Keep decorative borders out of playable counts.
-Use the same enumeration for the menu thumbnail, actual board and eventual editor. Reject invalid definitions with
-the layout ID and offending cell. Start with Stream Path: blocking the center exposes assumptions in center-first
-generation. Its disconnected halves are intentional terrain, not a reason to reject the board.
+## What to improve next
 
-Expected counts from the [draft definitions](../js/config/LayoutDefinitions.ts), not currently selectable content:
+### Targeted VR and accessibility checks
 
-| Layout | Blocked inside radius 3 | Playable | Specific check |
-| --- | ---: | ---: | --- |
-| Cozy Grove | 0 | 37 | Preserve the current open board |
-| Stream Path | 7 | 30 | No placement bridges the diagonal |
-| Garden Patch | 12 | 25 | All four corner clusters are excluded |
-| Stone Circle | 18 | 19 | Only radius 2 remains playable |
-| Winding Path | 11 | 26 | Validate narrow gaps in all orientations |
+The earlier desktop grayscale review found that Berry, Pine Cone, Poppy, Strawberry and Lavender could blur
+together on the far row. Rotated Leaf and Feather were also hard to distinguish. That was a desktop approximation,
+not a complaint from the headset playtest. Compare these pairs on the current headset before changing all 15 faces.
+If confusion persists, try the previously proposed 1.5x symbol size on a few source designs in Substance Designer,
+re-export the icon maps and compare at the same distance. Do not enlarge the finished PNGs.
 
-### Reduce competing sources of state
+For the next headset pass, record the device, refresh rate and seated or standing setting. Move two rays between
+different cells, change rotation hands, use the Next tray, pause with B/Y and resume from the card. Check the
+far-right pause target and the edge cross at both table heights. Separately repeat the earlier desktop board-scale
+check at 0.075 and 0.3; the height toggle alone does not exercise scaling.
 
-- Keep [GameModel](../js/models/GameModel.ts) responsible for occupancy. Hide mutable `tileData` and `blockedIds`;
-  distinguish cell keys, tile kinds and piece IDs. `TileId` currently means both a coordinate and a nature type.
-  Do not build undo on `HexagonGrid.clone()`; it returns the original grid. Remove that unused contract or implement
-  an independent snapshot containing the queue, board, score and random state.
-- Keep signals for current state and events for completed actions. Expose a read-only board and queue snapshot so a
-  reactivated component can render without waiting for another move. Keep the existing constructor wiring in
-  [bootstrap](../js/bootstrap-services.ts); no new service framework is needed.
-- Centralize prefab lookup and spawn validation for grid and previews. Destroy only owned preview meshes, not every
-  child of the next-piece root. In `ElementWeaver.wlp`, Grid and TilePreview independently repeat scale 0.15 and
-  height 0.5. Give them a common board transform before adding table adjustment. Verify ray alignment at each scale.
-- Retire the unused six-element distribution and spirit scoring path once their legacy status is confirmed. Align
-  the `vr-template` package description, Domino Grove naming and backlog with Element Weaver. Split the HUD task
-  into existing presentation and missing score behavior. Add a documented type-check command alongside packaging.
+### Audio and performance
 
-## What to add, in order
+[GardenSoundscape](../js/components/garden-soundscape.ts) unlocks audio from pointer or keyboard events.
+[SoundscapePlayer](../js/utils/SoundscapePlayer.ts) streams music, decodes ambience and suspends a hidden desktop
+page. Verify a controller-first launch, desktop-to-XR transitions and return from a hidden tab. The first failed
+ambience download is not retried when Garden sounds is toggled: `ambienceRequested` stays true. Retry only missing
+buffers on re-enable and verify that the breeze never doubles up.
 
-1. **Local records (GDD requirement).** Save one result at game over, keyed by layout, mode and scoring version.
-   Show personal best and a bounded local ranking. Define ties and keep previous rule versions separate. Verify
-   reload, lower scores, duplicate finish notifications and unavailable storage. A failed save must not block Replay.
-2. **First-run guidance and comfort.** Show a dismissible example of joining three matching symbols and the active
-   input's rotate control. Offer reduced preview bobbing, left-handed rotation and seated table height. Check that
-   all 15 symbols remain distinguishable without color at headset viewing distance.
-      Grayscale icons are distinct on a monitor at 48 px per tile; the headset check is still open.
-3. **Feedback and balancing.** Use the completed move result for a short score breakdown, optional haptics and
-   distinct placement and clear cues. During playtesting compare turns survived, invalid attempts, doubles, matched
-   group sizes and points per turn by layout. Tune one rule at a time after fixing the generator. Avoid adding
-   special tiles to compensate for an unmeasured difficulty curve.
-4. **Layout editor and repeatable challenges.** Reuse the board enumerator and legal-pair check. Preview playable
-   count, warn about permanently isolated cells, and prohibit starts with no legal pair. For comparable challenges,
-   give gameplay its own seeded generator so cosmetic randomness cannot alter the queue. Save the rules version too.
+Measure a nearly full board and a large clear against an empty board on the same headset. Record missed frames
+and frame time with the garden visible and hidden. Keep effects optional and defer additional particles until
+there is a measured budget. Good visual feedback does not by itself establish sustained frame rate.
 
-**Release order:** first make placement safe and resolve one scored turn. Then finish game over, replay and preview
-consistency on Cozy Grove. Correct distribution before collecting balance data. Validate startup and both XR rays
-on device before widening the layout selection. Add records only once layout IDs and scoring semantics are stable.
+### Balance and additions
+
+The [balance comparison](balance-comparison.md) reports a greedy bot median of 87 moves on Cozy Grove and 21 on
+Stream Path. Stone Circle ends sooner than Winding Path (12 versus 15), while Winding Path has more invalid
+aims. These are different kinds of difficulty. The bot's invalid-aim measure counts configurations, not player errors.
+
+Ask players to try these layouts in alternating order. Record turns survived, rejected placement attempts and
+whether the ending felt predictable. If the gap persists, try labels such as “open”, “divided” and “tight” or
+an intermediate layout before changing score values. Increase `scoringVersion` for changes that affect comparability
+or the daily sequence. Avoid new special-tile mechanics until the baseline is understood.
+
+Two small additions would address the new features directly: a **Daily result recap** with date, layout, turns
+and score, and a **layout preview before replacement** showing which spaces changed. Neither needs an account,
+an online leaderboard or a change to the matching rules.
 
 ## Implementation checklist
 
-The review above describes the original build. This checklist reflects the working tree after the Cozy Grove fixes
-and the board model refactor on 21 December 2026. Work through the numbered phases in order. **Next: verify startup and
-input on a headset, then check the shared board transform in the editor.**
+Completed items include earlier recorded work as well as this review. Open items are ordered by priority.
+Specific headset checks remain open where the general playtest did not establish the result.
 
-- [x] **1. Make placement and scoring reliable**
-    - [x] Generate 37 playable cells without invisible border targets.
-    - [x] Use the same legality check for previews, placement and the search for an available move.
-    - [x] Reject occupied, blocked and off-board pairs without changing the score, streak or queue.
-    - [x] Resolve both halves together, count connected doubles once and remove all qualifying groups together.
-    - [x] Apply configurable scoring once per turn. Multiply match points and group bonuses only.
-    - [x] Update the HUD, cap the streak at 10x and reset it on a legal miss.
-- [x] **2. Complete the Cozy Grove gameplay loop**
-    - [x] Correct clockwise rotation and refresh the current preview on hover, rotation and piece changes.
-    - [x] Show the queued domino in its actual starting orientation.
-    - [x] Check all six directions after removals. Continue if a clear reopens space; end on isolated gaps.
-    - [x] Stop board input and piece generation at game over, then show the final score, Replay and Menu.
-    - [x] Reset the board, previews, score, multiplier and pending results timer for a new run.
-    - [x] Complete two desktop games, including Replay and a return to the menu.
-- [x] **3. Correct domino generation before balancing**
-    - [x] Exclude the first type on distinct draws and preserve the remaining weights.
-    - [x] Assign unique piece IDs and avoid drawing unused pieces before a game starts.
-    - [x] Check the 24% target with 100,000 seeded draws (24,194 doubles).
-- [ ] **4. Verify startup, feedback and input on desktop and VR**
-    - [x] Restore wooden tile geometry, center Poppy and package the tile prefab with PhysX before the main scene.
-    - [x] Gate Play on prefab readiness, validate names and show a loading failure message.
-    - [x] Cancel outgoing tile visuals when a cell is reused or the board resets.
-    - [x] Track cursor identity so one hand leaving a cell does not erase the other hand's preview.
-    - [x] Check a throttled cold start, a missing prefab and recovery after reload.
-    - [ ] Play a full headset game with both rays. Verify hover handoff, stick rotation, results and Replay.
-    - [x] Add a non-color invalid-placement cue visible in VR and check all six orientations at edges and holes.
-      Checked on desktop; confirm its size and depth during the headset game.
-    - [x] Check rapid placement during removal animations and prevent input during any locked or paused phase.
-    - [x] Check 0% and 100% doubles and an unevenly weighted tile pool.
-- [ ] **5. Prepare the board model and renderer for more layouts**
-    - [x] Centralize tile spawning and destroy only the meshes owned by each preview.
-    - [x] Separate cell keys, tile kinds and piece IDs; keep mutable occupancy and blocked cells inside the model.
-    - [x] Replace or remove the grid clone that returns itself. Expose read-only state for reactivated views.
-    - [x] Publish one completed move result with placed cells, matched groups, score breakdown and end state.
-    - [x] Share a board transform between grid and preview (`Board` object in `ElementWeaver.wlp`).
-    - [x] Verify ray alignment and preview height after scaling `Board` in the project (desktop, 0.075 to 0.3).
-    - [ ] Repeat the scaled `Board` check with both rays on a headset.
-    - [x] Retire unused elemental rules, align project naming and update the backlog and build instructions.
-    - [x] Delete the legacy six-slice `Tile` prefab in `Tiles.wlp`, then remove the `tile-materials` stub.
-- [x] **6. Enable handcrafted layouts**
-    - [x] Resolve layout and mode at startup. Share cell generation between the board and menu thumbnails.
-    - [x] Reject duplicate or out-of-bounds blockers and layouts with no legal starting pair.
-    - [x] Show blocked terrain and verify playable counts for each layout.
-        - [x] Cozy Grove: 37 cells.
-        - [x] Stream Path: 30 cells, with the center blocked.
-        - [x] Garden Patch: 25 cells, with four blocked corners.
-        - [x] Stone Circle: 19 cells, with the outer ring blocked.
-        - [x] Winding Path: 26 cells, with narrow gaps checked in all six directions.
-    - [x] Add menu selection, show the selected layout on results and preserve it on Replay.
-- [x] **7. Save local records**
-    - [x] Save each finished run once, keyed by layout, mode and scoring version.
-    - [x] Show personal bests and a bounded leaderboard with a documented tie rule.
-    - [x] Check reloads, lower scores, duplicate results and unavailable storage without blocking Replay.
-- [ ] **8. Improve onboarding, comfort and balance**
-    - [x] Teach matching and rotation with a dismissible example for the active input device.
-    - [x] Offer left-handed rotation, reduced bobbing and seated table height.
-    - [x] Check all 15 symbols without color in a desktop render at approximate headset resolution (seated).
-      Clear mid-board and in the tray. In the far row, berry, pine cone, poppy, strawberry and lavender blur together,
-      most of all when turned; a turned leaf and feather also look alike.
-    - [ ] Enlarge the symbols about 1.5 times in Substance Designer (not by scaling the PNGs, to keep them crisp),
-      re-export the icon textures, then repeat the far-row check.
-    - [ ] Confirm symbol readability without color on a headset.
-    - [x] Add score breakdowns, placement and clear cues, and optional haptics.
-    - [x] Compare survival, invalid attempts, doubles, group sizes and points per turn by layout before tuning.
-      See [balance comparison](balance-comparison.md).
-- [x] **9. Add creative and repeatable play options**
-    - [x] Build a layout editor with playable counts, isolated-cell warnings and starting-move validation.
-    - [x] Add seeded challenges with a versioned ruleset and gameplay randomness independent of visual effects.
+- [x] **1. Complete the core game**
+    - [x] Validate both halves, handle edges safely and rotate through all six orientations.
+    - [x] Resolve simultaneous groups once, award configurable points and show score, streak and turn breakdown.
+    - [x] Correct the double rate, preserve weighted distinct draws and assign unique IDs within each run.
+    - [x] End only after removals leave no legal pair. Support results, Replay and Menu.
+    - [x] Complete two desktop games in the earlier review and finish all five layouts in this service pass.
+- [x] **2. Finish the board, progression and run controls**
+    - [x] Share the board transform, expose snapshots and publish a single completed move.
+    - [x] Validate prefab readiness, restore tile geometry and remove the legacy six-slice prefab.
+    - [x] Enable and check all handcrafted layouts.
+        - [x] Cozy Grove: 37 playable cells.
+        - [x] Stream Path: 30 playable cells; the center is blocked.
+        - [x] Garden Patch: 25.
+        - [x] Stone Circle: 19.
+        - [x] Winding Path: 26.
+    - [x] Add five-slot custom layouts, isolated-cell warnings and starting-pair validation.
+    - [x] Save local top-five scores by layout, mode and version with earlier ties first.
+    - [x] Add replayable UTC challenges with a dedicated seeded dealer.
+    - [x] Add Pause, Resume, Restart and Quit without recording abandoned runs.
+- [x] **3. Establish the presentation and VR baseline**
+    - [x] Add the first-run guide, alternate rotation controls, standing height and reduced motion.
+    - [x] Add legal outlines, invalid-placement crosses, input locks, move sounds and haptics.
+    - [x] Build the garden worktable, shelter and backdrop with baked lighting and tile shadows.
+    - [x] Add independently switchable music and garden ambience.
+    - [x] Record the player's positive VR playability and visual assessment on 22 December.
+- [ ] **4. Protect local progress**
+    - [ ] Distinguish absent data from failed reads and prevent destructive writes during recovery.
+    - [ ] Verify score and layout recovery, malformed data, capacity limits and repeated retries.
+    - [ ] Make duplicate edits and deletion explicit; surface failed saves on every selection.
+    - [ ] Persist only chosen preferences and restore the option to follow system motion settings.
+- [ ] **5. Close remaining interaction and session gaps**
+    - [ ] Synchronize Daily at UTC rollover and tab return without changing existing runs.
+    - [ ] Keep removal effects within the input window and verify immediate cell reuse.
+    - [ ] Retry missing ambience and check audio unlock, mute, suspend and XR transitions.
+    - [ ] Check both rays, handedness, tray, pause, results and Replay together on a headset.
+    - [ ] Repeat scaled-board ray alignment in VR and check both table heights.
+- [ ] **6. Tune only where evidence supports it**
+    - [x] Compare layout balance with random and greedy play.
+    - [x] Record the desktop grayscale symbol review and scaled-board checks.
+    - [ ] Check rotated far-row symbols without color in VR; revise and recheck only confusing faces.
+    - [ ] Refine the leaves on the garden bushes. Compare shape, grouping and shading from the player's seat in VR.
+    - [ ] Measure headset performance on a full board and during a large clear.
+    - [ ] Compare human runs across layouts before changing difficulty labels, rules or scoring.
+    - [ ] Reconcile the GDD's implementation order and the root backlog with the completed HUD and game over.
+- [ ] **7. Consider optional additions after the fixes**
+    - [ ] Show a dated Daily result recap with turns and score.
+    - [ ] Preview changes before replacing a saved custom layout.

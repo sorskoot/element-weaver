@@ -139,7 +139,7 @@ Start with the existing ink, leaf and moss colors from `js/ui/utils/colorSwatch.
 | Role | Starting color | Use |
 | --- | --- | --- |
 | Ink | `#393457` | Text, symbols and button outlines |
-| Warm paper | `#FBF6EC` | Score plaque, menu cards and button labels' backing |
+| Warm paper | `#FBF6EC` | Score plaque, menu cards and lettering on dark buttons |
 | Honey oak | `#B78050` | Table rim and tray |
 | Sage felt | `#A6B7A4` | Quiet ground behind the grid |
 | Moss | `#1E8875` | Focus border and selected layout |
@@ -148,39 +148,149 @@ Start with the existing ink, leaf and moss colors from `js/ui/utils/colorSwatch.
 
 Use a rounded display face for the title and a simpler rounded sans serif for labels and numbers. Fredoka and
 Nunito, already paired on the docs site, are good references. Use medium or bold weights, mixed case and steady
-digit widths so the score does not shift as it grows. Keep labels in dark ink on warm paper, even on a green
-button. Aim for at least 4.5:1 text contrast and check the rendered result under scene lighting.
+digit widths so the score does not shift as it grows. Use dark ink on pale surfaces and ivory on deep teal.
+Aim for at least 4.5:1 text contrast and check the rendered result under scene lighting.
 
-### Interface on the table
+## UI design guide
+
+**Make the menus feel like a scorekeeper's board that came in the puzzle box.** The oak frame stays in place
+while the player turns from one card to another. Raised pieces invite a press. Printed information sits flat.
+That distinction should still be clear in grayscale, before the player points at anything.
+
+The two paintings below are design targets, not screenshots. Use them for materials, proportions and hierarchy.
+Draw the layout, scores, labels and hit targets from game state rather than baking the paintings into the UI.
+
+### Main menu
+
+![Oak-framed menu with a layout picker on the left and Play and Play daily on the right](assets/ui-main-menu.webp)
+
+The first glance should answer **“What will I play?”** and **“Where do I start?”** Divide the card into three
+horizontal bands. As a starting proportion, give the title a quarter of the usable height, the choices half and
+the utility row the remaining quarter. Adjust for legibility at the table rather than matching the image pixel for
+pixel.
+
+- **Title:** stack “Element” over “Weaver” in rounded, dark lettering. Overlap a Mushroom and Leaf counter beside
+  the wordmark. Keep the sprigs small and flat. The title counters are decoration, not selectable pieces.
+- **Left column:** center the layout thumbnail between two round oak arrow buttons. Build it from the same cells
+  as the board, including stones. Cozy Grove must show 37 spaces in rows of 4, 5, 6, 7, 6, 5 and 4, even where
+  the painted example differs. Under it, show the name, difficulty where applicable, playable count and best.
+  Change them together when the selection changes. Use “No score yet” rather than a zero for an unplayed layout.
+- **Right column:** put the largest button, **Play**, at the top. It starts the selection on the left. Give
+  **Play daily** a calendar icon and its own date, layout and best underneath. Changing the layout picker must
+  not make the daily challenge appear to change.
+- **Bottom row:** use a book for How to play, three hexagons for New layout or Edit layout, and a gear for
+  Settings. Keep their labels. At the custom layout limit, explain how to free a slot without hiding Edit layout.
+
+While tiles load, keep the title and layout visible. Replace unavailable actions with “Loading tiles...” or a
+short recovery instruction such as “Tiles couldn't load. Reload to retry.” Do not show a raised, working-looking
+Play button until the board is ready.
+
+### Results card
+
+![Cozy Grove scorecard with a sunflower award, run statistics and five local scores](assets/ui-results.webp)
+
+Lead with the **layout and final score**, not a failure message. Replace the title artwork with the layout name
+and one large, centered number. For Daily, include the challenge date. Keep the action row in the same place
+whether the player sets a record or not.
+
+| Result | Treatment |
+| --- | --- |
+| New personal best | Show the ochre ribbon, sunflower medallion and a few small gold glints once. |
+| Tied or lower score | Omit the medal. Show the standing best in the same space; earlier ties stay ahead. |
+| Ranked run | Mark its row with a pale sage strip, leaf and “This run”. Never rely on green alone. |
+| Outside the top five | Keep the final score prominent. Do not highlight another run or add a fictitious sixth rank. |
+| Save failed | Show “Score kept for this session only” above the buttons. Keep replay available. |
+
+The **Local bests** column uses aligned ranks, scores and short dates. Display only the entries that exist.
+The **This run** column is a proposed addition: count accepted moves, tiles removed, the largest single connected
+group and the highest multiplier reached. Until those totals are available, center the leaderboard and omit the
+statistics rather than filling in sample values. The numbers in the painting are illustrative.
+
+Use **Play again** with a circular arrow for the existing Replay action and **Menu** with a house for returning
+to layout selection. Play again keeps the layout; a daily replay also keeps the original deal.
+
+### Shared materials and controls
+
+Use one rounded oak frame with a narrow woven inset, a warm paper face and fine recessed divider lines. Keep
+grain and paper fibers faint behind lettering. Use small leaf prints to frame a heading, not to fill every gap.
+Reserve the three-dimensional sunflower medal for a personal best so it stays special.
+
+| Control | Surface and lettering | Examples |
+| --- | --- | --- |
+| Primary | Deep teal `#174E43`, ivory icon and label, raised oak edge | Play, Play again, Resume, Save |
+| Daily | Ochre `#E9B449`, dark ink, calendar icon | Play daily |
+| Secondary | Light maple `#EAC79B`, dark ink and a shallow bevel | Menu, Settings, Cancel |
+| Directional | Round oak button with one bold recessed chevron | Previous or next layout |
+| Destructive | Plain maple with explicit wording, separated from the primary action | Delete layout, Quit run |
+| Unavailable | Flat, muted surface without a cast shadow; explain why nearby | Save with no legal pair |
+
+These are starting UI swatches, not replacements for the tile palette. Give each card one dominant action.
+Use the title lettering only for the wordmark. For the rest, use a rounded sans serif with distinct `1`, `7`,
+`0` and `8`. Start with body text at one unit, button labels at 1.25, headings at 1.5 and the final score at 3.
+Keep text and icons separate from the wood artwork so longer names and six-digit scores fit without distortion.
+
+**Interaction states:** a resting button casts a short shadow. On pointer or ray focus, add a high-contrast
+outline and lift the face slightly. On press, seat the face against the card and shorten its shadow. Keep the
+hit area fixed throughout. A disabled control must not lift or play a click. For reduced motion, use only the
+outline and shadow change. Touch and pinch must work without a preceding hover.
+
+### Pause, settings, guide and layout editor
+
+| Screen | Composition | Behavior |
+| --- | --- | --- |
+| Pause | Small card with the score and a wide Resume button | Keep Restart and Quit apart from Resume. |
+| Settings | Labels on the left, toggles on the right, one Done button | Show On or Off in words and by position. |
+| How to play | Low card with the example domino visible above it | Show the current device's place and turn controls. |
+| Layout editor | Centered grid, count above, actions below | Mark stones with discs and isolated cells with `!`. |
+
+Pause must leave the board recognizable without letting tiles poke through the card. Explain that Restart and
+Quit abandon the run. Group settings by motion, audio and VR controls. In the editor, keep Save and Cancel easy
+to reach, separate Delete from Clear, and ask before deleting or merging a saved design. An isolated cell is a
+warning; disable Save only when no adjacent pair remains.
+
+### Gameplay HUD and table controls
 
 Use the same furniture in every state. The diagram shows placement from the player's seat, not exact dimensions.
 
 ```text
                          Far edge
   +------------------------------------------------+
-  |  Score  1,240                                  |
+  |  Score  1,240                         [Pause]  |
   |  Streak    3x          o o o o                 |
   |                       o o o o o                |
   |                      o o o o o o               |
   |                     o o o o o o o              |
   |                      o o o o o o               |
   |                       o o o o o       Next     |
-  |                        o o o o       [o o]     |
+  |  Last move +70         o o o o       [o o]     |
   +------------------------------------------------+
                          Player
 ```
 
-- **Menu:** lay a cream card in the center with the title and one prominent Play button. When layouts are
-  available, show a miniature board with the actual blocked cells, its name and difficulty above Play.
-- **Playing:** make the score the largest number on a small far-left plaque. Put the multiplier below it,
-  labeled “Streak” and followed by `x`. Keep both the plaque and the next-piece tray out of board raycasts.
-  If the score is hard to read at the far edge, tilt the plaque toward the seat before enlarging the whole UI.
-- **Results:** reuse the menu card. Lead with the final score and layout name, then Replay and a quieter Menu
-  action. Reserve a personal-best line for when records exist. Avoid a red failure screen or forced countdown.
-- **Loading and errors:** keep the title card in place. Replace Play with a short status or a recovery instruction
-  instead of presenting a button that cannot work.
+- **Far left:** make the score the largest number on the plaque. “Streak” is the proposed short label for the
+  current multiplier, not a separate count. If the digits are hard to read, tilt the plaque toward the seat.
+- **Near left:** keep the latest move breakdown separate from the running total. Allow space for match points,
+  group bonuses, the multiplier applied to that move and a board clear without covering any playable hex.
+- **Far right:** use a round ivory pause button with two dark bars. Keep it distinct from a playable counter.
+- **Near right:** show the queued pair in its starting orientation. Selecting the tray rotates the **current**
+  domino, not the pair in the tray. Put a small turn arrow on the tray lip, not on either preview tile.
 
-### Interaction and motion
+The score and breakdown are display-only. The tray and pause button have their own targets outside the grid.
+When a menu is open, only its controls should respond. Keep the UI anchored to the table at both seated and
+standing heights, never to the player's head.
+
+### UI production and review
+
+1. Build one reusable frame, paper inset, divider, button face and icon set. Keep static ornament in the artwork
+   and render live text, layouts and focus states separately. Reuse `MenuButton` and `Card` across screens.
+2. Check the main menu with a long layout name, an unplayed board, a full custom list and a daily best.
+   On narrow displays, stack the picker above the actions before shrinking labels below readable size.
+3. Compare a first score, a tied best, an unranked game and a failed save. The player should always see their
+   final total and know which button starts another run.
+4. In VR, point at adjacent buttons with each hand, then use the tray and Pause at both heights. Check that
+   focus stays on the intended target and that all controls work with sound, vibration and motion turned off.
+
+## Board interaction and motion
 
 ![Raindrop and Mushroom hover over two gold outlines beside the wooden Next tray](assets/domino-preview.webp)
 

@@ -32,6 +32,7 @@ Element Weaver:
         ☐ Figure out a way to have objects be disabled when in AR mode
 
     Design:
+        ☐ Refine the leaves on the garden bushes and review their shape, grouping and shading from the player's seat in VR.
         ✓ Create better models and textures for tiles. @done(26-08-05 08:51)
             ~ Maybe make them wooden and a bit thicker that normal dominos
         ☐ Create particle effects for when tiles are placed.

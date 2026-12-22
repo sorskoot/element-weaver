@@ -205,6 +205,7 @@ Expected counts from the [draft definitions](../js/config/LayoutDefinitions.ts),
 2. **First-run guidance and comfort.** Show a dismissible example of joining three matching symbols and the active
    input's rotate control. Offer reduced preview bobbing, left-handed rotation and seated table height. Check that
    all 15 symbols remain distinguishable without color at headset viewing distance.
+      Grayscale icons are distinct on a monitor at 48 px per tile; the headset check is still open.
 3. **Feedback and balancing.** Use the completed move result for a short score breakdown, optional haptics and
    distinct placement and clear cues. During playtesting compare turns survived, invalid attempts, doubles, matched
    group sizes and points per turn by layout. Tune one rule at a time after fixing the generator. Avoid adding
@@ -275,11 +276,12 @@ input on a headset, then check the shared board transform in the editor.**
     - [x] Show personal bests and a bounded leaderboard with a documented tie rule.
     - [x] Check reloads, lower scores, duplicate results and unavailable storage without blocking Replay.
 - [ ] **8. Improve onboarding, comfort and balance**
-    - [ ] Teach matching and rotation with a dismissible example for the active input device.
-    - [ ] Offer left-handed rotation, reduced bobbing and seated table height.
+    - [x] Teach matching and rotation with a dismissible example for the active input device.
+    - [x] Offer left-handed rotation, reduced bobbing and seated table height.
     - [ ] Check all 15 symbols for readability without color at headset viewing distance.
-    - [ ] Add score breakdowns, placement and clear cues, and optional haptics.
-    - [ ] Compare survival, invalid attempts, doubles, group sizes and points per turn by layout before tuning.
+    - [x] Add score breakdowns, placement and clear cues, and optional haptics.
+    - [x] Compare survival, invalid attempts, doubles, group sizes and points per turn by layout before tuning.
+      See [balance comparison](balance-comparison.md).
 - [ ] **9. Add creative and repeatable play options**
     - [ ] Build a layout editor with playable counts, isolated-cell warnings and starting-move validation.
     - [ ] Add seeded challenges with a versioned ruleset and gameplay randomness independent of visual effects.

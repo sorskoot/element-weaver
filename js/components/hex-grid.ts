@@ -2,11 +2,16 @@ import {SelfDestruct} from '@sorskoot/wonderland-components';
 import {Component, Object3D, WonderlandEngine} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
 import {GamePlayService} from '../services/GamePlayService.ts';
+import {SettingsService} from '../services/SettingsService.ts';
 import {PlacementResult} from '../types/DominoPiece.ts';
 import {CellKey, PlacedTile} from '../types/HexTile.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {TileData} from './tile-data.ts';
 import {TilePrefabs} from './tile-prefabs.ts';
+
+/** Height and duration of the short drop when a domino lands. */
+const SETTLE_HEIGHT = 0.25;
+const SETTLE_SECONDS = 0.15;
 
 export class HexGrid extends Component {
     public static TypeName = 'hex-grid';
@@ -17,6 +22,8 @@ export class HexGrid extends Component {
     private readonly hexTiles = new Map<CellKey, Object3D>();
     /** Drop targets and blocked terrain; both stay for the whole run. */
     private readonly cellObjects: Object3D[] = [];
+
+    private settling: {object: Object3D; x: number; z: number; elapsed: number}[] = [];
 
     private get gamePlayService(): GamePlayService {
         return serviceLocator.get(GamePlayService);
@@ -49,7 +56,21 @@ export class HexGrid extends Component {
         this.gamePlayService.onMoveCompleted.remove(this.onMoveCompleted);
     }
 
+    public update(dt: number): void {
+        for (const tile of this.settling) {
+            tile.elapsed += dt;
+            if (!tile.object.isDestroyed) {
+                const remaining = Math.max(0, 1 - tile.elapsed / SETTLE_SECONDS);
+                tile.object.setPositionLocal([tile.x, SETTLE_HEIGHT * remaining * remaining, tile.z]);
+            }
+        }
+        if (this.settling.length) {
+            this.settling = this.settling.filter(({elapsed}) => elapsed < SETTLE_SECONDS);
+        }
+    }
+
     private clear = (): void => {
+        this.settling = [];
         for (const object of [...this.hexTiles.values(), ...this.cellObjects]) {
             if (!object.isDestroyed) {
                 object.destroy();
@@ -77,16 +98,22 @@ export class HexGrid extends Component {
 
     private onMoveCompleted = (result: PlacementResult): void => {
         // Both halves are spawned even when they matched immediately, so the removal stays visible.
+        const steady = serviceLocator.get(SettingsService).settings.value.reducedMotion;
         for (const tile of result.placed) {
-            this.spawnTile(tile);
+            const object = this.spawnTile(tile);
+            if (!steady) {
+                const [x, , z] = object.getPositionLocal();
+                object.setPositionLocal([x, SETTLE_HEIGHT, z]);
+                this.settling.push({object, x, z, elapsed: 0});
+            }
         }
         // Retain the handle until reuse or reset so a fast placement can cancel the outgoing mesh.
         result.removed.forEach((cell, index) => {
-            this.hexTiles.get(cell)?.addComponent(SelfDestruct, {lifeTime: 0.05 + index * 0.1});
+            this.hexTiles.get(cell)?.addComponent(SelfDestruct, {lifeTime: 0.2 + index * 0.1});
         });
     };
 
-    private spawnTile(tile: PlacedTile): void {
+    private spawnTile(tile: PlacedTile): Object3D {
         const position = this.gamePlayService.getCell(tile.cell)?.to2D();
         if (!position) {
             throw new Error(`hex-grid: missing cell ${tile.cell}`);
@@ -99,5 +126,6 @@ export class HexGrid extends Component {
         object.addComponent(TileData, {cell: tile.cell});
         object.setPositionLocal([position.x, 0, position.y]);
         this.hexTiles.set(tile.cell, object);
+        return object;
     }
 }

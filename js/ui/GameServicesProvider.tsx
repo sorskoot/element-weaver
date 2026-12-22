@@ -1,16 +1,20 @@
 import React, {createContext, useContext} from 'react';
 import {GameFlowService} from '../services/GameFlowService.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
+import {InputModeService} from '../services/InputModeService.ts';
 import {LayoutService} from '../services/LayoutService.ts';
 import {RecordsService} from '../services/RecordsService.ts';
 import {ScoreService} from '../services/ScoreService.ts';
+import {SettingsService} from '../services/SettingsService.ts';
 
 export interface GameServices {
     gameFlowService: GameFlowService;
     gamePlayService: GamePlayService;
+    inputModeService: InputModeService;
     layoutService: LayoutService;
     recordsService: RecordsService;
     scoreService: ScoreService;
+    settingsService: SettingsService;
 }
 
 const GameServicesContext = createContext<GameServices | null>(null);
@@ -43,6 +47,10 @@ export function useGamePlayService() {
     return useGameServices().gamePlayService;
 }
 
+export function useInputModeService() {
+    return useGameServices().inputModeService;
+}
+
 export function useLayoutService() {
     return useGameServices().layoutService;
 }
@@ -53,4 +61,8 @@ export function useRecordsService() {
 
 export function useScoreService() {
     return useGameServices().scoreService;
+}
+
+export function useSettingsService() {
+    return useGameServices().settingsService;
 }

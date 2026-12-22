@@ -2,6 +2,7 @@ import {Component, Object3D} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
 import {vec3} from 'gl-matrix';
 import {GamePlayService} from '../services/GamePlayService.ts';
+import {SettingsService} from '../services/SettingsService.ts';
 import {TileInteractionService} from '../services/TileInteractionService.ts';
 import {DominoPiece, PieceQueue} from '../types/DominoPiece.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
@@ -50,7 +51,8 @@ export class TilePreview extends Component {
             return;
         }
         this.elapsed += dt;
-        const height = Math.sin(this.elapsed * 5) * 0.2 + 0.25;
+        const steady = serviceLocator.get(SettingsService).settings.value.reducedMotion;
+        const height = steady ? 0.25 : Math.sin(this.elapsed * 5) * 0.2 + 0.25;
         for (let i = 0; i < this.tiles.length; i++) {
             this.positions[i][1] = height;
             this.tiles[i].setPositionLocal(this.positions[i]);

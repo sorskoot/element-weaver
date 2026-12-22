@@ -13,11 +13,23 @@ export const Hud = () => {
             width="100%"
             height="100%"
             padding={60}
-            justifyContent={Justify.FlexStart}
+            justifyContent={Justify.SpaceBetween}
             alignItems={Align.FlexStart}
         >
-            <Text color={colorSwatch.Text} fontSize={24} textAlign="left" text={`Score: ${formatNumber(vm.score)}`} />
-            <Text color={colorSwatch.Text} fontSize={24} textAlign="left" text={`Multiplier: ${formatNumber(vm.multiplier)}`} />
+            <Column gap={10}>
+                <Text color={colorSwatch.Text} fontSize={24} textAlign="left" text={`Score: ${formatNumber(vm.score)}`} />
+                <Text
+                    color={colorSwatch.Text}
+                    fontSize={24}
+                    textAlign="left"
+                    text={`Multiplier: ${formatNumber(vm.multiplier)}`}
+                />
+            </Column>
+            <Column gap={6}>
+                {vm.turnLines.map((line) => (
+                    <Text key={line} color={colorSwatch.Text} fontSize={18} textAlign="left" text={line} />
+                ))}
+            </Column>
         </Column>
     );
 };

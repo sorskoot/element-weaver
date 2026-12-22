@@ -153,6 +153,19 @@ These should only be explored after the core game has been thoroughly tested.
 - Equal scores rank by age, so the earlier run stays ahead and a tie is not a new personal best.
 - Increase `scoringVersion` when a rule or balance change makes scores incomparable. Older records are kept apart.
 
+## Guide and Settings
+
+The guide opens before the first run and stays available from the menu as "How to play". It shows an example match on
+the board and names the controls for the active input: mouse, touch, controllers or hands.
+
+Selecting the Next tray turns the current domino one step. This gives touch and hand tracking a way to rotate.
+
+Settings are saved in the browser:
+
+- Reduced motion: steady previews and no drop when a domino lands. It follows the system preference until changed.
+- Sound: a knock for a placement, rising notes for a match and a chord for a cleared board.
+- VR only: turn with the left stick, standing table height (30 cm higher; the default suits seated play) and vibration.
+
 ## User Interface
 
 Visible during gameplay:
@@ -160,6 +173,7 @@ Visible during gameplay:
 - Current score.
 - Current domino.
 - Next domino preview.
+- Points earned by the last move, itemized in the near-left corner.
 
 The score and multiplier HUD replaces the main menu in the same world-space UI root. Both readouts are left-aligned
 in the table's top-left corner, inset from its edges and outside the tile placement area. The HUD is display-only:
@@ -267,7 +281,8 @@ piece. Keep the information on the table rather than attaching it to the player'
   A small engraved sprig can finish each end, away from the text.
 - **Next tray:** place a shallow oak dish at the near right with a raised rounded lip and a cream tab marked `Next`.
   Center two smaller counters in the dish in their upcoming orientation. Size the recess for all six rotations.
-  The pieces rest flat and never glow. Neither the tray nor the plaque should intercept a board ray.
+  The pieces rest flat and never glow. Selecting the tray turns the active domino. Neither the tray nor the plaque
+  should intercept a ray aimed at a cell.
 - **Menu and results:** use a cream card centered on the cleared table, with the woven trim repeated along one
   edge. Give Play or Replay the largest raised button. On results, lead with the final score and layout name;
   make Menu a quieter secondary action. Use a visible outline and slight lift for focus, a shallow press for

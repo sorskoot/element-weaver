@@ -1,4 +1,4 @@
-import {useCallback, useMemo} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {GameState} from '../../../services/GameFlowService.ts';
 import {
     useGameFlowService,
@@ -22,9 +22,26 @@ export function useMenuViewModel() {
         () => records.getLeaderboard(layout.definition.id)[0]?.score,
         [records, layout, lastRun]
     );
-    const play = useCallback(() => flow.startGame(), [flow]);
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const toggleSettings = useCallback(() => setSettingsOpen((open) => !open), []);
+    const play = useCallback(() => flow.play(), [flow]);
+    const guide = useCallback(() => flow.showGuide(), [flow]);
     const menu = useCallback(() => flow.returnToMenu(), [flow]);
     const previousLayout = useCallback(() => layouts.selectNext(-1), [layouts]);
     const nextLayout = useCallback(() => layouts.selectNext(1), [layouts]);
-    return {gameOver, tileStatus, score, layout, lastRun, personalBest, play, menu, previousLayout, nextLayout};
+    return {
+        gameOver,
+        tileStatus,
+        score,
+        layout,
+        lastRun,
+        personalBest,
+        settingsOpen,
+        toggleSettings,
+        play,
+        guide,
+        menu,
+        previousLayout,
+        nextLayout,
+    };
 }

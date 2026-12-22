@@ -1,9 +1,8 @@
 import {ReadonlySignal, signal} from '@preact/signals-core';
+import {OpenStorage} from '../types/KeyValueStorage.ts';
 import {RunRecord, ScoreRecord} from '../types/ScoreRecord.ts';
 
 export const LEADERBOARD_SIZE = 5;
-
-export type RecordStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 /**
  * Keeps a bounded local leaderboard per layout, mode and scoring version.
@@ -17,11 +16,10 @@ export class RecordsService {
     /** Boards that could not be saved, so later runs in this session still build on them. */
     private readonly unsaved = new Map<string, readonly ScoreRecord[]>();
 
-    /** @param openStorage Called on every access because browsers can throw on merely reading `localStorage`. */
     public constructor(
         private readonly modeId: string,
         private readonly scoringVersion: number,
-        private readonly openStorage: () => RecordStorage
+        private readonly openStorage: OpenStorage
     ) {}
 
     public getLeaderboard(layoutId: string): readonly ScoreRecord[] {

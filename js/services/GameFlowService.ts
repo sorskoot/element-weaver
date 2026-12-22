@@ -5,10 +5,12 @@ import {GamePlayService} from './GamePlayService.ts';
 import {LayoutService} from './LayoutService.ts';
 import {RecordsService} from './RecordsService.ts';
 import {ScoreService} from './ScoreService.ts';
+import {SettingsService} from './SettingsService.ts';
 
 export enum GameState {
     TitleScreen = 'title-screen',
     Menu = 'menu',
+    Guide = 'guide',
     Playing = 'playing',
     Paused = 'paused',
     GameOver = 'game-over',
@@ -27,6 +29,7 @@ export class GameFlowService {
         private readonly layoutService: LayoutService,
         private readonly scoreService: ScoreService,
         private readonly recordsService: RecordsService,
+        private readonly settingsService: SettingsService,
         gameOverDelayMs: number
     ) {
         gamePlayService.onMoveCompleted.add((result: PlacementResult) => {
@@ -44,7 +47,21 @@ export class GameFlowService {
         });
     }
 
+    /** Starts a run, or opens the guide first when the player has never seen it. */
+    public play(): void {
+        if (this.settingsService.settings.value.guideSeen) {
+            this.startGame();
+        } else {
+            this.showGuide();
+        }
+    }
+
+    public showGuide(): void {
+        this.state.value = GameState.Guide;
+    }
+
     public startGame(): void {
+        this.dismissGuide();
         clearTimeout(this.resultsTimer);
         this.runLayout = this.layoutService.selectedLayout.value;
         this.gamePlayService.newGame(this.runLayout);
@@ -52,9 +69,16 @@ export class GameFlowService {
     }
 
     public returnToMenu(): void {
+        this.dismissGuide();
         clearTimeout(this.resultsTimer);
         this.runLayout = undefined;
         this.gamePlayService.clearBoard();
         this.state.value = GameState.Menu;
+    }
+
+    private dismissGuide(): void {
+        if (this.state.value === GameState.Guide) {
+            this.settingsService.set('guideSeen', true);
+        }
     }
 }

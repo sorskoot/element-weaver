@@ -5,6 +5,8 @@ import {ScoringConfig} from '../types/ScoringConfig.ts';
 export class ScoreService {
     public readonly score = signal(0);
     public readonly multiplier = signal(1);
+    /** Breakdown of the latest move, or nothing before the first move of a run. */
+    public readonly lastTurn = signal<ScoreBreakdown | undefined>(undefined);
 
     public constructor(private readonly config: ScoringConfig) {}
 
@@ -12,6 +14,7 @@ export class ScoreService {
         batch(() => {
             this.score.value = 0;
             this.multiplier.value = 1;
+            this.lastTurn.value = undefined;
         });
     }
 
@@ -29,11 +32,7 @@ export class ScoreService {
         const total =
             rules.placement + clearBonus + (matchedTiles + largeGroupBonus + additionalGroupBonus) * multiplier;
 
-        batch(() => {
-            this.score.value += total;
-            this.multiplier.value = groupSizes.length ? Math.min(multiplier + 1, rules.maxMultiplier) : 1;
-        });
-        return {
+        const breakdown: ScoreBreakdown = {
             placement: rules.placement,
             matchedTiles,
             largeGroupBonus,
@@ -42,5 +41,11 @@ export class ScoreService {
             clearBonus,
             total,
         };
+        batch(() => {
+            this.score.value += total;
+            this.multiplier.value = groupSizes.length ? Math.min(multiplier + 1, rules.maxMultiplier) : 1;
+            this.lastTurn.value = breakdown;
+        });
+        return breakdown;
     }
 }

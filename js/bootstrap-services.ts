@@ -11,7 +11,11 @@ import {TileInteractionService} from './services/TileInteractionService.ts';
 import {TilePlayService} from './services/TilePlayService.ts';
 import {LayoutService} from './services/LayoutService.ts';
 import {RecordsService} from './services/RecordsService.ts';
+import {InputModeService} from './services/InputModeService.ts';
+import {SettingsService} from './services/SettingsService.ts';
 import {ScoreService} from './services/ScoreService.ts';
+
+const openStorage = (): Storage => window.localStorage;
 
 const gameModel = new GameModel();
 const configModel = new ConfigModel();
@@ -22,8 +26,17 @@ const scoreService = new ScoreService(rulesService.rules.scoring);
 const recordsService = new RecordsService(
     rulesService.modeId,
     rulesService.rules.scoringVersion,
-    () => window.localStorage
+    openStorage
 );
+const settingsService = new SettingsService(openStorage, {
+    leftHandedRotation: false,
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    standingTable: false,
+    sound: true,
+    haptics: true,
+    guideSeen: false,
+});
+const inputModeService = new InputModeService();
 const dominoService = new DominoService(rulesService);
 const gamePlayService = new GamePlayService(dominoService, scoreService, gameModel, rulesService.rules.matchSize);
 const gameFlowService = new GameFlowService(
@@ -31,6 +44,7 @@ const gameFlowService = new GameFlowService(
     layoutService,
     scoreService,
     recordsService,
+    settingsService,
     rulesService.rules.timing.gameOverDelayMs
 );
 const tileInteractionService = new TileInteractionService(gamePlayService);
@@ -48,6 +62,8 @@ export function registerServices(): void {
     serviceLocator.registerSingleton(TilePlayService, tilePlayService);
     serviceLocator.registerSingleton(LayoutService, layoutService);
     serviceLocator.registerSingleton(RecordsService, recordsService);
+    serviceLocator.registerSingleton(SettingsService, settingsService);
+    serviceLocator.registerSingleton(InputModeService, inputModeService);
     serviceLocator.registerSingleton(ScoreService, scoreService);
     serviceLocator.registerSingleton(RulesService, rulesService);
     serviceLocator.registerSingleton(DominoService, dominoService);
@@ -61,5 +77,7 @@ export {
     tileInteractionService,
     tilePlayService,
     recordsService,
+    settingsService,
+    inputModeService,
     scoreService,
 };

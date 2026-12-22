@@ -1,11 +1,16 @@
-import {Component, Object3D} from '@wonderlandengine/api';
+import {Component, Object3D, PhysXComponent, Shape, WonderlandEngine} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
+import {CursorTarget} from '@wonderlandengine/components';
 import {HexagonTile} from '../classes/HexagonTile.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
 import {PieceQueue} from '../types/DominoPiece.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {TilePrefabs} from './tile-prefabs.ts';
 
+/** World-space half size of the tray's click target; PhysX ignores object scaling. */
+const TRAY_EXTENTS = [0.17, 0.03, 0.17];
+
+/** Shows the next domino. Selecting its tray turns the current one, for input without a stick, wheel or key. */
 export class TilePreviewNext extends Component {
     public static TypeName = 'tile-preview-next';
 
@@ -13,6 +18,8 @@ export class TilePreviewNext extends Component {
     declare public tilePrefabsObject: Object3D;
     declare private tilePrefabs: TilePrefabs;
     private tiles: Object3D[] = [];
+    private trayTarget?: CursorTarget;
+    private trayCollider?: PhysXComponent;
 
     private get gameplay(): GamePlayService {
         return serviceLocator.get(GamePlayService);
@@ -24,17 +31,34 @@ export class TilePreviewNext extends Component {
             throw new Error('tile-preview-next: missing TilePrefabs component');
         }
         this.tilePrefabs = prefabs;
+        this.trayTarget = this.object.addComponent(CursorTarget);
+        this.trayCollider = this.object.addComponent(PhysXComponent, {
+            shape: Shape.Box,
+            extents: TRAY_EXTENTS,
+            static: true,
+            active: false,
+        });
+    }
+
+    public static onRegister(engine: WonderlandEngine): void {
+        engine.registerComponent(CursorTarget);
     }
 
     public onActivate(): void {
+        this.trayTarget?.onClick.add(this.rotate);
         this.gameplay.onQueueChanged.add(this.showQueue);
         this.showQueue(this.gameplay.queue);
     }
 
     public onDeactivate(): void {
+        this.trayTarget?.onClick.remove(this.rotate);
         this.gameplay.onQueueChanged.remove(this.showQueue);
         this.clear();
     }
+
+    private rotate = (): void => {
+        this.gameplay.rotatePreviewTileClockwise();
+    };
 
     private clear = (): void => {
         for (const tile of this.tiles) {
@@ -47,6 +71,10 @@ export class TilePreviewNext extends Component {
 
     private showQueue = (queue: PieceQueue | undefined): void => {
         this.clear();
+        if (this.trayCollider) {
+            // The menu overlaps the table, so the tray only reacts during a run.
+            this.trayCollider.active = !!queue;
+        }
         if (!queue) {
             return;
         }

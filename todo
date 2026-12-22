@@ -24,7 +24,7 @@ Element Weaver:
 
     Scoring and Balancing:
         ✔ Make score values configurable and account for tiles removed, group size, multiple groups, and multiple types matched in one placement. @done(26-12-21 21:30)
-        ☐ Show the per-move score breakdown from PlacementResult in the HUD.
+        ✔ Show the per-move score breakdown from PlacementResult in the HUD. @done(26-12-22 02:00)
         ☐ Playtest difficulty and tune board size, layouts, number of tile types, and domino type distribution without gravity, refill, board growth, or cascades.
 
     AR:

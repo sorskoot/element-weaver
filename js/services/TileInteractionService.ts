@@ -8,6 +8,8 @@ import {GamePlayService} from './GamePlayService.ts';
 export class TileInteractionService {
     public readonly onCellClick = new EventEmitter<[CellKey]>();
     public readonly currentHoveredTile = signal<HexagonTile | null>(null);
+    /** Cursor that made the latest accepted click, so feedback can go to the matching hand. */
+    public lastClickCursor?: object;
     private readonly hovered = new Map<object, HexagonTile>();
 
     public constructor(private readonly gamePlayService: GamePlayService) {
@@ -37,6 +39,7 @@ export class TileInteractionService {
 
     public emitTileClick(cell: CellKey, cursor: object): void {
         if (this.hovered.get(cursor)?.id === cell && this.currentHoveredTile.value?.id === cell) {
+            this.lastClickCursor = cursor;
             this.onCellClick.emit(cell);
         }
     }

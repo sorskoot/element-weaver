@@ -1515,8 +1515,20 @@
                 }
             ]
         },
+        "245": {
+            "name": "Table",
+            "components": [
+                {
+                    "type": "table-height",
+                    "table-height": {
+                        "standingOffset": 0.3
+                    }
+                }
+            ]
+        },
         "244": {
             "name": "Board",
+            "parent": "245",
             "scaling": [
                 0.15,
                 0.15,
@@ -1526,6 +1538,18 @@
                 0.0,
                 0.5,
                 0.0
+            ]
+        },
+        "246": {
+            "name": "GuideExample",
+            "parent": "244",
+            "components": [
+                {
+                    "type": "guide-example",
+                    "guide-example": {
+                        "tilePrefabsObject": "208"
+                    }
+                }
             ]
         },
         "215": {
@@ -1591,7 +1615,7 @@
         },
         "235": {
             "name": "UI",
-            "parent": null,
+            "parent": "245",
             "translation": [
                 0.0,
                 0.0,
@@ -1662,6 +1686,9 @@
             "name": "InputHelper",
             "parent": "14",
             "components": [
+                {
+                    "type": "move-feedback"
+                },
                 {
                     "type": "input-helper",
                     "input-helper": {

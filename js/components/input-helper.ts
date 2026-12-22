@@ -3,12 +3,12 @@ import {property} from '@wonderlandengine/api/decorators.js';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
 import {GameFlowService, GameState} from '../services/GameFlowService.ts';
+import {InputMode, InputModeService} from '../services/InputModeService.ts';
+import {SettingsService} from '../services/SettingsService.ts';
 import {vec3} from 'gl-matrix';
 
 export class InputHelper extends Component {
     static TypeName = 'input-helper';
-
-    //TODO: Implement a way to switch between left and right controller for rotating the tile preview.
 
     private get gamePlayService() {
         return serviceLocator.get<GamePlayService>(GamePlayService);
@@ -20,7 +20,7 @@ export class InputHelper extends Component {
     @property.object({required: true})
     rightControllerObject!: Object3D;
 
-    //declare private leftInput: InputComponent;
+    declare private leftInput: InputComponent;
     declare private rightInput: InputComponent;
 
     @property.float(0.1)
@@ -34,23 +34,26 @@ export class InputHelper extends Component {
 
     private rotation: vec3 = vec3.create();
     private canRotateFromStick = true;
+    private readonly coarsePointer = window.matchMedia('(pointer: coarse)');
 
     start() {
-        //this.leftInput = this.leftControllerObject.getComponent(InputComponent)!;
+        this.leftInput = this.leftControllerObject.getComponent(InputComponent)!;
         this.rightInput = this.rightControllerObject.getComponent(InputComponent)!;
     }
 
     update(dt: number) {
+        serviceLocator.get(InputModeService).setInputMode(this.detectInputMode());
         vec3.zero(this.rotation);
 
-        const axesRight = this.rightInput.xrInputSource?.gamepad?.axes;
+        const {leftHandedRotation} = serviceLocator.get(SettingsService).settings.value;
+        const input = leftHandedRotation ? this.leftInput : this.rightInput;
+        const axes = input.xrInputSource?.gamepad?.axes;
         if (
-            axesRight &&
-            (Math.abs(axesRight[2]) > this.stickDeadzoneThreshold ||
-                Math.abs(axesRight[3]) > this.stickDeadzoneThreshold)
+            axes &&
+            (Math.abs(axes[2]) > this.stickDeadzoneThreshold || Math.abs(axes[3]) > this.stickDeadzoneThreshold)
         ) {
-            this.rotation[0] = axesRight[2];
-            this.rotation[2] = axesRight[3];
+            this.rotation[0] = axes[2];
+            this.rotation[2] = axes[3];
         }
 
         this.handleStickRotation(this.rotation[0]);
@@ -66,6 +69,14 @@ export class InputHelper extends Component {
         // remove the scroll event listener when the component is deactivated
         this.engine.canvas.removeEventListener('wheel', this.onMouseScroll);
         window.removeEventListener('keydown', this.onKeyDown);
+    }
+
+    private detectInputMode(): InputMode {
+        const session = this.engine.xr?.session;
+        if (session) {
+            return [...session.inputSources].some((source) => source.hand) ? 'hands' : 'controllers';
+        }
+        return this.coarsePointer.matches ? 'touch' : 'mouse';
     }
 
     private handleStickRotation(rotationValue: number): void {

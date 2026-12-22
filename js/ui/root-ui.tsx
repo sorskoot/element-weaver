@@ -6,7 +6,16 @@ import {MenuThemeContext, MenuThemeContextValue} from './utils/menu-theme-contex
 import {colorSwatch} from './utils/colorSwatch.ts';
 import {useSignalValue} from './hooks/useSignalValue.ts';
 import {GameServicesProvider, useGameFlowService} from './GameServicesProvider.tsx';
-import {gameFlowService, gamePlayService, layoutService, recordsService, scoreService} from '../bootstrap-services.ts';
+import {
+    gameFlowService,
+    gamePlayService,
+    inputModeService,
+    layoutService,
+    recordsService,
+    scoreService,
+    settingsService,
+} from '../bootstrap-services.ts';
+import {Guide} from './components/guide/guide.tsx';
 import {MainMenu} from './components/main-menu/mainMenu.tsx';
 import {GameState} from '../services/GameFlowService.ts';
 import {CollisionComponent, Component, Object3D, PhysXComponent} from '@wonderlandengine/api';
@@ -45,6 +54,7 @@ const App = (props: {comp: MainMenuRootUI}) => {
                     alignItems={Align.Center}
                 >
                     {(gameState === GameState.Menu || gameState === GameState.GameOver) && <MainMenu />}
+                    {gameState === GameState.Guide && <Guide />}
                     {gameState === GameState.Playing && <Hud />}
                 </Container>
             </MenuThemeContext.Provider>
@@ -89,7 +99,7 @@ export class MainMenuRootUI extends ReactUiBase {
 
     private isMenuVisible(): boolean {
         const state = gameFlowService.gameState.value;
-        return state === GameState.Menu || state === GameState.GameOver;
+        return state === GameState.Menu || state === GameState.Guide || state === GameState.GameOver;
     }
 
     private setUiInteractive(interactive: boolean): void {
@@ -152,9 +162,11 @@ export class MainMenuRootUI extends ReactUiBase {
                 services={{
                     gameFlowService,
                     gamePlayService,
+                    inputModeService,
                     layoutService,
                     recordsService,
                     scoreService,
+                    settingsService,
                 }}
             >
                 <App comp={this} />

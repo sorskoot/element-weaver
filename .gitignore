@@ -115,3 +115,22 @@ dist_bak
 
 processed/
 .assetpack
+
+# Python bytecode and Blender backups
+__pycache__/
+*.blend1
+
+# Wonderland Engine
+**/deploy/
+**/cache/js/
+
+# Local editor data
+**/.editor/
+**/.autosave/
+
+# Local editor js bundle
+**/cache/**/js/
+**/cache/packagejson.hash
+
+# VSCode settings
+**/.vscode/

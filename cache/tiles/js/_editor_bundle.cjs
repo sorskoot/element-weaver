@@ -13804,376 +13804,168 @@
     property.object()
   ], OrbitalCamera.prototype, "target", void 0);
 
-  // js/components/hex-grid.ts
-  var hex_grid_exports = {};
-  __export(hex_grid_exports, {
-    HexGrid: () => HexGrid
+  // js/components/guide-example.ts
+  var guide_example_exports = {};
+  __export(guide_example_exports, {
+    GuideExample: () => GuideExample
   });
 
-  // js/config/LayoutDefinitions.ts
-  var BOARD_RADIUS = 3;
-  var layout = (value) => ({ ...value, radius: BOARD_RADIUS, blocked: value.blocked ?? [] });
-  var GROVE_LAYOUTS = [
-    layout({
-      id: "cozy-grove",
-      name: "Cozy Grove",
-      subtitle: "the open meadow",
-      description: "A wide open clearing, perfect for learning the rhythm of the grove.",
-      difficulty: 1,
-      accent: "#A8C39A",
-      icon: "G"
-    })
-    // layout({
-    //     id: 'stream-path',
-    //     name: 'Stream Path',
-    //     subtitle: 'a river runs through',
-    //     description: 'A winding stream cuts diagonally across the grove. Work around it.',
-    //     difficulty: 2,
-    //     blocked: [
-    //         [-3, 3],
-    //         [-2, 2],
-    //         [-1, 1],
-    //         [0, 0],
-    //         [1, -1],
-    //         [2, -2],
-    //         [3, -3],
-    //     ].map(([q, r]) => ({q, r})),
-    //     accent: '#9FC8DC',
-    //     icon: 'S',
-    // }),
-    // layout({
-    //     id: 'garden-patch',
-    //     name: 'Garden Patch',
-    //     subtitle: 'planted corners',
-    //     description: 'Stone planters occupy four corners of the grove. Bloom in the cross.',
-    //     difficulty: 3,
-    //     blocked: [
-    //         [-3, 0],
-    //         [-3, 1],
-    //         [-2, 1],
-    //         [0, -3],
-    //         [1, -3],
-    //         [1, -2],
-    //         [3, -1],
-    //         [3, 0],
-    //         [2, 0],
-    //         [0, 3],
-    //         [-1, 3],
-    //         [-1, 2],
-    //     ].map(([q, r]) => ({q, r})),
-    //     accent: '#EDC765',
-    //     icon: 'P',
-    // }),
-    // layout({
-    //     id: 'stone-circle',
-    //     name: 'Stone Circle',
-    //     subtitle: 'ancient ring',
-    //     description: 'A ring of standing stones surrounds the grove. Only the inner sanctum is yours.',
-    //     difficulty: 4,
-    //     blocked: cellsInRadius(BOARD_RADIUS).filter(
-    //         ({q, r}) => Math.max(Math.abs(q), Math.abs(r), Math.abs(-q - r)) === BOARD_RADIUS
-    //     ),
-    //     accent: '#C9A26A',
-    //     icon: 'O',
-    // }),
-    // layout({
-    //     id: 'winding-path',
-    //     name: 'Winding Path',
-    //     subtitle: 'the long way round',
-    //     description: 'A zigzag of stones forces long, winding placements. The hardest grove.',
-    //     difficulty: 5,
-    //     blocked: [
-    //         [-3, 1],
-    //         [-2, 1],
-    //         [-2, 0],
-    //         [-1, -1],
-    //         [0, -1],
-    //         [0, -2],
-    //         [1, 0],
-    //         [1, 1],
-    //         [2, 1],
-    //         [2, -1],
-    //         [3, -1],
-    //     ].map(([q, r]) => ({q, r})),
-    //     accent: '#D8A2BC',
-    //     icon: 'W',
-    //}),
-  ];
-
-  // js/utils/Events.ts
-  var EventEmitter = class {
-    listeners = [];
-    /**
-     * Register a listener.
-     *
-     * @param listener - Listener to add.
-     */
-    wrapperMap = /* @__PURE__ */ new Map();
-    add(listener) {
-      this.listeners.push(listener);
-      this.wrapperMap.set(listener, listener);
+  // js/classes/Tags.ts
+  var _Tags2 = class {
+    _tagList = /* @__PURE__ */ new Map();
+    static get instance() {
+      if (!_Tags2._instance) {
+        _Tags2._instance = new _Tags2();
+      }
+      return _Tags2._instance;
     }
-    /**
-     * Register a listener that will only be called if the predicate returns true.
-     *
-     * @param predicate - Predicate function to filter.
-     * @param listener - Listener to add.
-     *
-     * @example
-     * ```ts
-     * const e = new EventEmitter<[number, string]>();
-     * e.addFiltered((id, name) => id > 0, (id, name) => console.log(id, name));
-     * e.emit(0, 'alice'); // not logged
-     * e.emit(1, 'bob'); // logged
-     * ```
-     */
-    addFiltered(predicate, listener) {
-      const wrapper = (...data) => {
-        if (predicate(...data))
-          listener(...data);
-      };
-      this.listeners.push(wrapper);
-      this.wrapperMap.set(listener, wrapper);
-      return () => {
-        this.remove(listener);
-      };
+    constructor() {
     }
-    /**
-     * Remove a previously registered listener.
-     *
-     * @param listener - Listener to remove.
-     */
-    remove(listener) {
-      const wrapper = this.wrapperMap.get(listener) ?? listener;
-      this.listeners = this.listeners.filter((l2) => l2 !== wrapper);
-      this.wrapperMap.delete(listener);
+    static setTag(tag, hexagonTileID) {
+      const instance = _Tags2.instance;
+      if (!instance._tagList.has(tag)) {
+        instance._tagList.set(tag, /* @__PURE__ */ new Set());
+      }
+      instance._tagList.get(tag)?.add(hexagonTileID);
     }
-    /**
-     * Emit an event to all registered listeners.
-     *
-     * @param data - Spread arguments forwarded to each listener.
-     *
-     * @example
-     * ```ts
-     * const e = new EventEmitter<[number, string]>();
-     * e.add((id, name) => console.log(id, name));
-     *
-     * e.emit(1, 'alice'); // logs: 1 alice
-     * ```
-     */
-    emit(...data) {
-      this.listeners.forEach((listener) => listener(...data));
+    static getTags(hexagonTileID) {
+      const instance = _Tags2.instance;
+      const tags = [];
+      for (const [tag, tileIDs] of instance._tagList.entries()) {
+        if (tileIDs.has(hexagonTileID)) {
+          tags.push(tag);
+        }
+      }
+      return tags;
     }
-    /**
-     * Remove all listeners.
-     */
-    clear() {
-      this.listeners.length = 0;
+    static hasTag(tag, hexagonTileID) {
+      const instance = _Tags2.instance;
+      return instance._tagList.get(tag)?.has(hexagonTileID) ?? false;
+    }
+    static removeTag(tag, hexagonTileID) {
+      const instance = _Tags2.instance;
+      if (instance._tagList.has(tag)) {
+        const tileIDs = instance._tagList.get(tag);
+        if (tileIDs?.delete(hexagonTileID)) {
+          if (tileIDs.size === 0) {
+            instance._tagList.delete(tag);
+          }
+          return true;
+        }
+      }
+      return false;
+    }
+    static getTilesWithTag(tag) {
+      const instance = _Tags2.instance;
+      return Array.from(instance._tagList.get(tag) || []);
+    }
+    static getTileWithTag(tag) {
+      return _Tags2.getTilesWithTag(tag)[0];
     }
   };
+  var Tags2 = _Tags2;
+  __publicField(Tags2, "_instance");
 
-  // js/services/GamePlayService.ts
-  var GamePlayService = class {
-    constructor(dominoService, scoreService, gameModel, matchSize) {
-      this.dominoService = dominoService;
-      this.scoreService = scoreService;
-      this.gameModel = gameModel;
-      this.matchSize = matchSize;
+  // js/classes/HexagonTile.ts
+  var TILE_SIZE = 1;
+  var HexagonTile = class {
+    /**
+     * Creates a new HexagonTile instance.
+     * @param x - The x-coordinate in cube coordinates.
+     * @param y - The y-coordinate in cube coordinates.
+     * @param z - The z-coordinate in cube coordinates.
+     */
+    constructor(x2, y2, z) {
+      this.x = x2;
+      this.y = y2;
+      this.z = z;
+      this._id = `${x2},${y2},${z}`;
     }
-    onBoardCleared = new EventEmitter();
-    onBoardCreated = new EventEmitter();
-    /** Published once per legal move, after placement, removal, scoring and the end check. */
-    onMoveCompleted = new EventEmitter();
-    /** Published whenever the current or next piece changes; `undefined` means no run is active. */
-    onQueueChanged = new EventEmitter();
-    onPieceRotated = new EventEmitter();
-    pieces;
-    get queue() {
-      return this.pieces;
+    _id;
+    get id() {
+      return this._id;
     }
-    getBoard() {
-      return this.gameModel.snapshot();
-    }
-    getCell(key) {
-      return this.gameModel.getCell(key);
-    }
-    clearBoard() {
-      this.pieces = void 0;
-      this.gameModel.clear();
-      this.onBoardCleared.emit();
-      this.onQueueChanged.emit(void 0);
-    }
-    newGame() {
-      this.clearBoard();
-      this.scoreService.clearScore();
-      for (let x2 = -BOARD_RADIUS; x2 <= BOARD_RADIUS; x2++) {
-        for (let z = -BOARD_RADIUS; z <= BOARD_RADIUS; z++) {
-          const y2 = -x2 - z;
-          if (Math.abs(y2) <= BOARD_RADIUS) {
-            this.gameModel.addCell(x2, y2, z);
-          }
-        }
-      }
-      this.onBoardCreated.emit();
-      this.pieces = { current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece() };
-      this.onQueueChanged.emit(this.pieces);
-    }
-    /** Returns the two cells the current piece would occupy from this anchor, or nothing if the move is illegal. */
-    getPlacement(anchor) {
-      if (!this.pieces) {
-        return;
-      }
-      return this.findPair(anchor, this.pieces.current.direction);
-    }
-    findPair(anchor, direction2) {
-      const first = this.gameModel.getCell(anchor);
-      if (!first || !this.gameModel.isFree(anchor)) {
-        return;
-      }
-      const { x: x2, y: y2, z } = first.neighbors()[direction2];
-      const second = this.gameModel.getCellAt(x2, y2, z);
-      if (second && this.gameModel.isFree(second.id)) {
-        return [first, second];
-      }
-    }
-    hasLegalMove() {
-      return this.gameModel.getCells().some((cell) => {
-        for (let direction2 = 0; direction2 < 6; direction2++) {
-          if (this.findPair(cell.id, direction2)) {
-            return true;
-          }
-        }
-        return false;
+    /**
+     * Calculates the neighboring tiles in cube coordinates.
+     * @returns An array of neighboring tiles' cube coordinates.
+     */
+    neighbors() {
+      const directions = [
+        [1, 0, -1],
+        [1, -1, 0],
+        [0, -1, 1],
+        [-1, 0, 1],
+        [-1, 1, 0],
+        [0, 1, -1]
+        // [1, -1, 0],
+        // [1, 0, -1],
+        // [0, 1, -1],
+        // [-1, 1, 0],
+        // [-1, 0, 1],
+        // [0, -1, 1],
+      ];
+      return directions.map((a2) => {
+        return {
+          x: this.x + a2[0],
+          y: this.y + a2[1],
+          z: this.z + a2[2]
+        };
       });
     }
-    placePiece(anchor) {
-      const pair = this.getPlacement(anchor);
-      if (!pair || !this.pieces) {
-        return false;
-      }
-      const { current: piece, next } = this.pieces;
-      const placed = pair.map(
-        (cell, index) => ({
-          cell: cell.id,
-          kind: index === 0 ? piece.first : piece.second,
-          pieceId: piece.id,
-          direction: piece.direction
-        })
-      );
-      for (const tile of placed) {
-        this.gameModel.place(tile);
-      }
-      const groups = [this.collectMatchingGroup(pair[0], piece.first)];
-      if (piece.first !== piece.second) {
-        groups.push(this.collectMatchingGroup(pair[1], piece.second));
-      }
-      const matched = groups.filter((group) => group.cells.length >= this.matchSize);
-      const removed = matched.flatMap((group) => group.cells);
-      for (const key of removed) {
-        this.gameModel.remove(key);
-      }
-      const cleared = this.gameModel.tileCount === 0;
-      const gameOver = !this.hasLegalMove();
-      const score = this.scoreService.scoreTurn(
-        matched.map((group) => group.cells.length),
-        cleared
-      );
-      this.pieces = gameOver ? void 0 : { current: next, next: this.dominoService.nextPiece() };
-      this.onMoveCompleted.emit({ piece, placed, matched, removed, score, cleared, gameOver });
-      this.onQueueChanged.emit(this.pieces);
-      return true;
+    /**
+     * Converts the cube coordinates of this tile to 2D coordinates.
+     * @returns The 2D position of the tile.
+     */
+    to2D() {
+      const x2D = TILE_SIZE * Math.sqrt(3) * (this.x + this.z / 2);
+      const y2D = TILE_SIZE * (3 / 2) * this.z;
+      return { x: x2D, y: y2D };
     }
-    rotatePreviewTileCounterClockwise() {
-      this.rotate(-1);
+    /**
+     * Converts 2D coordinates to cube coordinates and rounds to the nearest hex tile.
+     * @param x2D - The x-coordinate in 2D space.
+     * @param y2D - The y-coordinate in 2D space.
+     * @returns The cube coordinates of the nearest hex tile.
+     */
+    static from2D(x2D, y2D) {
+      const q = (x2D * Math.sqrt(3) / 3 - y2D / 3) / TILE_SIZE;
+      const r2 = y2D * 2 / 3 / TILE_SIZE;
+      const [x2, y2, z] = HexagonTile.roundCube(q, -q - r2, r2);
+      return { x: x2, y: y2, z };
     }
-    rotatePreviewTileClockwise() {
-      this.rotate(1);
-    }
-    rotate(step) {
-      if (!this.pieces) {
-        return;
+    /**
+     * Rounds cube coordinates to the nearest hex tile.
+     * @param x - The x-coordinate in cube space.
+     * @param y - The y-coordinate in cube space.
+     * @param z - The z-coordinate in cube space.
+     * @returns The rounded cube coordinates.
+     */
+    static roundCube(x2, y2, z) {
+      let rx = Math.round(x2);
+      let ry = Math.round(y2);
+      let rz = Math.round(z);
+      const xDiff = Math.abs(rx - x2);
+      const yDiff = Math.abs(ry - y2);
+      const zDiff = Math.abs(rz - z);
+      if (xDiff > yDiff && xDiff > zDiff) {
+        rx = -ry - rz;
+      } else if (yDiff > zDiff) {
+        ry = -rx - rz;
+      } else {
+        rz = -rx - ry;
       }
-      const current = { ...this.pieces.current, direction: (this.pieces.current.direction + step + 6) % 6 };
-      this.pieces = { ...this.pieces, current };
-      this.onPieceRotated.emit(current);
+      return [rx, ry, rz];
     }
-    collectMatchingGroup(start, kind) {
-      const cells = /* @__PURE__ */ new Set([start.id]);
-      const pending = [start];
-      for (const cell of pending) {
-        for (const { x: x2, y: y2, z } of cell.neighbors()) {
-          const neighbor = this.gameModel.getCellAt(x2, y2, z);
-          if (neighbor && !cells.has(neighbor.id) && this.gameModel.getTile(neighbor.id)?.kind === kind) {
-            cells.add(neighbor.id);
-            pending.push(neighbor);
-          }
-        }
-      }
-      return { kind, cells: [...cells] };
+    addTag(tag) {
+      Tags2.setTag(tag, this._id);
+    }
+    hasTag(tag) {
+      return Tags2.hasTag(tag, this._id);
+    }
+    equals(other) {
+      return this.x === other.x && this.y === other.y && this.z === other.z;
     }
   };
-
-  // js/utils/ServiceLocator.ts
-  var ServiceLocator2 = class {
-    services = /* @__PURE__ */ new Map();
-    factories = /* @__PURE__ */ new Map();
-    registerSingleton(key, instance) {
-      this.services.set(key, instance);
-    }
-    registerTransient(key, factory) {
-      this.factories.set(key, factory);
-    }
-    get(key) {
-      const factory = this.factories.get(key);
-      if (factory) {
-        return factory();
-      }
-      const service = this.services.get(key);
-      if (!service) {
-        throw new Error(`Service not registered`);
-      }
-      return service;
-    }
-  };
-  var serviceLocator = new ServiceLocator2();
-
-  // js/components/tile-data.ts
-  var tile_data_exports = {};
-  __export(tile_data_exports, {
-    TileData: () => TileData
-  });
-  var TileData = class extends Component3 {
-    cell = "";
-  };
-  __publicField(TileData, "TypeName", "tile-data");
-  __decorateClass([
-    property.string()
-  ], TileData.prototype, "cell", 2);
-
-  // js/components/tile-prefabs.ts
-  var tile_prefabs_exports = {};
-  __export(tile_prefabs_exports, {
-    TilePrefabs: () => TilePrefabs
-  });
-
-  // js/config/TileDefinitions.ts
-  var NATURE_TILES = [
-    { id: "mushroom", name: "mushroom", prefab: "Tile_Mushroom" },
-    { id: "leaf", name: "leaf", prefab: "Tile_Leaf" },
-    { id: "raindrop", name: "raindrop", prefab: "Tile_Raindrop" },
-    { id: "sunflower", name: "sunflower", prefab: "Tile_Sunflower" },
-    { id: "berry", name: "berry", prefab: "Tile_Berry" },
-    { id: "acorn", name: "acorn", prefab: "Tile_Acorn" },
-    { id: "pine-cone", name: "pine cone", prefab: "Tile_Pinecone" },
-    { id: "feather", name: "feather", prefab: "Tile_Feather" },
-    { id: "strawberry", name: "strawberry", prefab: "Tile_Strawberry" },
-    { id: "carrot", name: "carrot", prefab: "Tile_Carrot" },
-    { id: "clover", name: "clover", prefab: "Tile_Clover" },
-    { id: "lavender", name: "lavender", prefab: "Tile_Lavender" },
-    { id: "pumpkin", name: "pumpkin", prefab: "Tile_Pumpkin" },
-    { id: "daisy", name: "daisy", prefab: "Tile_Daisy" },
-    { id: "poppy", name: "poppy", prefab: "Tile_Poppy" }
-  ];
 
   // node_modules/@preact/signals-core/dist/signals-core.module.js
   var i = Symbol.for("preact-signals");
@@ -14594,14 +14386,37 @@
     return r2;
   }
 
+  // js/utils/SeededRandom.ts
+  function createSeededRandom(seed2) {
+    let state = 2166136261;
+    for (let i2 = 0; i2 < seed2.length; i2++) {
+      state = Math.imul(state ^ seed2.charCodeAt(i2), 16777619);
+    }
+    return () => {
+      state = state + 1831565813 | 0;
+      let value = Math.imul(state ^ state >>> 15, 1 | state);
+      value = value + Math.imul(value ^ value >>> 7, 61 | value) ^ value;
+      return ((value ^ value >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
   // js/services/GameFlowService.ts
   var GameFlowService = class {
-    constructor(gamePlayService, gameOverDelayMs) {
+    constructor(gamePlayService, layoutService, scoreService, recordsService, settingsService, challengeService, gameOverDelayMs) {
       this.gamePlayService = gamePlayService;
+      this.layoutService = layoutService;
+      this.scoreService = scoreService;
+      this.recordsService = recordsService;
+      this.settingsService = settingsService;
+      this.challengeService = challengeService;
+      this.setup = y(this.createLayoutSetup());
+      this.runSetup = this.setup;
       gamePlayService.onMoveCompleted.add((result) => {
-        if (!result.gameOver) {
+        if (!result.gameOver || !this.runInProgress) {
           return;
         }
+        this.recordsService.submit(this.setup.value.recordId, this.scoreService.score.value);
+        this.runInProgress = false;
         this.resultsTimer = setTimeout(() => {
           this.gamePlayService.clearBoard();
           this.state.value = "game-over" /* GameOver */;
@@ -14611,18 +14426,134 @@
     tileStatus = y("loading");
     state = y("menu" /* Menu */);
     gameState = this.state;
+    setup;
+    /** Setup of the current or latest run. */
+    runSetup;
+    /** Cleared when a run ends so it is only recorded once. */
+    runInProgress = false;
     resultsTimer;
+    /** Plays the selected layout with dominoes that differ every run. */
+    play() {
+      this.setup.value = this.createLayoutSetup();
+      this.startOrShowGuide();
+    }
+    /** Plays today's challenge, which deals everyone the same dominoes. */
+    playDaily() {
+      this.setup.value = this.challengeService.getDaily();
+      this.startOrShowGuide();
+    }
+    /** Opens the guide from the menu; continuing from it plays the selected layout. */
+    showGuide() {
+      this.setup.value = this.createLayoutSetup();
+      this.state.value = "guide" /* Guide */;
+    }
+    /** The guide opens first when the player has never seen it. */
+    startOrShowGuide() {
+      if (this.settingsService.settings.value.guideSeen) {
+        this.startGame();
+      } else {
+        this.state.value = "guide" /* Guide */;
+      }
+    }
+    createLayoutSetup() {
+      const layout = this.layoutService.selectedLayout.value;
+      return { recordId: layout.definition.id, name: layout.definition.name, layout };
+    }
+    /** Starts a run with the current setup, so a finished challenge can be replayed. */
     startGame() {
+      this.dismissGuide();
       clearTimeout(this.resultsTimer);
-      this.gamePlayService.newGame();
+      const { layout, seed: seed2 } = this.setup.value;
+      this.gamePlayService.newGame(layout, seed2 === void 0 ? void 0 : createSeededRandom(seed2));
+      this.runInProgress = true;
       this.state.value = "playing" /* Playing */;
     }
+    /** Holds the current run. A finished run waiting for its results cannot be paused. */
+    pause() {
+      if (this.state.value === "playing" /* Playing */ && this.runInProgress) {
+        this.state.value = "paused" /* Paused */;
+      }
+    }
+    resume() {
+      if (this.state.value === "paused" /* Paused */) {
+        this.state.value = "playing" /* Playing */;
+      }
+    }
+    togglePause() {
+      if (this.state.value === "paused" /* Paused */) {
+        this.resume();
+      } else {
+        this.pause();
+      }
+    }
+    /** Abandons the current run without recording it and starts the same setup again. */
+    restart() {
+      this.gamePlayService.clearBoard();
+      this.startGame();
+    }
     returnToMenu() {
+      this.dismissGuide();
       clearTimeout(this.resultsTimer);
+      this.runInProgress = false;
       this.gamePlayService.clearBoard();
       this.state.value = "menu" /* Menu */;
     }
+    dismissGuide() {
+      if (this.state.value === "guide" /* Guide */) {
+        this.settingsService.set("guideSeen", true);
+      }
+    }
   };
+
+  // js/utils/ServiceLocator.ts
+  var ServiceLocator2 = class {
+    services = /* @__PURE__ */ new Map();
+    factories = /* @__PURE__ */ new Map();
+    registerSingleton(key, instance) {
+      this.services.set(key, instance);
+    }
+    registerTransient(key, factory) {
+      this.factories.set(key, factory);
+    }
+    get(key) {
+      const factory = this.factories.get(key);
+      if (factory) {
+        return factory();
+      }
+      const service = this.services.get(key);
+      if (!service) {
+        throw new Error(`Service not registered`);
+      }
+      return service;
+    }
+  };
+  var serviceLocator = new ServiceLocator2();
+
+  // js/components/tile-prefabs.ts
+  var tile_prefabs_exports = {};
+  __export(tile_prefabs_exports, {
+    TilePrefabs: () => TilePrefabs
+  });
+
+  // js/config/TileDefinitions.ts
+  var NATURE_TILES = [
+    { id: "mushroom", name: "mushroom", prefab: "Tile_Mushroom" },
+    { id: "leaf", name: "leaf", prefab: "Tile_Leaf" },
+    { id: "raindrop", name: "raindrop", prefab: "Tile_Raindrop" },
+    { id: "sunflower", name: "sunflower", prefab: "Tile_Sunflower" },
+    { id: "berry", name: "berry", prefab: "Tile_Berry" },
+    { id: "acorn", name: "acorn", prefab: "Tile_Acorn" },
+    { id: "pine-cone", name: "pine cone", prefab: "Tile_Pinecone" },
+    { id: "feather", name: "feather", prefab: "Tile_Feather" },
+    { id: "strawberry", name: "strawberry", prefab: "Tile_Strawberry" },
+    { id: "carrot", name: "carrot", prefab: "Tile_Carrot" },
+    { id: "clover", name: "clover", prefab: "Tile_Clover" },
+    { id: "lavender", name: "lavender", prefab: "Tile_Lavender" },
+    { id: "pumpkin", name: "pumpkin", prefab: "Tile_Pumpkin" },
+    { id: "daisy", name: "daisy", prefab: "Tile_Daisy" },
+    { id: "poppy", name: "poppy", prefab: "Tile_Poppy" }
+  ];
+  var BLOCKED_TILE = { id: "rock", name: "rock", prefab: "Tile_Rock" };
 
   // js/utils/EWUtils.ts
   function rotationToDegrees(rotation) {
@@ -14632,17 +14563,37 @@
     rotationToDegrees
   };
 
+  // js/components/tile-data.ts
+  var tile_data_exports = {};
+  __export(tile_data_exports, {
+    TileData: () => TileData
+  });
+  var TileData = class extends Component3 {
+    cell = "";
+  };
+  __publicField(TileData, "TypeName", "tile-data");
+  __decorateClass([
+    property.string()
+  ], TileData.prototype, "cell", 2);
+
   // js/components/tile-prefabs.ts
+  var SHADOW_RADII = [0.86, 1.2];
+  var SHADOW_OPACITY = 0.5;
+  var SHADOW_HEIGHT = 0.02;
   var TilePrefabs = class extends PrefabsBase {
+    shadowMesh;
     PrefabBinName() {
       return "Tiles.bin";
     }
     async start() {
+      if (!this.shadowMaterial) {
+        throw new Error("tile-prefabs: missing shadowMaterial");
+      }
       const flow = serviceLocator.get(GameFlowService);
       flow.tileStatus.value = "loading";
       try {
         await super.start();
-        for (const name of ["Placeholder", ...NATURE_TILES.map((tile) => tile.prefab)]) {
+        for (const name of ["Placeholder", BLOCKED_TILE.prefab, ...NATURE_TILES.map((tile) => tile.prefab)]) {
           if (!this.prefabs.findByName(name).length) {
             throw new Error(`tile-prefabs: missing ${name} in Tiles.bin`);
           }
@@ -14660,11 +14611,27 @@
         throw new Error("tile-prefabs: cannot spawn Placeholder");
       }
       object.parent = parent;
+      const collider = object.getComponent(PhysXComponent);
+      if (!collider) {
+        throw new Error("tile-prefabs: Placeholder has no collider");
+      }
+      collider.extents = object.getScalingWorld();
       object.addComponent(TileData, { cell });
       wlUtils.setActive(object, true);
       return object;
     }
-    spawnTile(kind, parent, direction2) {
+    /** Spawns the stone that fills a blocked cell. It has no collider, so cursors ignore it. */
+    spawnBlocker(parent) {
+      const object = this.spawn(BLOCKED_TILE.prefab);
+      if (!object) {
+        throw new Error(`tile-prefabs: cannot spawn ${BLOCKED_TILE.prefab}`);
+      }
+      object.parent = parent;
+      object.setScalingLocal([1, 0.35, 1]);
+      return object;
+    }
+    /** Spawns a tile with a contact shadow. A lifted tile leaves `grounded` off and places its shadow separately. */
+    spawnTile(kind, parent, direction2, grounded = true) {
       const definition = NATURE_TILES.find((tile) => tile.id === kind);
       const object = definition && this.spawn(definition.prefab);
       if (!object) {
@@ -14672,19 +14639,387 @@
       }
       object.parent = parent;
       this.rotateTile(object, direction2);
+      if (grounded) {
+        this.spawnShadow(object);
+      }
+      return object;
+    }
+    spawnShadow(parent) {
+      const object = this.engine.scene.addObject(parent);
+      this.shadowMesh ??= this.createShadowMesh();
+      object.addComponent(MeshComponent, { mesh: this.shadowMesh, material: this.shadowMaterial });
+      object.setPositionLocal([0, SHADOW_HEIGHT, 0]);
       return object;
     }
     rotateTile(object, direction2) {
       object.setRotationLocal(quat_exports.fromEuler(quat_exports.create(), 0, EWUtils.rotationToDegrees(direction2), 0));
     }
+    /** A hexagon fan with a soft rim, so one shared mesh gives blurred shadows without a texture. */
+    createShadowMesh() {
+      const positions = [0, 0, 0];
+      const colors = [0, 0, 0, SHADOW_OPACITY];
+      const indices = [];
+      SHADOW_RADII.forEach((radius, ring) => {
+        for (let corner = 0; corner < 6; corner++) {
+          const angle3 = (corner + 0.5) * Math.PI / 3;
+          positions.push(Math.cos(angle3) * radius, 0, Math.sin(angle3) * radius);
+          colors.push(0, 0, 0, ring ? 0 : SHADOW_OPACITY);
+        }
+      });
+      for (let corner = 0; corner < 6; corner++) {
+        const inner = 1 + corner;
+        const nextInner = 1 + (corner + 1) % 6;
+        indices.push(0, nextInner, inner);
+        indices.push(inner, nextInner, inner + 6, nextInner, nextInner + 6, inner + 6);
+      }
+      const mesh = this.engine.meshes.create({
+        vertexCount: positions.length / 3,
+        indexData: new Uint16Array(indices),
+        indexType: MeshIndexType.UnsignedShort
+      });
+      mesh.attribute(MeshAttribute.Position)?.set(0, positions);
+      mesh.attribute(MeshAttribute.Color)?.set(0, colors);
+      mesh.update();
+      return mesh;
+    }
   };
   __publicField(TilePrefabs, "TypeName", "tile-prefabs");
   __publicField(TilePrefabs, "InheritProperties", true);
+  __decorateClass([
+    property.material({ required: true })
+  ], TilePrefabs.prototype, "shadowMaterial", 2);
+
+  // js/components/guide-example.ts
+  var LIFTED = 0.6;
+  var EXAMPLE = [
+    { kind: "leaf", cell: new HexagonTile(0, 2, -2), height: 0 },
+    { kind: "leaf", cell: new HexagonTile(1, 1, -2), height: 0 },
+    { kind: "leaf", cell: new HexagonTile(2, 0, -2), height: LIFTED },
+    { kind: "berry", cell: new HexagonTile(3, -1, -2), height: LIFTED }
+  ];
+  var GuideExample = class extends Component3 {
+    tiles = [];
+    unsubscribe;
+    start() {
+      const prefabs = this.tilePrefabsObject?.getComponent(TilePrefabs);
+      if (!prefabs) {
+        throw new Error("guide-example: missing TilePrefabs component");
+      }
+      this.tilePrefabs = prefabs;
+    }
+    onActivate() {
+      this.unsubscribe = serviceLocator.get(GameFlowService).gameState.subscribe(this.onStateChanged);
+    }
+    onDeactivate() {
+      this.unsubscribe?.();
+      this.clear();
+    }
+    clear() {
+      for (const tile of this.tiles) {
+        if (!tile.isDestroyed) {
+          tile.destroy();
+        }
+      }
+      this.tiles = [];
+    }
+    onStateChanged = (state) => {
+      this.clear();
+      if (state !== "guide" /* Guide */) {
+        return;
+      }
+      this.tiles = EXAMPLE.map(({ kind, cell, height }) => {
+        const tile = this.tilePrefabs.spawnTile(kind, this.object, 0);
+        const { x: x2, y: y2 } = cell.to2D();
+        tile.setPositionLocal([x2, height, y2]);
+        return tile;
+      });
+    };
+  };
+  __publicField(GuideExample, "TypeName", "guide-example");
+  __decorateClass([
+    property.object({ required: true })
+  ], GuideExample.prototype, "tilePrefabsObject", 2);
 
   // js/components/hex-grid.ts
+  var hex_grid_exports = {};
+  __export(hex_grid_exports, {
+    HexGrid: () => HexGrid
+  });
+
+  // js/utils/Events.ts
+  var EventEmitter = class {
+    listeners = [];
+    /**
+     * Register a listener.
+     *
+     * @param listener - Listener to add.
+     */
+    wrapperMap = /* @__PURE__ */ new Map();
+    add(listener) {
+      this.listeners.push(listener);
+      this.wrapperMap.set(listener, listener);
+    }
+    /**
+     * Register a listener that will only be called if the predicate returns true.
+     *
+     * @param predicate - Predicate function to filter.
+     * @param listener - Listener to add.
+     *
+     * @example
+     * ```ts
+     * const e = new EventEmitter<[number, string]>();
+     * e.addFiltered((id, name) => id > 0, (id, name) => console.log(id, name));
+     * e.emit(0, 'alice'); // not logged
+     * e.emit(1, 'bob'); // logged
+     * ```
+     */
+    addFiltered(predicate, listener) {
+      const wrapper = (...data) => {
+        if (predicate(...data))
+          listener(...data);
+      };
+      this.listeners.push(wrapper);
+      this.wrapperMap.set(listener, wrapper);
+      return () => {
+        this.remove(listener);
+      };
+    }
+    /**
+     * Remove a previously registered listener.
+     *
+     * @param listener - Listener to remove.
+     */
+    remove(listener) {
+      const wrapper = this.wrapperMap.get(listener) ?? listener;
+      this.listeners = this.listeners.filter((l2) => l2 !== wrapper);
+      this.wrapperMap.delete(listener);
+    }
+    /**
+     * Emit an event to all registered listeners.
+     *
+     * @param data - Spread arguments forwarded to each listener.
+     *
+     * @example
+     * ```ts
+     * const e = new EventEmitter<[number, string]>();
+     * e.add((id, name) => console.log(id, name));
+     *
+     * e.emit(1, 'alice'); // logs: 1 alice
+     * ```
+     */
+    emit(...data) {
+      this.listeners.forEach((listener) => listener(...data));
+    }
+    /**
+     * Remove all listeners.
+     */
+    clear() {
+      this.listeners.length = 0;
+    }
+  };
+
+  // js/services/GamePlayService.ts
+  var GamePlayService = class {
+    constructor(dominoService, scoreService, gameModel, matchSize) {
+      this.dominoService = dominoService;
+      this.scoreService = scoreService;
+      this.gameModel = gameModel;
+      this.matchSize = matchSize;
+    }
+    onBoardCleared = new EventEmitter();
+    onBoardCreated = new EventEmitter();
+    /** Published once per legal move, after placement, removal, scoring and the end check. */
+    onMoveCompleted = new EventEmitter();
+    /** Published whenever the current or next piece changes; `undefined` means no run is active. */
+    onQueueChanged = new EventEmitter();
+    onPieceRotated = new EventEmitter();
+    pieces;
+    get queue() {
+      return this.pieces;
+    }
+    getBoard() {
+      return this.gameModel.snapshot();
+    }
+    getCell(key) {
+      return this.gameModel.getCell(key);
+    }
+    clearBoard() {
+      this.pieces = void 0;
+      this.gameModel.clear();
+      this.onBoardCleared.emit();
+      this.onQueueChanged.emit(void 0);
+    }
+    newGame(layout, random4 = Math.random) {
+      this.clearBoard();
+      this.scoreService.clearScore();
+      for (const { q, r: r2, blocked } of layout.cells) {
+        this.gameModel.addCell(q, -q - r2, r2, blocked);
+      }
+      this.onBoardCreated.emit();
+      this.dominoService.startSequence(random4);
+      this.pieces = { current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece() };
+      this.onQueueChanged.emit(this.pieces);
+    }
+    /** Returns the two cells the current piece would occupy from this anchor, or nothing if the move is illegal. */
+    getPlacement(anchor) {
+      if (!this.pieces) {
+        return;
+      }
+      return this.findPair(anchor, this.pieces.current.direction);
+    }
+    /** Describes both landing cells from this anchor, legal or not, so the player can see what is in the way. */
+    getTargets(anchor) {
+      const first = this.gameModel.getCell(anchor);
+      if (!this.pieces || !first) {
+        return;
+      }
+      const { x: x2, y: y2, z } = first.neighbors()[this.pieces.current.direction];
+      return [this.toTarget(first), this.toTarget(new HexagonTile(x2, y2, z))];
+    }
+    toTarget(cell) {
+      if (!this.gameModel.getCell(cell.id)) {
+        return { cell, status: "outside" };
+      }
+      if (this.gameModel.isBlocked(cell.id)) {
+        return { cell, status: "blocked" };
+      }
+      return { cell, status: this.gameModel.isFree(cell.id) ? "free" : "taken" };
+    }
+    findPair(anchor, direction2) {
+      const first = this.gameModel.getCell(anchor);
+      if (!first || !this.gameModel.isFree(anchor)) {
+        return;
+      }
+      const { x: x2, y: y2, z } = first.neighbors()[direction2];
+      const second = this.gameModel.getCellAt(x2, y2, z);
+      if (second && this.gameModel.isFree(second.id)) {
+        return [first, second];
+      }
+    }
+    hasLegalMove() {
+      return this.gameModel.getCells().some((cell) => {
+        for (let direction2 = 0; direction2 < 6; direction2++) {
+          if (this.findPair(cell.id, direction2)) {
+            return true;
+          }
+        }
+        return false;
+      });
+    }
+    placePiece(anchor) {
+      const pair = this.getPlacement(anchor);
+      if (!pair || !this.pieces) {
+        return false;
+      }
+      const { current: piece, next } = this.pieces;
+      const placed = pair.map(
+        (cell, index) => ({
+          cell: cell.id,
+          kind: index === 0 ? piece.first : piece.second,
+          pieceId: piece.id,
+          direction: piece.direction
+        })
+      );
+      for (const tile of placed) {
+        this.gameModel.place(tile);
+      }
+      const groups = [this.collectMatchingGroup(pair[0], piece.first)];
+      if (piece.first !== piece.second) {
+        groups.push(this.collectMatchingGroup(pair[1], piece.second));
+      }
+      const matched = groups.filter((group) => group.cells.length >= this.matchSize);
+      const removed = matched.flatMap((group) => group.cells);
+      for (const key of removed) {
+        this.gameModel.remove(key);
+      }
+      const cleared = this.gameModel.tileCount === 0;
+      const gameOver = !this.hasLegalMove();
+      const score = this.scoreService.scoreTurn(
+        matched.map((group) => group.cells.length),
+        cleared
+      );
+      this.pieces = gameOver ? void 0 : { current: next, next: this.dominoService.nextPiece() };
+      this.onMoveCompleted.emit({ piece, placed, matched, removed, score, cleared, gameOver });
+      this.onQueueChanged.emit(this.pieces);
+      return true;
+    }
+    rotatePreviewTileCounterClockwise() {
+      this.rotate(-1);
+    }
+    rotatePreviewTileClockwise() {
+      this.rotate(1);
+    }
+    rotate(step) {
+      if (!this.pieces) {
+        return;
+      }
+      const current = { ...this.pieces.current, direction: (this.pieces.current.direction + step + 6) % 6 };
+      this.pieces = { ...this.pieces, current };
+      this.onPieceRotated.emit(current);
+    }
+    collectMatchingGroup(start, kind) {
+      const cells = /* @__PURE__ */ new Set([start.id]);
+      const pending = [start];
+      for (const cell of pending) {
+        for (const { x: x2, y: y2, z } of cell.neighbors()) {
+          const neighbor = this.gameModel.getCellAt(x2, y2, z);
+          if (neighbor && !cells.has(neighbor.id) && this.gameModel.getTile(neighbor.id)?.kind === kind) {
+            cells.add(neighbor.id);
+            pending.push(neighbor);
+          }
+        }
+      }
+      return { kind, cells: [...cells] };
+    }
+  };
+
+  // js/services/SettingsService.ts
+  var STORAGE_KEY = "element-weaver.settings";
+  var SettingsService = class {
+    constructor(openStorage, defaults) {
+      this.openStorage = openStorage;
+      this.current = y({ ...defaults, ...this.read(defaults) });
+      this.settings = this.current;
+    }
+    settings;
+    current;
+    set(key, value) {
+      if (this.current.value[key] === value) {
+        return;
+      }
+      this.current.value = { ...this.current.value, [key]: value };
+      try {
+        this.openStorage().setItem(STORAGE_KEY, JSON.stringify(this.current.value));
+      } catch (error) {
+        console.warn("SettingsService: could not save settings", error);
+      }
+    }
+    toggle(key) {
+      this.set(key, !this.current.value[key]);
+    }
+    read(defaults) {
+      try {
+        const data = JSON.parse(this.openStorage().getItem(STORAGE_KEY) ?? "{}");
+        if (typeof data !== "object" || data === null) {
+          return {};
+        }
+        return Object.fromEntries(
+          Object.entries(data).filter(([key, value]) => key in defaults && typeof value === "boolean")
+        );
+      } catch {
+        return {};
+      }
+    }
+  };
+
+  // js/components/hex-grid.ts
+  var SETTLE_HEIGHT = 0.25;
+  var SETTLE_SECONDS = 0.15;
   var HexGrid = class extends Component3 {
     hexTiles = /* @__PURE__ */ new Map();
-    placeholders = [];
+    /** Drop targets and blocked terrain; both stay for the whole run. */
+    cellObjects = [];
+    settling = [];
     get gamePlayService() {
       return serviceLocator.get(GamePlayService);
     }
@@ -14710,37 +15045,53 @@
       this.gamePlayService.onBoardCreated.remove(this.render);
       this.gamePlayService.onMoveCompleted.remove(this.onMoveCompleted);
     }
+    update(dt) {
+      for (const tile of this.settling) {
+        tile.elapsed += dt;
+        if (!tile.object.isDestroyed) {
+          const remaining = Math.max(0, 1 - tile.elapsed / SETTLE_SECONDS);
+          tile.object.setPositionLocal([tile.x, SETTLE_HEIGHT * remaining * remaining, tile.z]);
+        }
+      }
+      if (this.settling.length) {
+        this.settling = this.settling.filter(({ elapsed }) => elapsed < SETTLE_SECONDS);
+      }
+    }
     clear = () => {
-      for (const object of [...this.hexTiles.values(), ...this.placeholders]) {
+      this.settling = [];
+      for (const object of [...this.hexTiles.values(), ...this.cellObjects]) {
         if (!object.isDestroyed) {
           object.destroy();
         }
       }
       this.hexTiles.clear();
-      this.placeholders.length = 0;
+      this.cellObjects.length = 0;
     };
     render = () => {
       this.clear();
       const board = this.gamePlayService.getBoard();
       for (const cell of board.cells) {
-        if (board.blocked.has(cell.id)) {
-          continue;
-        }
-        const object = this.tilePrefabs.spawnPlaceholder(this.object, cell.id);
+        const object = board.blocked.has(cell.id) ? this.tilePrefabs.spawnBlocker(this.object) : this.tilePrefabs.spawnPlaceholder(this.object, cell.id);
         const pos = cell.to2D();
         object.setPositionLocal([pos.x, 0, pos.y]);
-        this.placeholders.push(object);
+        this.cellObjects.push(object);
       }
       for (const tile of board.tiles) {
         this.spawnTile(tile);
       }
     };
     onMoveCompleted = (result) => {
+      const steady = serviceLocator.get(SettingsService).settings.value.reducedMotion;
       for (const tile of result.placed) {
-        this.spawnTile(tile);
+        const object = this.spawnTile(tile);
+        if (!steady) {
+          const [x2, , z] = object.getPositionLocal();
+          object.setPositionLocal([x2, SETTLE_HEIGHT, z]);
+          this.settling.push({ object, x: x2, z, elapsed: 0 });
+        }
       }
       result.removed.forEach((cell, index) => {
-        this.hexTiles.get(cell)?.addComponent(SelfDestruct, { lifeTime: 0.05 + index * 0.1 });
+        this.hexTiles.get(cell)?.addComponent(SelfDestruct, { lifeTime: 0.2 + index * 0.1 });
       });
     };
     spawnTile(tile) {
@@ -14756,6 +15107,7 @@
       object.addComponent(TileData, { cell: tile.cell });
       object.setPositionLocal([position.x, 0, position.y]);
       this.hexTiles.set(tile.cell, object);
+      return object;
     }
   };
   __publicField(HexGrid, "TypeName", "hex-grid");
@@ -14768,11 +15120,55 @@
   __export(input_helper_exports, {
     InputHelper: () => InputHelper
   });
-  var InputHelper = class extends Component3 {
-    //TODO: Implement a way to switch between left and right controller for rotating the tile preview.
-    get gamePlayService() {
-      return serviceLocator.get(GamePlayService);
+
+  // js/services/InputModeService.ts
+  var InputModeService = class {
+    current = y("mouse");
+    inputMode = this.current;
+    setInputMode(mode) {
+      this.current.value = mode;
     }
+  };
+
+  // js/services/TilePlayService.ts
+  var TilePlayService = class {
+    constructor(gamePlayService, gameFlowService, tileInteractionService, timing) {
+      this.gamePlayService = gamePlayService;
+      this.gameFlowService = gameFlowService;
+      this.timing = timing;
+      tileInteractionService.onCellClick.add(this.onCellClick);
+      gamePlayService.onMoveCompleted.add(this.onMoveCompleted);
+      gamePlayService.onBoardCreated.add(() => this.lockedUntil = 0);
+    }
+    lockedUntil = 0;
+    /** Turns the current domino one step. This stays available during the lock because it cannot commit a move. */
+    rotate(clockwise) {
+      if (!this.isPlaying()) {
+        return;
+      }
+      if (clockwise) {
+        this.gamePlayService.rotatePreviewTileClockwise();
+      } else {
+        this.gamePlayService.rotatePreviewTileCounterClockwise();
+      }
+    }
+    isPlaying() {
+      return this.gameFlowService.gameState.value === "playing" /* Playing */;
+    }
+    onCellClick = (cell) => {
+      if (this.isPlaying() && performance.now() >= this.lockedUntil) {
+        this.gamePlayService.placePiece(cell);
+      }
+    };
+    onMoveCompleted = ({ matched }) => {
+      const { placementLockMs, matchBaseLockMs, matchComboLockMs, maxMatchLockMs } = this.timing;
+      const lock = matched.length ? Math.min(matchBaseLockMs + (matched.length - 1) * matchComboLockMs, maxMatchLockMs) : placementLockMs;
+      this.lockedUntil = performance.now() + lock;
+    };
+  };
+
+  // js/components/input-helper.ts
+  var InputHelper = class extends Component3 {
     leftControllerObject;
     rightControllerObject;
     stickDeadzoneThreshold = 0.1;
@@ -14780,17 +15176,24 @@
     mouseTriggerThreshold = 1;
     rotation = vec3_exports.create();
     canRotateFromStick = true;
+    pauseButtonHeld = false;
+    coarsePointer = window.matchMedia("(pointer: coarse)");
     start() {
+      this.leftInput = this.leftControllerObject.getComponent(InputComponent);
       this.rightInput = this.rightControllerObject.getComponent(InputComponent);
     }
     update(dt) {
+      serviceLocator.get(InputModeService).setInputMode(this.detectInputMode());
       vec3_exports.zero(this.rotation);
-      const axesRight = this.rightInput.xrInputSource?.gamepad?.axes;
-      if (axesRight && (Math.abs(axesRight[2]) > this.stickDeadzoneThreshold || Math.abs(axesRight[3]) > this.stickDeadzoneThreshold)) {
-        this.rotation[0] = axesRight[2];
-        this.rotation[2] = axesRight[3];
+      const { leftHandedRotation } = serviceLocator.get(SettingsService).settings.value;
+      const input = leftHandedRotation ? this.leftInput : this.rightInput;
+      const axes = input.xrInputSource?.gamepad?.axes;
+      if (axes && (Math.abs(axes[2]) > this.stickDeadzoneThreshold || Math.abs(axes[3]) > this.stickDeadzoneThreshold)) {
+        this.rotation[0] = axes[2];
+        this.rotation[2] = axes[3];
       }
       this.handleStickRotation(this.rotation[0]);
+      this.handlePauseButton();
     }
     onActivate() {
       this.engine.canvas.addEventListener("wheel", this.onMouseScroll);
@@ -14799,6 +15202,23 @@
     onDeactivate() {
       this.engine.canvas.removeEventListener("wheel", this.onMouseScroll);
       window.removeEventListener("keydown", this.onKeyDown);
+    }
+    detectInputMode() {
+      const session = this.engine.xr?.session;
+      if (session) {
+        return [...session.inputSources].some((source) => source.hand) ? "hands" : "controllers";
+      }
+      return this.coarsePointer.matches ? "touch" : "mouse";
+    }
+    /** B or Y on either controller pauses and resumes. */
+    handlePauseButton() {
+      const pressed = [this.leftInput, this.rightInput].some(
+        (input) => input.xrInputSource?.gamepad?.buttons[5]?.pressed
+      );
+      if (pressed && !this.pauseButtonHeld) {
+        serviceLocator.get(GameFlowService).togglePause();
+      }
+      this.pauseButtonHeld = pressed;
     }
     handleStickRotation(rotationValue) {
       if (Math.abs(rotationValue) <= this.stickDeadzoneThreshold) {
@@ -14812,13 +15232,13 @@
       this.canRotateFromStick = false;
     }
     rotate(counterClockwise) {
-      if (counterClockwise) {
-        this.gamePlayService.rotatePreviewTileCounterClockwise();
-        return;
-      }
-      this.gamePlayService.rotatePreviewTileClockwise();
+      serviceLocator.get(TilePlayService).rotate(!counterClockwise);
     }
     onKeyDown = (event) => {
+      if (event.code === "Escape" && !event.repeat) {
+        serviceLocator.get(GameFlowService).togglePause();
+        return;
+      }
       if (event.code !== "Space" || event.defaultPrevented || serviceLocator.get(GameFlowService).gameState.value !== "playing" /* Playing */) {
         return;
       }
@@ -14857,10 +15277,10 @@
     property.float(1)
   ], InputHelper.prototype, "mouseTriggerThreshold", 2);
 
-  // js/components/tile-interaction.ts
-  var tile_interaction_exports = {};
-  __export(tile_interaction_exports, {
-    TileInteraction: () => TileInteraction
+  // js/components/move-feedback.ts
+  var move_feedback_exports = {};
+  __export(move_feedback_exports, {
+    MoveFeedback: () => MoveFeedback
   });
 
   // js/services/TileInteractionService.ts
@@ -14872,6 +15292,8 @@
     }
     onCellClick = new EventEmitter();
     currentHoveredTile = y(null);
+    /** Cursor that made the latest accepted click, so feedback can go to the matching hand. */
+    lastClickCursor;
     hovered = /* @__PURE__ */ new Map();
     clear = () => {
       this.hovered.clear();
@@ -14892,6 +15314,7 @@
     }
     emitTileClick(cell, cursor) {
       if (this.hovered.get(cursor)?.id === cell && this.currentHoveredTile.value?.id === cell) {
+        this.lastClickCursor = cursor;
         this.onCellClick.emit(cell);
       }
     }
@@ -14903,7 +15326,389 @@
     }
   };
 
+  // js/utils/CuePlayer.ts
+  var CuePlayer = class {
+    context;
+    /** A low wooden knock. */
+    playPlacement() {
+      this.play("triangle", [
+        { frequency: 196, delay: 0, duration: 0.09, volume: 0.25 },
+        { frequency: 98, delay: 0, duration: 0.14, volume: 0.25 }
+      ]);
+    }
+    /** Two rising notes per matched group. */
+    playMatch(groups) {
+      const notes = [523.25, 659.25, 783.99, 1046.5].slice(0, 2 * groups);
+      this.play(
+        "sine",
+        notes.map((frequency, index) => ({ frequency, delay: 0.12 + index * 0.09, duration: 0.3, volume: 0.14 }))
+      );
+    }
+    /** A slower held chord, clearly longer than a match. */
+    playBoardCleared() {
+      this.play(
+        "sine",
+        [392, 523.25, 659.25, 783.99].map((frequency, index) => ({
+          frequency,
+          delay: 0.5 + index * 0.14,
+          duration: 1.1,
+          volume: 0.1
+        }))
+      );
+    }
+    play(type, notes) {
+      if (!this.context) {
+        if (typeof AudioContext === "undefined") {
+          return;
+        }
+        this.context = new AudioContext();
+      }
+      const context = this.context;
+      void context.resume().catch(() => void 0);
+      for (const { frequency, delay, duration, volume } of notes) {
+        const start = context.currentTime + delay;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(volume, start + 8e-3);
+        gain.gain.exponentialRampToValueAtTime(1e-4, start + duration);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration);
+      }
+    }
+  };
+
+  // js/components/move-feedback.ts
+  var MoveFeedback = class extends Component3 {
+    cues = new CuePlayer();
+    onActivate() {
+      serviceLocator.get(GamePlayService).onMoveCompleted.add(this.onMoveCompleted);
+    }
+    onDeactivate() {
+      serviceLocator.get(GamePlayService).onMoveCompleted.remove(this.onMoveCompleted);
+    }
+    onMoveCompleted = (result) => {
+      const { sound, haptics } = serviceLocator.get(SettingsService).settings.value;
+      const groups = result.matched.length;
+      if (sound) {
+        this.cues.playPlacement();
+        if (groups) {
+          this.cues.playMatch(groups);
+        }
+        if (result.cleared) {
+          this.cues.playBoardCleared();
+        }
+      }
+      const cursor = serviceLocator.get(TileInteractionService).lastClickCursor;
+      if (haptics && cursor instanceof Component3) {
+        hapticFeedback(cursor.object, groups ? 0.6 : 0.3, groups ? 120 : 40);
+      }
+    };
+  };
+  __publicField(MoveFeedback, "TypeName", "move-feedback");
+
+  // js/components/pause-button.ts
+  var pause_button_exports = {};
+  __export(pause_button_exports, {
+    PauseButton: () => PauseButton
+  });
+  var RADIUS = 0.75;
+  var SEGMENTS = 24;
+  var EXTENTS = [RADIUS, 0.2, RADIUS];
+  var PauseButton = class extends Component3 {
+    target;
+    collider;
+    unsubscribeState;
+    static onRegister(engine) {
+      engine.registerComponent(CursorTarget);
+    }
+    start() {
+      if (!this.material) {
+        throw new Error("pause-button: missing material");
+      }
+      const face = Array.from({ length: SEGMENTS }, (_2, index) => {
+        const angle3 = index / SEGMENTS * Math.PI * 2;
+        return [Math.cos(angle3) * RADIUS, -Math.sin(angle3) * RADIUS];
+      });
+      this.addShape([face], 0, [0.98, 0.96, 0.92, 1]);
+      const bars = [-0.2, 0.2].map((x2) => [
+        [x2 - 0.1, -0.32],
+        [x2 - 0.1, 0.32],
+        [x2 + 0.1, 0.32],
+        [x2 + 0.1, -0.32]
+      ]);
+      this.addShape(bars, 0.02, [0.22, 0.2, 0.34, 1]);
+      this.target = this.object.addComponent(CursorTarget);
+      const scaling = this.object.getScalingWorld();
+      this.collider = this.object.addComponent(PhysXComponent, {
+        shape: Shape.Box,
+        extents: EXTENTS.map((extent, axis) => extent * scaling[axis]),
+        static: true,
+        active: false
+      });
+    }
+    onActivate() {
+      this.target?.onClick.add(this.pause);
+      this.unsubscribeState = serviceLocator.get(GameFlowService).gameState.subscribe(this.onStateChanged);
+    }
+    onDeactivate() {
+      this.target?.onClick.remove(this.pause);
+      this.unsubscribeState?.();
+    }
+    pause = () => {
+      serviceLocator.get(GameFlowService).pause();
+    };
+    onStateChanged = (state) => {
+      const visible = state === "playing" /* Playing */;
+      this.object.setScalingLocal(visible ? [1, 1, 1] : [0, 0, 0]);
+      if (this.collider) {
+        this.collider.active = visible;
+      }
+    };
+    /** Adds flat convex polygons, listed counterclockwise seen from above. */
+    addShape(polygons, height, color) {
+      const positions = [];
+      const indices = [];
+      for (const polygon of polygons) {
+        const base = positions.length / 3;
+        polygon.forEach(([x2, z]) => positions.push(x2, height, z));
+        for (let i2 = 1; i2 < polygon.length - 1; i2++) {
+          indices.push(base, base + i2, base + i2 + 1);
+        }
+      }
+      const mesh = this.engine.meshes.create({
+        vertexCount: positions.length / 3,
+        indexData: new Uint16Array(indices),
+        indexType: MeshIndexType.UnsignedShort
+      });
+      mesh.attribute(MeshAttribute.Position)?.set(0, positions);
+      mesh.update();
+      const material = this.material.clone();
+      if (!material) {
+        throw new Error("pause-button: cannot clone material");
+      }
+      material.color = color;
+      this.object.addComponent(MeshComponent, { mesh, material });
+    }
+  };
+  __publicField(PauseButton, "TypeName", "pause-button");
+  __decorateClass([
+    property.material({ required: true })
+  ], PauseButton.prototype, "material", 2);
+
+  // js/components/placement-cue.ts
+  var placement_cue_exports = {};
+  __export(placement_cue_exports, {
+    PlacementCue: () => PlacementCue
+  });
+  var BAR_WIDTH = 0.1;
+  var BACKING = 0.05;
+  var RIM_RADIUS = 0.84;
+  var CROSS_SIZE = 0.32;
+  var CORNERS = [0, 1, 2, 3, 4, 5].map((index) => {
+    const angle3 = (index + 0.5) * Math.PI / 3;
+    return [Math.cos(angle3) * RIM_RADIUS, Math.sin(angle3) * RIM_RADIUS];
+  });
+  function createRim(gap) {
+    return CORNERS.flatMap((start, index) => {
+      const end = CORNERS[(index + 1) % 6];
+      const at = (share) => [
+        start[0] + (end[0] - start[0]) * share,
+        start[1] + (end[1] - start[1]) * share
+      ];
+      return gap ? [
+        { from: start, to: at((1 - gap) / 2) },
+        { from: at((1 + gap) / 2), to: end }
+      ] : [{ from: start, to: end }];
+    });
+  }
+  var CROSS = [
+    { from: [-CROSS_SIZE, -CROSS_SIZE], to: [CROSS_SIZE, CROSS_SIZE] },
+    { from: [-CROSS_SIZE, CROSS_SIZE], to: [CROSS_SIZE, -CROSS_SIZE] }
+  ];
+  var OBSTRUCTED = [...createRim(0.4), ...CROSS];
+  var SHAPES = {
+    free: { bars: createRim(0), height: 0.06 },
+    landing: { bars: createRim(0), height: 0.06 },
+    taken: { bars: OBSTRUCTED, height: 0.46 },
+    blocked: { bars: OBSTRUCTED, height: 0.34 },
+    // Beyond the edge only the cross is drawn, so it never looks like an extra space.
+    outside: { bars: CROSS, height: 0.12 }
+  };
+  var PlacementCue = class extends Component3 {
+    /** One object per shape for each half of the domino. */
+    halves = [];
+    unsubscribeHover;
+    get gameplay() {
+      return serviceLocator.get(GamePlayService);
+    }
+    start() {
+      if (!this.material) {
+        throw new Error("placement-cue: missing material");
+      }
+      const light = this.createMaterial([0.98, 0.96, 0.92, 1]);
+      const dark = this.createMaterial([0.22, 0.2, 0.34, 1]);
+      const gold = this.createMaterial([1, 0.93, 0.6, 1]);
+      const amber = this.createMaterial([0.86, 0.66, 0.26, 1]);
+      const shapes = Object.entries(SHAPES).map(([name, { bars }]) => ({
+        name,
+        front: this.createMesh(bars, 0, 0.02),
+        back: this.createMesh(bars, BACKING, 0)
+      }));
+      this.halves = [0, 1].map(() => {
+        const objects = shapes.map(({ name, front, back }) => {
+          const object = this.engine.scene.addObject(this.object);
+          const legal = name === "landing";
+          object.addComponent(MeshComponent, { mesh: back, material: legal ? amber : dark });
+          object.addComponent(MeshComponent, { mesh: front, material: legal ? gold : light });
+          return [name, object];
+        });
+        return Object.fromEntries(objects);
+      });
+      this.hide();
+    }
+    onActivate() {
+      this.gameplay.onQueueChanged.add(this.hide);
+      this.gameplay.onPieceRotated.add(this.refresh);
+      this.unsubscribeHover = serviceLocator.get(TileInteractionService).currentHoveredTile.subscribe(this.refresh);
+    }
+    onDeactivate() {
+      this.gameplay.onQueueChanged.remove(this.hide);
+      this.gameplay.onPieceRotated.remove(this.refresh);
+      this.unsubscribeHover?.();
+      this.hide();
+    }
+    /** Also runs after each move: the pointer still rests on the tile just placed, which is not a mistake. */
+    hide = () => {
+      for (const half of this.halves) {
+        for (const object of Object.values(half)) {
+          object.setScalingLocal([0, 0, 0]);
+        }
+      }
+    };
+    refresh = () => {
+      this.hide();
+      const anchor = serviceLocator.get(TileInteractionService).currentHoveredTile.value;
+      const targets = anchor && this.gameplay.getTargets(anchor.id);
+      if (!anchor || !targets) {
+        return;
+      }
+      const legal = targets.every(({ status }) => status === "free");
+      targets.forEach(({ cell, status }, index) => {
+        const { x: x2, y: y2 } = this.getPosition(anchor, cell, status === "outside");
+        const shape = legal ? "landing" : status;
+        const object = this.halves[index][shape];
+        object.setPositionLocal([x2, SHAPES[shape].height, y2]);
+        object.setScalingLocal([1, 1, 1]);
+      });
+    };
+    /** A half beyond the board is marked on the edge it crosses. */
+    getPosition(anchor, cell, outside) {
+      const target = cell.to2D();
+      if (!outside) {
+        return target;
+      }
+      const origin = anchor.to2D();
+      return { x: (origin.x + target.x) / 2, y: (origin.y + target.y) / 2 };
+    }
+    createMaterial(color) {
+      const material = this.material.clone();
+      if (!material) {
+        throw new Error("placement-cue: cannot clone material");
+      }
+      material.color = color;
+      return material;
+    }
+    createMesh(bars, grow, y2) {
+      const positions = [];
+      const indices = [];
+      for (const { from, to } of bars) {
+        const length6 = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        const direction2 = [(to[0] - from[0]) / length6, (to[1] - from[1]) / length6];
+        const side = BAR_WIDTH / 2 + grow;
+        const base = positions.length / 3;
+        for (const [end, along, across] of [
+          [from, -side, -side],
+          [from, -side, side],
+          [to, side, side],
+          [to, side, -side]
+        ]) {
+          positions.push(
+            end[0] + direction2[0] * along - direction2[1] * across,
+            y2,
+            end[1] + direction2[1] * along + direction2[0] * across
+          );
+        }
+        indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      }
+      const mesh = this.engine.meshes.create({
+        vertexCount: positions.length / 3,
+        indexData: new Uint16Array(indices),
+        indexType: MeshIndexType.UnsignedShort
+      });
+      mesh.attribute(MeshAttribute.Position)?.set(0, positions);
+      mesh.update();
+      return mesh;
+    }
+  };
+  __publicField(PlacementCue, "TypeName", "placement-cue");
+  __decorateClass([
+    property.material({ required: true })
+  ], PlacementCue.prototype, "material", 2);
+
+  // js/components/table-height.ts
+  var table_height_exports = {};
+  __export(table_height_exports, {
+    TableHeight: () => TableHeight
+  });
+  var TableHeight = class extends Component3 {
+    standingOffset = 0.3;
+    unsubscribe;
+    onActivate() {
+      this.engine.onXRSessionStart.add(this.apply);
+      this.engine.onXRSessionEnd.add(this.apply);
+      this.unsubscribe = serviceLocator.get(SettingsService).settings.subscribe(this.apply);
+    }
+    onDeactivate() {
+      this.engine.onXRSessionStart.remove(this.apply);
+      this.engine.onXRSessionEnd.remove(this.apply);
+      this.unsubscribe?.();
+    }
+    apply = () => {
+      const raised = !!this.engine.xr && serviceLocator.get(SettingsService).settings.value.standingTable;
+      const height = raised ? this.standingOffset : 0;
+      if (Math.abs(this.object.getPositionLocal()[1] - height) < 1e-3) {
+        return;
+      }
+      this.object.setPositionLocal([0, height, 0]);
+      this.refreshStaticColliders(this.object);
+    };
+    /** Static PhysX actors keep their old pose when a parent moves, so recreate them. */
+    refreshStaticColliders(object) {
+      for (const collider of object.getComponents(PhysXComponent)) {
+        if (collider.static && collider.active) {
+          collider.active = false;
+          collider.active = true;
+        }
+      }
+      for (const child of object.children) {
+        this.refreshStaticColliders(child);
+      }
+    }
+  };
+  __publicField(TableHeight, "TypeName", "table-height");
+  __decorateClass([
+    property.float(0.3)
+  ], TableHeight.prototype, "standingOffset", 2);
+
   // js/components/tile-interaction.ts
+  var tile_interaction_exports = {};
+  __export(tile_interaction_exports, {
+    TileInteraction: () => TileInteraction
+  });
   var TileInteraction = class extends Component3 {
     cursorTarget;
     get tileInteractionService() {
@@ -14959,201 +15764,16 @@
   };
   __publicField(TileInteraction, "TypeName", "tile-interaction");
 
-  // js/components/tile-materials.ts
-  var tile_materials_exports = {};
-  __export(tile_materials_exports, {
-    TileMaterials: () => TileMaterials
-  });
-  var TileMaterials = class extends Component3 {
-    fireMaterial;
-    waterMaterial;
-    earthMaterial;
-    airMaterial;
-    spiritMaterial;
-  };
-  __publicField(TileMaterials, "TypeName", "tile-materials");
-  __decorateClass([
-    property.material()
-  ], TileMaterials.prototype, "fireMaterial", 2);
-  __decorateClass([
-    property.material()
-  ], TileMaterials.prototype, "waterMaterial", 2);
-  __decorateClass([
-    property.material()
-  ], TileMaterials.prototype, "earthMaterial", 2);
-  __decorateClass([
-    property.material()
-  ], TileMaterials.prototype, "airMaterial", 2);
-  __decorateClass([
-    property.material()
-  ], TileMaterials.prototype, "spiritMaterial", 2);
-
   // js/components/tile-preview-next.ts
   var tile_preview_next_exports = {};
   __export(tile_preview_next_exports, {
     TilePreviewNext: () => TilePreviewNext
   });
-
-  // js/classes/Tags.ts
-  var _Tags2 = class {
-    _tagList = /* @__PURE__ */ new Map();
-    static get instance() {
-      if (!_Tags2._instance) {
-        _Tags2._instance = new _Tags2();
-      }
-      return _Tags2._instance;
-    }
-    constructor() {
-    }
-    static setTag(tag, hexagonTileID) {
-      const instance = _Tags2.instance;
-      if (!instance._tagList.has(tag)) {
-        instance._tagList.set(tag, /* @__PURE__ */ new Set());
-      }
-      instance._tagList.get(tag)?.add(hexagonTileID);
-    }
-    static getTags(hexagonTileID) {
-      const instance = _Tags2.instance;
-      const tags = [];
-      for (const [tag, tileIDs] of instance._tagList.entries()) {
-        if (tileIDs.has(hexagonTileID)) {
-          tags.push(tag);
-        }
-      }
-      return tags;
-    }
-    static hasTag(tag, hexagonTileID) {
-      const instance = _Tags2.instance;
-      return instance._tagList.get(tag)?.has(hexagonTileID) ?? false;
-    }
-    static removeTag(tag, hexagonTileID) {
-      const instance = _Tags2.instance;
-      if (instance._tagList.has(tag)) {
-        const tileIDs = instance._tagList.get(tag);
-        if (tileIDs?.delete(hexagonTileID)) {
-          if (tileIDs.size === 0) {
-            instance._tagList.delete(tag);
-          }
-          return true;
-        }
-      }
-      return false;
-    }
-    static getTilesWithTag(tag) {
-      const instance = _Tags2.instance;
-      return Array.from(instance._tagList.get(tag) || []);
-    }
-    static getTileWithTag(tag) {
-      return _Tags2.getTilesWithTag(tag)[0];
-    }
-  };
-  var Tags2 = _Tags2;
-  __publicField(Tags2, "_instance");
-
-  // js/classes/HexagonTile.ts
-  var TILE_SIZE = 1;
-  var HexagonTile = class {
-    /**
-     * Creates a new HexagonTile instance.
-     * @param x - The x-coordinate in cube coordinates.
-     * @param y - The y-coordinate in cube coordinates.
-     * @param z - The z-coordinate in cube coordinates.
-     */
-    constructor(x2, y2, z) {
-      this.x = x2;
-      this.y = y2;
-      this.z = z;
-      this._id = `${x2},${y2},${z}`;
-    }
-    _id;
-    get id() {
-      return this._id;
-    }
-    /**
-     * Calculates the neighboring tiles in cube coordinates.
-     * @returns An array of neighboring tiles' cube coordinates.
-     */
-    neighbors() {
-      const directions = [
-        [1, 0, -1],
-        [1, -1, 0],
-        [0, -1, 1],
-        [-1, 0, 1],
-        [-1, 1, 0],
-        [0, 1, -1]
-        // [1, -1, 0],
-        // [1, 0, -1],
-        // [0, 1, -1],
-        // [-1, 1, 0],
-        // [-1, 0, 1],
-        // [0, -1, 1],
-      ];
-      return directions.map((a2) => {
-        return {
-          x: this.x + a2[0],
-          y: this.y + a2[1],
-          z: this.z + a2[2]
-        };
-      });
-    }
-    /**
-     * Converts the cube coordinates of this tile to 2D coordinates.
-     * @returns The 2D position of the tile.
-     */
-    to2D() {
-      const x2D = TILE_SIZE * Math.sqrt(3) * (this.x + this.z / 2);
-      const y2D = TILE_SIZE * (3 / 2) * this.z;
-      return { x: x2D, y: y2D };
-    }
-    /**
-     * Converts 2D coordinates to cube coordinates and rounds to the nearest hex tile.
-     * @param x2D - The x-coordinate in 2D space.
-     * @param y2D - The y-coordinate in 2D space.
-     * @returns The cube coordinates of the nearest hex tile.
-     */
-    static from2D(x2D, y2D) {
-      const q = (x2D * Math.sqrt(3) / 3 - y2D / 3) / TILE_SIZE;
-      const r2 = y2D * 2 / 3 / TILE_SIZE;
-      const [x2, y2, z] = HexagonTile.roundCube(q, -q - r2, r2);
-      return { x: x2, y: y2, z };
-    }
-    /**
-     * Rounds cube coordinates to the nearest hex tile.
-     * @param x - The x-coordinate in cube space.
-     * @param y - The y-coordinate in cube space.
-     * @param z - The z-coordinate in cube space.
-     * @returns The rounded cube coordinates.
-     */
-    static roundCube(x2, y2, z) {
-      let rx = Math.round(x2);
-      let ry = Math.round(y2);
-      let rz = Math.round(z);
-      const xDiff = Math.abs(rx - x2);
-      const yDiff = Math.abs(ry - y2);
-      const zDiff = Math.abs(rz - z);
-      if (xDiff > yDiff && xDiff > zDiff) {
-        rx = -ry - rz;
-      } else if (yDiff > zDiff) {
-        ry = -rx - rz;
-      } else {
-        rz = -rx - ry;
-      }
-      return [rx, ry, rz];
-    }
-    addTag(tag) {
-      Tags2.setTag(tag, this._id);
-    }
-    hasTag(tag) {
-      return Tags2.hasTag(tag, this._id);
-    }
-    equals(other) {
-      return this.x === other.x && this.y === other.y && this.z === other.z;
-    }
-  };
-
-  // js/components/tile-preview-next.ts
+  var TRAY_EXTENTS = [2.27, 0.4, 2.27];
   var TilePreviewNext = class extends Component3 {
     tiles = [];
+    trayTarget;
+    trayCollider;
     get gameplay() {
       return serviceLocator.get(GamePlayService);
     }
@@ -15163,15 +15783,31 @@
         throw new Error("tile-preview-next: missing TilePrefabs component");
       }
       this.tilePrefabs = prefabs;
+      this.trayTarget = this.object.addComponent(CursorTarget);
+      const scaling = this.object.getScalingWorld();
+      this.trayCollider = this.object.addComponent(PhysXComponent, {
+        shape: Shape.Box,
+        extents: TRAY_EXTENTS.map((extent, axis) => extent * scaling[axis]),
+        static: true,
+        active: false
+      });
+    }
+    static onRegister(engine) {
+      engine.registerComponent(CursorTarget);
     }
     onActivate() {
+      this.trayTarget?.onClick.add(this.rotate);
       this.gameplay.onQueueChanged.add(this.showQueue);
       this.showQueue(this.gameplay.queue);
     }
     onDeactivate() {
+      this.trayTarget?.onClick.remove(this.rotate);
       this.gameplay.onQueueChanged.remove(this.showQueue);
       this.clear();
     }
+    rotate = () => {
+      serviceLocator.get(TilePlayService).rotate(true);
+    };
     clear = () => {
       for (const tile of this.tiles) {
         if (!tile.isDestroyed) {
@@ -15182,6 +15818,9 @@
     };
     showQueue = (queue) => {
       this.clear();
+      if (this.trayCollider) {
+        this.trayCollider.active = !!queue;
+      }
       if (!queue) {
         return;
       }
@@ -15208,6 +15847,8 @@
   });
   var TilePreview = class extends Component3 {
     tiles = [];
+    /** Stay on the felt while the tiles hover, so the landing cells stay clear. */
+    shadows = [];
     positions = [vec3_exports.create(), vec3_exports.create()];
     visible = false;
     elapsed = 0;
@@ -15239,19 +15880,21 @@
         return;
       }
       this.elapsed += dt;
-      const height = Math.sin(this.elapsed * 5) * 0.2 + 0.25;
+      const steady = serviceLocator.get(SettingsService).settings.value.reducedMotion;
+      const height = steady ? 0.25 : Math.sin(this.elapsed * 5) * 0.2 + 0.25;
       for (let i2 = 0; i2 < this.tiles.length; i2++) {
         this.positions[i2][1] = height;
         this.tiles[i2].setPositionLocal(this.positions[i2]);
       }
     }
     clear = () => {
-      for (const tile of this.tiles) {
-        if (!tile.isDestroyed) {
-          tile.destroy();
+      for (const object of [...this.tiles, ...this.shadows]) {
+        if (!object.isDestroyed) {
+          object.destroy();
         }
       }
       this.tiles = [];
+      this.shadows = [];
       this.visible = false;
       this.engine.canvas.style.cursor = "default";
     };
@@ -15262,8 +15905,9 @@
       }
       const piece = queue.current;
       this.tiles = [piece.first, piece.second].map(
-        (kind) => this.tilePrefabs.spawnTile(kind, this.object, piece.direction)
+        (kind) => this.tilePrefabs.spawnTile(kind, this.object, piece.direction, false)
       );
+      this.shadows = this.tiles.map(() => this.tilePrefabs.spawnShadow(this.object));
       this.refresh();
     };
     onRotated = (piece) => {
@@ -15278,11 +15922,14 @@
       this.visible = !!pair;
       this.engine.canvas.style.cursor = pair ? "none" : anchor ? "not-allowed" : "default";
       this.tiles.forEach((tile, index) => {
+        const shadow = this.shadows[index];
         tile.setScalingLocal(pair ? [1, 1, 1] : [0, 0, 0]);
+        shadow.setScalingLocal(pair ? [1, 1, 1] : [0, 0, 0]);
         if (pair) {
           const pos = pair[index].to2D();
           vec3_exports.set(this.positions[index], pos.x, 0.25, pos.y);
           tile.setPositionLocal(this.positions[index]);
+          shadow.setPositionLocal([pos.x, shadow.getPositionLocal()[1], pos.y]);
         }
       });
     };
@@ -15296,11 +15943,15 @@
   _registerEditor(dist_exports);
   _registerEditor(dist_exports3);
   _registerEditor(dist_exports2);
+  _registerEditor(guide_example_exports);
   _registerEditor(hex_grid_exports);
   _registerEditor(input_helper_exports);
+  _registerEditor(move_feedback_exports);
+  _registerEditor(pause_button_exports);
+  _registerEditor(placement_cue_exports);
+  _registerEditor(table_height_exports);
   _registerEditor(tile_data_exports);
   _registerEditor(tile_interaction_exports);
-  _registerEditor(tile_materials_exports);
   _registerEditor(tile_prefabs_exports);
   _registerEditor(tile_preview_next_exports);
   _registerEditor(tile_preview_exports);

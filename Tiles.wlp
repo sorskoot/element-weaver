@@ -3567,38 +3567,6 @@
                 }
             ]
         },
-        "4": {
-            "link": {
-                "name": "ND — Sketch.003",
-                "file": "assets\\models\\tile_empty.fbx"
-            },
-            "parent": "2",
-            "scaling": [
-                1.0,
-                0.9999998,
-                0.9999998
-            ],
-            "translation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "components": [
-                {
-                    "originalIndex": 0,
-                    "mesh": {
-                        "material": "8"
-                    },
-                    "active": false
-                }
-            ],
-            "rotation": [
-                0.0,
-                0.258819,
-                0.0,
-                0.9659258
-            ]
-        },
         "5": {
             "name": "Slice1",
             "parent": "3",

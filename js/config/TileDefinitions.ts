@@ -19,9 +19,8 @@ export const NATURE_TILES: readonly TileDefinition[] = [
     {id: 'poppy', name: 'poppy', prefab: 'Tile_Poppy'},
 ];
 
-export const SPECIAL_TILES: readonly TileDefinition[] = [
-    {id: 'rock', name: 'rock', prefab: 'Tile_Rock'},
-]
+/** Fills blocked cells. It is terrain, so it is never drawn or matched. */
+export const BLOCKED_TILE: TileDefinition = {id: 'rock', name: 'rock', prefab: 'Tile_Rock'};
 
 
  const tiles= {

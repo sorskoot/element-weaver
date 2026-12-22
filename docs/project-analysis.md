@@ -260,16 +260,16 @@ input on a headset, then check the shared board transform in the editor.**
     - [ ] Verify ray alignment and preview height after scaling `Board` in the editor and on a headset.
     - [x] Retire unused elemental rules, align project naming and update the backlog and build instructions.
     - [ ] Delete the legacy six-slice `Tile` prefab in `Tiles.wlp`, then remove the `tile-materials` stub.
-- [ ] **6. Enable handcrafted layouts**
-    - [ ] Resolve layout and mode at startup. Share cell generation between the board and menu thumbnails.
-    - [ ] Reject duplicate or out-of-bounds blockers and layouts with no legal starting pair.
-    - [ ] Show blocked terrain and verify playable counts for each layout.
+- [x] **6. Enable handcrafted layouts**
+    - [x] Resolve layout and mode at startup. Share cell generation between the board and menu thumbnails.
+    - [x] Reject duplicate or out-of-bounds blockers and layouts with no legal starting pair.
+    - [x] Show blocked terrain and verify playable counts for each layout.
         - [x] Cozy Grove: 37 cells.
-        - [ ] Stream Path: 30 cells, with the center blocked.
-        - [ ] Garden Patch: 25 cells, with four blocked corners.
-        - [ ] Stone Circle: 19 cells, with the outer ring blocked.
-        - [ ] Winding Path: 26 cells, with narrow gaps checked in all six directions.
-    - [ ] Add menu selection, show the selected layout on results and preserve it on Replay.
+        - [x] Stream Path: 30 cells, with the center blocked.
+        - [x] Garden Patch: 25 cells, with four blocked corners.
+        - [x] Stone Circle: 19 cells, with the outer ring blocked.
+        - [x] Winding Path: 26 cells, with narrow gaps checked in all six directions.
+    - [x] Add menu selection, show the selected layout on results and preserve it on Replay.
 - [ ] **7. Save local records**
     - [ ] Save each finished run once, keyed by layout, mode and scoring version.
     - [ ] Show personal bests and a bounded leaderboard with a documented tie rule.

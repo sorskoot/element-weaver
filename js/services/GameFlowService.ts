@@ -1,6 +1,7 @@
 import {ReadonlySignal, signal} from '@preact/signals-core';
 import {PlacementResult} from '../types/DominoPiece.ts';
 import {GamePlayService} from './GamePlayService.ts';
+import {LayoutService} from './LayoutService.ts';
 
 export enum GameState {
     TitleScreen = 'title-screen',
@@ -16,7 +17,11 @@ export class GameFlowService {
     public readonly gameState: ReadonlySignal<GameState> = this.state;
     private resultsTimer?: ReturnType<typeof setTimeout>;
 
-    public constructor(private readonly gamePlayService: GamePlayService, gameOverDelayMs: number) {
+    public constructor(
+        private readonly gamePlayService: GamePlayService,
+        private readonly layoutService: LayoutService,
+        gameOverDelayMs: number
+    ) {
         gamePlayService.onMoveCompleted.add((result: PlacementResult) => {
             if (!result.gameOver) {
                 return;
@@ -31,7 +36,7 @@ export class GameFlowService {
 
     public startGame(): void {
         clearTimeout(this.resultsTimer);
-        this.gamePlayService.newGame();
+        this.gamePlayService.newGame(this.layoutService.selectedLayout.value);
         this.state.value = GameState.Playing;
     }
 

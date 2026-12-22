@@ -11,3 +11,14 @@ export interface LayoutDefinition {
     accent: string;
     icon: string;
 }
+
+export interface LayoutCell extends Axial {
+    readonly blocked: boolean;
+}
+
+/** A validated layout with every board cell listed. The board and the menu thumbnail both use this list. */
+export interface ResolvedLayout {
+    readonly definition: LayoutDefinition;
+    readonly cells: readonly LayoutCell[];
+    readonly playableCount: number;
+}

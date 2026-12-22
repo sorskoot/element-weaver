@@ -16,7 +16,7 @@ Element Weaver:
         ~ this.grid.removeTile(tile.x, tile.y, tile.z)
 
     GDD Implementation Priorities:
-        ☐ Enable all handcrafted layouts and make them selectable from the menu before starting a game.
+        ✔ Enable all handcrafted layouts and make them selectable from the menu before starting a game. @done(26-12-22 01:35)
         ✔ Complete and show the gameplay HUD, including the existing score and multiplier view. @done(26-12-21 21:30)
         ✔ Detect game over when no valid domino placement remains, including isolated single-cell openings. @done(26-12-21 21:30)
         ☐ Record and persist best scores per layout and provide local leaderboards.
@@ -37,7 +37,7 @@ Element Weaver:
         ☐ Create particle effects for when tiles are placed.
         ☐ Create unique tile particles for each tile type for when removed.
         ☐ Rethink tile types. Not all types are as strong as others.
-        ☐ Places that are blocked from placing tiles will have a gray tile with a rock
+        ✔ Places that are blocked from placing tiles will have a gray tile with a rock @done(26-12-22 01:35)
         ✓ When rotating the tiles they don't just rotate it's position, but the 2 tiles rotate together @done(26-08-05 08:51)
         ☐ Design the board on which the tiles are placed.
             ~ should this be generated like it is now? or go with a fixed board for now?

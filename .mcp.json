@@ -1,5 +1,16 @@
 {
-    "wonderland-editor-mcp": {
-        "url": "http://localhost:3020/mcp"
+    "mcpServers": {
+        "wonderland-editor-mcp": {
+            "type": "http",
+            "url": "http://localhost:3020/mcp"
+        },
+        "blender": {
+            "type": "stdio",
+            "command": "node",
+            "args": ["C:/dev/ai/blender_mcp/mcp-node/dist/index.js"],
+            "env": {
+                "BLENDER_PATH": "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe"
+            }
+        }
     }
 }

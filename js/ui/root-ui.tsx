@@ -6,7 +6,7 @@ import {MenuThemeContext, MenuThemeContextValue} from './utils/menu-theme-contex
 import {colorSwatch} from './utils/colorSwatch.ts';
 import {useSignalValue} from './hooks/useSignalValue.ts';
 import {GameServicesProvider, useGameFlowService} from './GameServicesProvider.tsx';
-import {gameFlowService, gamePlayService, scoreService} from '../bootstrap-services.ts';
+import {gameFlowService, gamePlayService, layoutService, scoreService} from '../bootstrap-services.ts';
 import {MainMenu} from './components/main-menu/mainMenu.tsx';
 import {GameState} from '../services/GameFlowService.ts';
 import {CollisionComponent, Component, Object3D, PhysXComponent} from '@wonderlandengine/api';
@@ -152,6 +152,7 @@ export class MainMenuRootUI extends ReactUiBase {
                 services={{
                     gameFlowService,
                     gamePlayService,
+                    layoutService,
                     scoreService,
                 }}
             >

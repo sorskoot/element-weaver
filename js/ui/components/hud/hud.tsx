@@ -12,7 +12,7 @@ export const Hud = () => {
             gap={10}
             width="100%"
             height="100%"
-            padding={16}
+            padding={60}
             justifyContent={Justify.FlexStart}
             alignItems={Align.FlexStart}
         >

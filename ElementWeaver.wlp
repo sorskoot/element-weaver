@@ -1759,39 +1759,31 @@
             ]
         },
         "242": {
-            "name": "Mesh.002",
-            "components": [
-                {
-                    "type": "mesh",
-                    "mesh": {
-                        "mesh": "8",
-                        "material": "20"
-                    }
-                }
-            ],
-            "scaling": [
-                1.0,
-                0.5,
-                1.0
-            ]
+            "link": {
+                "name": "GardenWorktable",
+                "file": "models\\garden-worktable.glb"
+            },
+            "name": "Garden Worktable",
+            "parent": "244"
         },
         "243": {
             "name": "TilePreviewNext",
+            "parent": "244",
             "translation": [
-                0.75,
-                0.5,
-                0.85
+                4.94,
+                0.0933333,
+                4.94
             ],
             "rotation": [
                 0.0,
+                0.0089999,
                 0.0,
-                0.0,
-                1.0
+                0.9999595
             ],
             "scaling": [
-                0.0799999,
-                0.0799999,
-                0.0799999
+                0.5,
+                0.5,
+                0.5
             ],
             "components": [
                 {
@@ -2832,6 +2824,11 @@
         "261": {
             "fileName": "assets/fonts/Nunito[wght].ttf",
             "importerName": ""
+        },
+        "262": {
+            "fileName": "models/garden-worktable.glb",
+            "importerName": "",
+            "colorSpace": "srgb"
         }
     },
     "fonts": {

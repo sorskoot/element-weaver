@@ -15,7 +15,8 @@ export class HexGrid extends Component {
     declare public tilePrefabsObject: Object3D;
     declare private tilePrefabs: TilePrefabs;
     private readonly hexTiles = new Map<CellKey, Object3D>();
-    private readonly placeholders: Object3D[] = [];
+    /** Drop targets and blocked terrain; both stay for the whole run. */
+    private readonly cellObjects: Object3D[] = [];
 
     private get gamePlayService(): GamePlayService {
         return serviceLocator.get(GamePlayService);
@@ -49,27 +50,25 @@ export class HexGrid extends Component {
     }
 
     private clear = (): void => {
-        for (const object of [...this.hexTiles.values(), ...this.placeholders]) {
+        for (const object of [...this.hexTiles.values(), ...this.cellObjects]) {
             if (!object.isDestroyed) {
                 object.destroy();
             }
         }
         this.hexTiles.clear();
-        this.placeholders.length = 0;
+        this.cellObjects.length = 0;
     };
 
     private render = (): void => {
         this.clear();
         const board = this.gamePlayService.getBoard();
         for (const cell of board.cells) {
-            // TK: blocked terrain needs its own non-interactive visual once layouts with obstacles are enabled.
-            if (board.blocked.has(cell.id)) {
-                continue;
-            }
-            const object = this.tilePrefabs.spawnPlaceholder(this.object, cell.id);
+            const object = board.blocked.has(cell.id)
+                ? this.tilePrefabs.spawnBlocker(this.object)
+                : this.tilePrefabs.spawnPlaceholder(this.object, cell.id);
             const pos = cell.to2D();
             object.setPositionLocal([pos.x, 0, pos.y]);
-            this.placeholders.push(object);
+            this.cellObjects.push(object);
         }
         for (const tile of board.tiles) {
             this.spawnTile(tile);

@@ -3299,10 +3299,10 @@
               return jsxWithValidation(type, props, key, false);
             }
           }
-          var jsx5 = jsxWithValidationDynamic;
+          var jsx6 = jsxWithValidationDynamic;
           var jsxs4 = jsxWithValidationStatic;
           exports.Fragment = REACT_FRAGMENT_TYPE;
-          exports.jsx = jsx5;
+          exports.jsx = jsx6;
           exports.jsxs = jsxs4;
         })();
       }
@@ -32172,14 +32172,177 @@
   var bootstrap_services_exports = {};
   __export(bootstrap_services_exports, {
     configService: () => configService,
-    elementDistributionService: () => elementDistributionService,
     gameFlowService: () => gameFlowService,
     gamePlayService: () => gamePlayService,
+    layoutService: () => layoutService,
     registerServices: () => registerServices,
     scoreService: () => scoreService,
     tileInteractionService: () => tileInteractionService,
     tilePlayService: () => tilePlayService
   });
+
+  // js/config/TileDefinitions.ts
+  var NATURE_TILES = [
+    { id: "mushroom", name: "mushroom", prefab: "Tile_Mushroom" },
+    { id: "leaf", name: "leaf", prefab: "Tile_Leaf" },
+    { id: "raindrop", name: "raindrop", prefab: "Tile_Raindrop" },
+    { id: "sunflower", name: "sunflower", prefab: "Tile_Sunflower" },
+    { id: "berry", name: "berry", prefab: "Tile_Berry" },
+    { id: "acorn", name: "acorn", prefab: "Tile_Acorn" },
+    { id: "pine-cone", name: "pine cone", prefab: "Tile_Pinecone" },
+    { id: "feather", name: "feather", prefab: "Tile_Feather" },
+    { id: "strawberry", name: "strawberry", prefab: "Tile_Strawberry" },
+    { id: "carrot", name: "carrot", prefab: "Tile_Carrot" },
+    { id: "clover", name: "clover", prefab: "Tile_Clover" },
+    { id: "lavender", name: "lavender", prefab: "Tile_Lavender" },
+    { id: "pumpkin", name: "pumpkin", prefab: "Tile_Pumpkin" },
+    { id: "daisy", name: "daisy", prefab: "Tile_Daisy" },
+    { id: "poppy", name: "poppy", prefab: "Tile_Poppy" }
+  ];
+  var BLOCKED_TILE = { id: "rock", name: "rock", prefab: "Tile_Rock" };
+
+  // js/config/StandardGameRules.ts
+  var standardRules = {
+    matchSize: 3,
+    doubleChance: 0.24,
+    tilePool: NATURE_TILES.map((tile) => ({ id: tile.id, weight: 1 })),
+    scoring: {
+      placement: 10,
+      perMatchedTile: 20,
+      largeMatchStartsAt: 5,
+      largeMatchBonusPerTile: 50,
+      additionalGroupBonus: 50,
+      maxMultiplier: 10,
+      clearBoardBonus: 300
+    },
+    timing: {
+      placementLockMs: 160,
+      matchBaseLockMs: 380,
+      matchComboLockMs: 200,
+      maxMatchLockMs: 900,
+      gameOverDelayMs: 1e3
+    }
+  };
+
+  // js/utils/HexCells.ts
+  function cellsInRadius(radius) {
+    const cells = [];
+    for (let r2 = -radius; r2 <= radius; r2++) {
+      for (let q = Math.max(-radius, -radius - r2); q <= Math.min(radius, radius - r2); q++) {
+        cells.push({ q, r: r2 });
+      }
+    }
+    return cells;
+  }
+  function distanceFromCenter({ q, r: r2 }) {
+    return Math.max(Math.abs(q), Math.abs(r2), Math.abs(q + r2));
+  }
+
+  // js/config/LayoutDefinitions.ts
+  var BOARD_RADIUS = 3;
+  var layout = (value) => ({ ...value, radius: BOARD_RADIUS, blocked: value.blocked ?? [] });
+  var GROVE_LAYOUTS = [
+    layout({
+      id: "cozy-grove",
+      name: "Cozy Grove",
+      subtitle: "the open meadow",
+      description: "A wide open clearing, perfect for learning the rhythm of the grove.",
+      difficulty: 1,
+      accent: "#A8C39A",
+      icon: "G"
+    }),
+    layout({
+      id: "stream-path",
+      name: "Stream Path",
+      subtitle: "a river runs through",
+      description: "A winding stream cuts diagonally across the grove. Work around it.",
+      difficulty: 2,
+      blocked: [
+        [-3, 3],
+        [-2, 2],
+        [-1, 1],
+        [0, 0],
+        [1, -1],
+        [2, -2],
+        [3, -3]
+      ].map(([q, r2]) => ({ q, r: r2 })),
+      accent: "#9FC8DC",
+      icon: "S"
+    }),
+    layout({
+      id: "garden-patch",
+      name: "Garden Patch",
+      subtitle: "planted corners",
+      description: "Stone planters occupy four corners of the grove. Bloom in the cross.",
+      difficulty: 3,
+      blocked: [
+        [-3, 0],
+        [-3, 1],
+        [-2, 1],
+        [0, -3],
+        [1, -3],
+        [1, -2],
+        [3, -1],
+        [3, 0],
+        [2, 0],
+        [0, 3],
+        [-1, 3],
+        [-1, 2]
+      ].map(([q, r2]) => ({ q, r: r2 })),
+      accent: "#EDC765",
+      icon: "P"
+    }),
+    layout({
+      id: "stone-circle",
+      name: "Stone Circle",
+      subtitle: "ancient ring",
+      description: "A ring of standing stones surrounds the grove. Only the inner sanctum is yours.",
+      difficulty: 4,
+      blocked: cellsInRadius(BOARD_RADIUS).filter((cell) => distanceFromCenter(cell) === BOARD_RADIUS),
+      accent: "#C9A26A",
+      icon: "O"
+    }),
+    layout({
+      id: "winding-path",
+      name: "Winding Path",
+      subtitle: "the long way round",
+      description: "A zigzag of stones forces long, winding placements. The hardest grove.",
+      difficulty: 5,
+      blocked: [
+        [-3, 1],
+        [-2, 1],
+        [-2, 0],
+        [-1, -1],
+        [0, -1],
+        [0, -2],
+        [1, 0],
+        [1, 1],
+        [2, 1],
+        [2, -1],
+        [3, -1]
+      ].map(([q, r2]) => ({ q, r: r2 })),
+      accent: "#D8A2BC",
+      icon: "W"
+    })
+  ];
+
+  // js/config/GameDefinition.ts
+  var ELEMENT_WEAVER = {
+    id: "element-weaver",
+    name: "Element Weaver",
+    defaultLayoutId: "cozy-grove",
+    defaultModeId: "standard",
+    tiles: NATURE_TILES,
+    layouts: GROVE_LAYOUTS,
+    modes: [
+      {
+        id: "standard",
+        name: "Grove",
+        description: "Match three or more connected nature tiles.",
+        rules: standardRules
+      }
+    ]
+  };
 
   // js/services/DominoService.ts
   var DominoService = class {
@@ -32215,48 +32378,6 @@
     }
   };
 
-  // js/config/TileDefinitions.ts
-  var NATURE_TILES = [
-    { id: "mushroom", name: "mushroom", prefab: "Tile_Mushroom" },
-    { id: "leaf", name: "leaf", prefab: "Tile_Leaf" },
-    { id: "raindrop", name: "raindrop", prefab: "Tile_Raindrop" },
-    { id: "sunflower", name: "sunflower", prefab: "Tile_Sunflower" },
-    { id: "berry", name: "berry", prefab: "Tile_Berry" },
-    { id: "acorn", name: "acorn", prefab: "Tile_Acorn" },
-    { id: "pine-cone", name: "pine cone", prefab: "Tile_Pinecone" },
-    { id: "feather", name: "feather", prefab: "Tile_Feather" },
-    { id: "strawberry", name: "strawberry", prefab: "Tile_Strawberry" },
-    { id: "carrot", name: "carrot", prefab: "Tile_Carrot" },
-    { id: "clover", name: "clover", prefab: "Tile_Clover" },
-    { id: "lavender", name: "lavender", prefab: "Tile_Lavender" },
-    { id: "pumpkin", name: "pumpkin", prefab: "Tile_Pumpkin" },
-    { id: "daisy", name: "daisy", prefab: "Tile_Daisy" },
-    { id: "poppy", name: "poppy", prefab: "Tile_Poppy" }
-  ];
-
-  // js/config/StandardGameRules.ts
-  var standardRules = {
-    matchSize: 3,
-    doubleChance: 0.24,
-    tilePool: NATURE_TILES.map((tile) => ({ id: tile.id, weight: 1 })),
-    scoring: {
-      placement: 10,
-      perMatchedTile: 20,
-      largeMatchStartsAt: 5,
-      largeMatchBonusPerTile: 50,
-      additionalGroupBonus: 50,
-      maxMultiplier: 10,
-      clearBoardBonus: 300
-    },
-    timing: {
-      placementLockMs: 160,
-      matchBaseLockMs: 380,
-      matchComboLockMs: 200,
-      maxMatchLockMs: 900,
-      gameOverDelayMs: 1e3
-    }
-  };
-
   // js/services/RulesService.ts
   var RulesService = class {
     rules;
@@ -32266,8 +32387,12 @@
     get tilePool() {
       return this.rules.tilePool;
     }
-    constructor() {
-      this.rules = standardRules;
+    constructor(game) {
+      const mode = game.modes.find(({ id }) => id === game.defaultModeId);
+      if (!mode) {
+        throw new Error(`RulesService: unknown mode ${game.defaultModeId}`);
+      }
+      this.rules = mode.rules;
     }
   };
 
@@ -32360,11 +32485,10 @@
      * @param y - The y-coordinate in cube coordinates.
      * @param z - The z-coordinate in cube coordinates.
      */
-    constructor(x2, y2, z, type = "placeholder" /* placeholder */) {
+    constructor(x2, y2, z) {
       this.x = x2;
       this.y = y2;
       this.z = z;
-      this.type = type;
       this._id = `${x2},${y2},${z}`;
     }
     _id;
@@ -32459,15 +32583,8 @@
      * A map storing hexagon tiles with their unique keys.
      */
     _tiles;
-    /**
-     * Creates a new HexagonGrid instance and initializes it with a center tile.
-     */
     constructor() {
       this._tiles = /* @__PURE__ */ new Map();
-    }
-    clone() {
-      console.warn("NOT REALLY CLONING THE GRID");
-      return this;
     }
     /**
      * Generates a unique key for a hexagon tile based on its coordinates.
@@ -32522,66 +32639,59 @@
 
   // js/models/GameModel.ts
   var GameModel = class {
-    grid;
-    placeholderGrid;
-    tileData = /* @__PURE__ */ new Map();
-    blockedIds = /* @__PURE__ */ new Set();
-    constructor() {
-      this.grid = new HexagonGrid();
-      this.placeholderGrid = new HexagonGrid();
+    cells = new HexagonGrid();
+    blocked = /* @__PURE__ */ new Set();
+    occupancy = /* @__PURE__ */ new Map();
+    clear() {
+      this.cells.clear();
+      this.blocked.clear();
+      this.occupancy.clear();
     }
-    clearGrid() {
-      this.grid.clear();
-      this.tileData.clear();
-      this.placeholderGrid.clear();
-      this.blockedIds.clear();
-    }
-    getAllTiles() {
-      return this.grid.getAllTiles();
-    }
-    getAllPlaceholderTiles() {
-      return this.placeholderGrid.getAllTiles();
-    }
-    getTileAt(x2, y2, z) {
-      return this.grid.getTile(x2, y2, z);
-    }
-    getPlaceholderAt(x2, y2, z) {
-      return this.placeholderGrid.getTile(x2, y2, z);
-    }
-    getTileById(tileId) {
-      return this.grid.getTileById(tileId);
-    }
-    getPlaceholderById(tileId) {
-      return this.placeholderGrid.getTileById(tileId);
-    }
-    isBlocked(placeholderId) {
-      return this.blockedIds.has(placeholderId);
-    }
-    getTileDataById(tileId) {
-      return this.tileData.get(tileId);
-    }
-    addPlaceholderTile(x2, y2, z, blocked = false) {
-      const newTile = new HexagonTile(x2, y2, z, "placeholder" /* placeholder */);
-      this.placeholderGrid.addTile(newTile);
+    addCell(x2, y2, z, blocked = false) {
+      const cell = new HexagonTile(x2, y2, z);
+      this.cells.addTile(cell);
       if (blocked) {
-        this.blockedIds.add(newTile.id);
+        this.blocked.add(cell.id);
       }
-      return newTile.id;
+      return cell.id;
     }
-    addTile(x2, y2, z, elements) {
-      const newTile = new HexagonTile(x2, y2, z, elements.type);
-      this.grid.addTile(newTile);
-      if (elements && elements.type === "piece" /* piece */) {
-        this.tileData.set(newTile.id, elements);
-      }
-      return newTile.id;
+    getCell(key) {
+      return this.cells.getTileById(key);
     }
-    removeTile(tileId) {
-      const tile = this.grid.getTileById(tileId);
-      if (tile) {
-        this.grid.removeTile(tile.x, tile.y, tile.z);
-        this.tileData.delete(tileId);
+    getCellAt(x2, y2, z) {
+      return this.cells.getTile(x2, y2, z);
+    }
+    getCells() {
+      return this.cells.getAllTiles();
+    }
+    isBlocked(key) {
+      return this.blocked.has(key);
+    }
+    /** True when the cell exists on the board, is not blocked and holds no tile. */
+    isFree(key) {
+      return !!this.cells.getTileById(key) && !this.blocked.has(key) && !this.occupancy.has(key);
+    }
+    getTile(key) {
+      return this.occupancy.get(key);
+    }
+    get tileCount() {
+      return this.occupancy.size;
+    }
+    place(tile) {
+      if (!this.isFree(tile.cell)) {
+        throw new Error(`GameModel: cell ${tile.cell} is not free`);
       }
+      this.occupancy.set(tile.cell, tile);
+    }
+    remove(key) {
+      this.occupancy.delete(key);
+    }
+    snapshot() {
+      return {
+        cells: this.getCells(),
+        blocked: new Set(this.blocked),
+        tiles: [...this.occupancy.values()]
+      };
     }
   };
 
@@ -32595,96 +32705,6 @@
       this.configModel = configModel2;
     }
   };
-
-  // js/config/LayoutDefinitions.ts
-  var BOARD_RADIUS = 3;
-  var layout = (value) => ({ ...value, radius: BOARD_RADIUS, blocked: value.blocked ?? [] });
-  var GROVE_LAYOUTS = [
-    layout({
-      id: "cozy-grove",
-      name: "Cozy Grove",
-      subtitle: "the open meadow",
-      description: "A wide open clearing, perfect for learning the rhythm of the grove.",
-      difficulty: 1,
-      accent: "#A8C39A",
-      icon: "G"
-    })
-    // layout({
-    //     id: 'stream-path',
-    //     name: 'Stream Path',
-    //     subtitle: 'a river runs through',
-    //     description: 'A winding stream cuts diagonally across the grove. Work around it.',
-    //     difficulty: 2,
-    //     blocked: [
-    //         [-3, 3],
-    //         [-2, 2],
-    //         [-1, 1],
-    //         [0, 0],
-    //         [1, -1],
-    //         [2, -2],
-    //         [3, -3],
-    //     ].map(([q, r]) => ({q, r})),
-    //     accent: '#9FC8DC',
-    //     icon: 'S',
-    // }),
-    // layout({
-    //     id: 'garden-patch',
-    //     name: 'Garden Patch',
-    //     subtitle: 'planted corners',
-    //     description: 'Stone planters occupy four corners of the grove. Bloom in the cross.',
-    //     difficulty: 3,
-    //     blocked: [
-    //         [-3, 0],
-    //         [-3, 1],
-    //         [-2, 1],
-    //         [0, -3],
-    //         [1, -3],
-    //         [1, -2],
-    //         [3, -1],
-    //         [3, 0],
-    //         [2, 0],
-    //         [0, 3],
-    //         [-1, 3],
-    //         [-1, 2],
-    //     ].map(([q, r]) => ({q, r})),
-    //     accent: '#EDC765',
-    //     icon: 'P',
-    // }),
-    // layout({
-    //     id: 'stone-circle',
-    //     name: 'Stone Circle',
-    //     subtitle: 'ancient ring',
-    //     description: 'A ring of standing stones surrounds the grove. Only the inner sanctum is yours.',
-    //     difficulty: 4,
-    //     blocked: cellsInRadius(BOARD_RADIUS).filter(
-    //         ({q, r}) => Math.max(Math.abs(q), Math.abs(r), Math.abs(-q - r)) === BOARD_RADIUS
-    //     ),
-    //     accent: '#C9A26A',
-    //     icon: 'O',
-    // }),
-    // layout({
-    //     id: 'winding-path',
-    //     name: 'Winding Path',
-    //     subtitle: 'the long way round',
-    //     description: 'A zigzag of stones forces long, winding placements. The hardest grove.',
-    //     difficulty: 5,
-    //     blocked: [
-    //         [-3, 1],
-    //         [-2, 1],
-    //         [-2, 0],
-    //         [-1, -1],
-    //         [0, -1],
-    //         [0, -2],
-    //         [1, 0],
-    //         [1, 1],
-    //         [2, 1],
-    //         [2, -1],
-    //         [3, -1],
-    //     ].map(([q, r]) => ({q, r})),
-    //     accent: '#D8A2BC',
-    //     icon: 'W',
-    //}),
-  ];
 
   // js/utils/Events.ts
   var EventEmitter = class {
@@ -32767,102 +32787,101 @@
       this.matchSize = matchSize;
     }
     onBoardCleared = new EventEmitter();
-    onTilesChanged = new EventEmitter();
-    onTilesRemoved = new EventEmitter();
-    onTileRotated = new EventEmitter();
-    onTilePreviewChanged = new EventEmitter();
-    onPlaceholdersUpdated = new EventEmitter();
-    onGameOver = new EventEmitter();
-    queue;
-    clearBoard() {
-      this.queue = void 0;
-      this.gameModel.clearGrid();
-      this.onBoardCleared.emit();
+    onBoardCreated = new EventEmitter();
+    /** Published once per legal move, after placement, removal, scoring and the end check. */
+    onMoveCompleted = new EventEmitter();
+    /** Published whenever the current or next piece changes; `undefined` means no run is active. */
+    onQueueChanged = new EventEmitter();
+    onPieceRotated = new EventEmitter();
+    pieces;
+    get queue() {
+      return this.pieces;
     }
-    newGame() {
+    getBoard() {
+      return this.gameModel.snapshot();
+    }
+    getCell(key) {
+      return this.gameModel.getCell(key);
+    }
+    clearBoard() {
+      this.pieces = void 0;
+      this.gameModel.clear();
+      this.onBoardCleared.emit();
+      this.onQueueChanged.emit(void 0);
+    }
+    newGame(layout2) {
       this.clearBoard();
       this.scoreService.clearScore();
-      for (let x2 = -BOARD_RADIUS; x2 <= BOARD_RADIUS; x2++) {
-        for (let z = -BOARD_RADIUS; z <= BOARD_RADIUS; z++) {
-          const y2 = -x2 - z;
-          if (Math.abs(y2) <= BOARD_RADIUS) {
-            this.gameModel.addPlaceholderTile(x2, y2, z);
-          }
-        }
+      for (const { q, r: r2, blocked } of layout2.cells) {
+        this.gameModel.addCell(q, -q - r2, r2, blocked);
       }
-      this.onPlaceholdersUpdated.emit();
-      this.queue = { current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece() };
-      this.onTilePreviewChanged.emit(this.queue.current, this.queue.next);
+      this.onBoardCreated.emit();
+      this.pieces = { current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece() };
+      this.onQueueChanged.emit(this.pieces);
     }
-    getAllPlaceholderTiles() {
-      return this.gameModel.getAllPlaceholderTiles();
-    }
-    getPlaceholder(tileId) {
-      return this.gameModel.getPlaceholderById(tileId);
-    }
-    getPlacement(anchorId) {
-      const anchor = this.getPlaceholder(anchorId);
-      if (!anchor || !this.queue) {
+    /** Returns the two cells the current piece would occupy from this anchor, or nothing if the move is illegal. */
+    getPlacement(anchor) {
+      if (!this.pieces) {
         return;
       }
-      return this.findPair(anchor, this.queue.current.direction);
+      return this.findPair(anchor, this.pieces.current.direction);
     }
     findPair(anchor, direction2) {
-      if (this.gameModel.isBlocked(anchor.id) || this.gameModel.getTileById(anchor.id)) {
+      const first = this.gameModel.getCell(anchor);
+      if (!first || !this.gameModel.isFree(anchor)) {
         return;
       }
-      const { x: x2, y: y2, z } = anchor.neighbors()[direction2];
-      const other = this.gameModel.getPlaceholderAt(x2, y2, z);
-      if (other && !this.gameModel.isBlocked(other.id) && !this.gameModel.getTileById(other.id)) {
-        return [anchor, other];
+      const { x: x2, y: y2, z } = first.neighbors()[direction2];
+      const second = this.gameModel.getCellAt(x2, y2, z);
+      if (second && this.gameModel.isFree(second.id)) {
+        return [first, second];
       }
     }
     hasLegalMove() {
-      return this.getAllPlaceholderTiles().some((anchor) => {
+      return this.gameModel.getCells().some((cell) => {
         for (let direction2 = 0; direction2 < 6; direction2++) {
-          if (this.findPair(anchor, direction2)) {
+          if (this.findPair(cell.id, direction2)) {
             return true;
           }
         }
         return false;
       });
     }
-    placeTile(tile) {
-      const pair = this.getPlacement(tile.id);
-      if (!pair || !this.queue) {
+    placePiece(anchor) {
+      const pair = this.getPlacement(anchor);
+      if (!pair || !this.pieces) {
         return false;
       }
-      const { current, next } = this.queue;
-      const placed = pair.map((cell, index) => {
-        const data = {
-          id: cell.id,
-          type: "piece" /* piece */,
-          tileId: index === 0 ? current.first : current.second,
-          rotation: current.direction
-        };
-        this.gameModel.addTile(cell.x, cell.y, cell.z, data);
-        return data;
-      });
-      const groups = [this.collectMatchingGroup(pair[0], current.first)];
-      if (current.first !== current.second) {
-        groups.push(this.collectMatchingGroup(pair[1], current.second));
+      const { current: piece, next } = this.pieces;
+      const placed = pair.map(
+        (cell, index) => ({
+          cell: cell.id,
+          kind: index === 0 ? piece.first : piece.second,
+          pieceId: piece.id,
+          direction: piece.direction
+        })
+      );
+      for (const tile of placed) {
+        this.gameModel.place(tile);
       }
-      const matches2 = groups.filter((group) => group.length >= this.matchSize);
-      const removed = matches2.flat();
-      for (const id of removed) {
-        this.gameModel.removeTile(id);
+      const groups = [this.collectMatchingGroup(pair[0], piece.first)];
+      if (piece.first !== piece.second) {
+        groups.push(this.collectMatchingGroup(pair[1], piece.second));
       }
-      this.queue = this.hasLegalMove() ? { current: next, next: this.dominoService.nextPiece() } : void 0;
-      this.scoreService.scoreTurn(matches2.map((group) => group.length), this.gameModel.getAllTiles().length === 0);
-      this.onTilesChanged.emit(placed);
-      if (removed.length) {
-        this.onTilesRemoved.emit(removed);
+      const matched = groups.filter((group) => group.cells.length >= this.matchSize);
+      const removed = matched.flatMap((group) => group.cells);
+      for (const key of removed) {
+        this.gameModel.remove(key);
       }
-      if (this.queue) {
-        this.onTilePreviewChanged.emit(this.queue.current, this.queue.next);
-      } else {
-        this.onGameOver.emit();
-      }
+      const cleared = this.gameModel.tileCount === 0;
+      const gameOver = !this.hasLegalMove();
+      const score = this.scoreService.scoreTurn(
+        matched.map((group) => group.cells.length),
+        cleared
+      );
+      this.pieces = gameOver ? void 0 : { current: next, next: this.dominoService.nextPiece() };
+      this.onMoveCompleted.emit({ piece, placed, matched, removed, score, cleared, gameOver });
+      this.onQueueChanged.emit(this.pieces);
       return true;
     }
     rotatePreviewTileCounterClockwise() {
@@ -32872,30 +32891,26 @@
       this.rotate(1);
     }
     rotate(step) {
-      if (!this.queue) {
+      if (!this.pieces) {
         return;
       }
-      const { current } = this.queue;
-      current.direction = (current.direction + step + 6) % 6;
-      this.onTileRotated.emit(current);
+      const current = { ...this.pieces.current, direction: (this.pieces.current.direction + step + 6) % 6 };
+      this.pieces = { ...this.pieces, current };
+      this.onPieceRotated.emit(current);
     }
     collectMatchingGroup(start, kind) {
-      const group = /* @__PURE__ */ new Set([start.id]);
+      const cells = /* @__PURE__ */ new Set([start.id]);
       const pending = [start];
-      for (const tile of pending) {
-        for (const { x: x2, y: y2, z } of tile.neighbors()) {
-          const neighbor = this.gameModel.getTileAt(x2, y2, z);
-          if (!neighbor || group.has(neighbor.id)) {
-            continue;
-          }
-          const data = this.gameModel.getTileDataById(neighbor.id);
-          if (data?.type === "piece" /* piece */ && data.tileId === kind) {
-            group.add(neighbor.id);
+      for (const cell of pending) {
+        for (const { x: x2, y: y2, z } of cell.neighbors()) {
+          const neighbor = this.gameModel.getCellAt(x2, y2, z);
+          if (neighbor && !cells.has(neighbor.id) && this.gameModel.getTile(neighbor.id)?.kind === kind) {
+            cells.add(neighbor.id);
             pending.push(neighbor);
           }
         }
       }
-      return [...group];
+      return { kind, cells: [...cells] };
     }
   };
 
@@ -33332,9 +33347,13 @@
 
   // js/services/GameFlowService.ts
   var GameFlowService = class {
-    constructor(gamePlayService2, gameOverDelayMs) {
+    constructor(gamePlayService2, layoutService2, gameOverDelayMs) {
       this.gamePlayService = gamePlayService2;
-      gamePlayService2.onGameOver.add(() => {
+      this.layoutService = layoutService2;
+      gamePlayService2.onMoveCompleted.add((result) => {
+        if (!result.gameOver) {
+          return;
+        }
         this.resultsTimer = setTimeout(() => {
           this.gamePlayService.clearBoard();
           this.state.value = "game-over" /* GameOver */;
@@ -33347,7 +33366,7 @@
     resultsTimer;
     startGame() {
       clearTimeout(this.resultsTimer);
-      this.gamePlayService.newGame();
+      this.gamePlayService.newGame(this.layoutService.selectedLayout.value);
       this.state.value = "playing" /* Playing */;
     }
     returnToMenu() {
@@ -33362,30 +33381,35 @@
     constructor(gamePlayService2) {
       this.gamePlayService = gamePlayService2;
       gamePlayService2.onBoardCleared.add(this.clear);
-      gamePlayService2.onGameOver.add(this.clear);
+      gamePlayService2.onMoveCompleted.add(this.onMoveCompleted);
     }
-    onTileClick = new EventEmitter();
+    onCellClick = new EventEmitter();
     currentHoveredTile = y(null);
     hovered = /* @__PURE__ */ new Map();
     clear = () => {
       this.hovered.clear();
       this.currentHoveredTile.value = null;
     };
-    emitTileHover(tileId, cursor) {
-      const tile = this.gamePlayService.getPlaceholder(tileId);
+    onMoveCompleted = (result) => {
+      if (result.gameOver) {
+        this.clear();
+      }
+    };
+    emitTileHover(cell, cursor) {
+      const tile = this.gamePlayService.getCell(cell);
       if (tile) {
         this.hovered.delete(cursor);
         this.hovered.set(cursor, tile);
         this.currentHoveredTile.value = tile;
       }
     }
-    emitTileClick(tileId, cursor) {
-      if (this.hovered.get(cursor)?.id === tileId && this.currentHoveredTile.value?.id === tileId) {
-        this.onTileClick.emit(tileId);
+    emitTileClick(cell, cursor) {
+      if (this.hovered.get(cursor)?.id === cell && this.currentHoveredTile.value?.id === cell) {
+        this.onCellClick.emit(cell);
       }
     }
-    emitTileUnhover(tileId, cursor) {
-      if (this.hovered.get(cursor)?.id === tileId) {
+    emitTileUnhover(cell, cursor) {
+      if (this.hovered.get(cursor)?.id === cell) {
         this.hovered.delete(cursor);
         this.currentHoveredTile.value = [...this.hovered.values()].at(-1) ?? null;
       }
@@ -33397,66 +33421,76 @@
     constructor(gamePlayService2, tileInteractionService2) {
       this.gamePlayService = gamePlayService2;
       this.tileInteractionService = tileInteractionService2;
-      this.tileInteractionService.onTileClick.add(this.onTileClick);
+      this.tileInteractionService.onCellClick.add(this.onCellClick);
     }
-    onTileClick = (tileId) => {
-      const tile = this.gamePlayService.getPlaceholder(tileId);
-      if (tile) {
-        this.gamePlayService.placeTile(tile);
-      }
+    onCellClick = (cell) => {
+      this.gamePlayService.placePiece(cell);
     };
   };
 
-  // js/services/ElementDistributionService.ts
-  var ElementDistributionService = class {
-    /**
-     * Generates a random distribution of tile elements for a hexagonal tile.
-     * Rules:
-     * - Each tile consists of 6 elements.
-     * - there's a 22% chance for the normal elements (fire, water, earth, air) to be selected
-     * - there's a 11% chance for the spirit element to be selected
-     * - there can be only one spirit element per tile
-     * @returns An array of 6 TileElementType values representing the elements of the tile.
-     * @param addSpirit Optional boolean to determine if the spirit element can be included in the distribution. Defaults to true.
-     */
-    createRandomElementDistribution(addSpirit = true) {
-      const elements = [];
-      const availableElements = [
-        "fire" /* fire */,
-        "fire" /* fire */,
-        "water" /* water */,
-        "water" /* water */,
-        "earth" /* earth */,
-        "earth" /* earth */,
-        "air" /* air */,
-        "air" /* air */
-      ];
-      if (addSpirit) {
-        availableElements.push("spirit" /* spirit */);
-      }
-      while (elements.length < 6) {
-        let element = rng.getItem(availableElements);
-        if (element === "spirit" /* spirit */) {
-          availableElements.splice(availableElements.indexOf("spirit" /* spirit */), 1);
+  // js/services/LayoutService.ts
+  var LayoutService = class {
+    layouts;
+    selectedLayout;
+    selected;
+    constructor(game) {
+      this.layouts = game.layouts.map(resolveLayout);
+      const ids = /* @__PURE__ */ new Set();
+      for (const { definition } of this.layouts) {
+        if (ids.has(definition.id)) {
+          throw new Error(`LayoutService: duplicate layout id ${definition.id}`);
         }
-        elements.push(element);
+        ids.add(definition.id);
       }
-      return elements;
+      this.selected = y(this.getLayout(game.defaultLayoutId));
+      this.selectedLayout = this.selected;
     }
-    /**
-     * Shifts the elements of a hexagonal tile based on the specified rotation.
-     * @param elements The current distribution of tile elements.
-     * @param rotation The number of positions to shift the elements clockwise.
-     */
-    rotateElements(elements, rotation) {
-      const rotatedElements = [];
-      for (let i2 = 0; i2 < 6; i2++) {
-        const rotatedIndex = (i2 + rotation) % 6;
-        rotatedElements[i2] = elements[rotatedIndex];
+    getLayout(id) {
+      const layout2 = this.layouts.find(({ definition }) => definition.id === id);
+      if (!layout2) {
+        throw new Error(`LayoutService: unknown layout ${id}`);
       }
-      return rotatedElements;
+      return layout2;
+    }
+    /** Moves the selection through the layout list, wrapping at both ends. */
+    selectNext(step) {
+      const count = this.layouts.length;
+      const index = this.layouts.indexOf(this.selected.value);
+      this.selected.value = this.layouts[(index + step + count) % count];
     }
   };
+  function toTile({ q, r: r2 }) {
+    return new HexagonTile(q, -q - r2, r2);
+  }
+  function resolveLayout(definition) {
+    const { id, radius } = definition;
+    if (!Number.isInteger(radius) || radius < 0) {
+      throw new Error(`Layout ${id}: invalid radius ${radius}`);
+    }
+    const inBounds = cellsInRadius(radius);
+    const boardKeys = new Set(inBounds.map((cell) => toTile(cell).id));
+    const blocked = /* @__PURE__ */ new Set();
+    for (const cell of definition.blocked) {
+      const key = toTile(cell).id;
+      if (!boardKeys.has(key)) {
+        throw new Error(`Layout ${id}: blocked cell (${cell.q}, ${cell.r}) is outside radius ${radius}`);
+      }
+      if (blocked.has(key)) {
+        throw new Error(`Layout ${id}: blocked cell (${cell.q}, ${cell.r}) is listed twice`);
+      }
+      blocked.add(key);
+    }
+    const cells = inBounds.map((cell) => ({ ...cell, blocked: blocked.has(toTile(cell).id) }));
+    const playable = cells.filter((cell) => !cell.blocked);
+    const playableKeys = new Set(playable.map((cell) => toTile(cell).id));
+    const hasStartingPair = playable.some(
+      (cell) => toTile(cell).neighbors().some(({ x: x2, y: y2, z }) => playableKeys.has(new HexagonTile(x2, y2, z).id))
+    );
+    if (!hasStartingPair) {
+      throw new Error(`Layout ${id}: no two adjacent playable cells for a first move`);
+    }
+    return { definition, cells, playableCount: playable.length };
+  }
 
   // js/services/ScoreService.ts
   var ScoreService = class {
@@ -33473,16 +33507,29 @@
     }
     scoreTurn(groupSizes, cleared) {
       const rules = this.config;
-      let matchPoints = Math.max(0, groupSizes.length - 1) * rules.additionalGroupBonus;
+      const multiplier = this.multiplier.value;
+      let matchedTiles = 0;
+      let largeGroupBonus = 0;
       for (const size of groupSizes) {
-        const bonusTiles = Math.max(0, size - rules.largeMatchStartsAt + 1);
-        matchPoints += size * rules.perMatchedTile + bonusTiles * rules.largeMatchBonusPerTile;
+        matchedTiles += size * rules.perMatchedTile;
+        largeGroupBonus += Math.max(0, size - rules.largeMatchStartsAt + 1) * rules.largeMatchBonusPerTile;
       }
+      const additionalGroupBonus = Math.max(0, groupSizes.length - 1) * rules.additionalGroupBonus;
+      const clearBonus = cleared ? rules.clearBoardBonus : 0;
+      const total = rules.placement + clearBonus + (matchedTiles + largeGroupBonus + additionalGroupBonus) * multiplier;
       n(() => {
-        const fixedPoints = rules.placement + (cleared ? rules.clearBoardBonus : 0);
-        this.score.value += fixedPoints + matchPoints * this.multiplier.value;
-        this.multiplier.value = groupSizes.length ? Math.min(this.multiplier.value + 1, rules.maxMultiplier) : 1;
+        this.score.value += total;
+        this.multiplier.value = groupSizes.length ? Math.min(multiplier + 1, rules.maxMultiplier) : 1;
       });
+      return {
+        placement: rules.placement,
+        matchedTiles,
+        largeGroupBonus,
+        additionalGroupBonus,
+        multiplier,
+        clearBonus,
+        total
+      };
     }
   };
 
@@ -33490,12 +33537,16 @@
   var gameModel = new GameModel();
   var configModel = new ConfigModel();
   var configService = new ConfigService(configModel);
-  var elementDistributionService = new ElementDistributionService();
-  var rulesService = new RulesService();
+  var rulesService = new RulesService(ELEMENT_WEAVER);
+  var layoutService = new LayoutService(ELEMENT_WEAVER);
   var scoreService = new ScoreService(rulesService.rules.scoring);
   var dominoService = new DominoService(rulesService);
   var gamePlayService = new GamePlayService(dominoService, scoreService, gameModel, rulesService.rules.matchSize);
-  var gameFlowService = new GameFlowService(gamePlayService, rulesService.rules.timing.gameOverDelayMs);
+  var gameFlowService = new GameFlowService(
+    gamePlayService,
+    layoutService,
+    rulesService.rules.timing.gameOverDelayMs
+  );
   var tileInteractionService = new TileInteractionService(gamePlayService);
   var tilePlayService = new TilePlayService(gamePlayService, tileInteractionService);
   function registerServices() {
@@ -33506,7 +33557,7 @@
     serviceLocator.registerSingleton(GameFlowService, gameFlowService);
     serviceLocator.registerSingleton(TileInteractionService, tileInteractionService);
     serviceLocator.registerSingleton(TilePlayService, tilePlayService);
-    serviceLocator.registerSingleton(ElementDistributionService, elementDistributionService);
+    serviceLocator.registerSingleton(LayoutService, layoutService);
     serviceLocator.registerSingleton(ScoreService, scoreService);
     serviceLocator.registerSingleton(RulesService, rulesService);
     serviceLocator.registerSingleton(DominoService, dominoService);
@@ -33524,12 +33575,12 @@
     TileData: () => TileData
   });
   var TileData = class extends Component3 {
-    tileId = "";
+    cell = "";
   };
   __publicField(TileData, "TypeName", "tile-data");
   __decorateClass([
     property.string()
-  ], TileData.prototype, "tileId", 2);
+  ], TileData.prototype, "cell", 2);
 
   // js/components/tile-prefabs.ts
   var tile_prefabs_exports = {};
@@ -33555,7 +33606,7 @@
       flow.tileStatus.value = "loading";
       try {
         await super.start();
-        for (const name of ["Placeholder", ...NATURE_TILES.map((tile) => tile.prefab)]) {
+        for (const name of ["Placeholder", BLOCKED_TILE.prefab, ...NATURE_TILES.map((tile) => tile.prefab)]) {
           if (!this.prefabs.findByName(name).length) {
             throw new Error(`tile-prefabs: missing ${name} in Tiles.bin`);
           }
@@ -33565,6 +33616,27 @@
         flow.tileStatus.value = "failed";
         throw error;
       }
+    }
+    /** Spawns an interactive drop target for a board cell. */
+    spawnPlaceholder(parent, cell) {
+      const object = this.spawn("Placeholder", null, false);
+      if (!object) {
+        throw new Error("tile-prefabs: cannot spawn Placeholder");
+      }
+      object.parent = parent;
+      object.addComponent(TileData, { cell });
+      wlUtils.setActive(object, true);
+      return object;
+    }
+    /** Spawns the stone that fills a blocked cell. It has no collider, so cursors ignore it. */
+    spawnBlocker(parent) {
+      const object = this.spawn(BLOCKED_TILE.prefab);
+      if (!object) {
+        throw new Error(`tile-prefabs: cannot spawn ${BLOCKED_TILE.prefab}`);
+      }
+      object.parent = parent;
+      object.setScalingLocal([1, 0.35, 1]);
+      return object;
     }
     spawnTile(kind, parent, direction2) {
       const definition = NATURE_TILES.find((tile) => tile.id === kind);
@@ -33586,7 +33658,8 @@
   // js/components/hex-grid.ts
   var HexGrid = class extends Component3 {
     hexTiles = /* @__PURE__ */ new Map();
-    placeholders = [];
+    /** Drop targets and blocked terrain; both stay for the whole run. */
+    cellObjects = [];
     get gamePlayService() {
       return serviceLocator.get(GamePlayService);
     }
@@ -33603,60 +33676,59 @@
     }
     onActivate() {
       this.gamePlayService.onBoardCleared.add(this.clear);
-      this.gamePlayService.onTilesChanged.add(this.onTilesChanged);
-      this.gamePlayService.onPlaceholdersUpdated.add(this.onPlaceholdersUpdated);
-      this.gamePlayService.onTilesRemoved.add(this.onTilesRemoved);
+      this.gamePlayService.onBoardCreated.add(this.render);
+      this.gamePlayService.onMoveCompleted.add(this.onMoveCompleted);
+      this.render();
     }
     onDeactivate() {
       this.gamePlayService.onBoardCleared.remove(this.clear);
-      this.gamePlayService.onTilesChanged.remove(this.onTilesChanged);
-      this.gamePlayService.onPlaceholdersUpdated.remove(this.onPlaceholdersUpdated);
-      this.gamePlayService.onTilesRemoved.remove(this.onTilesRemoved);
+      this.gamePlayService.onBoardCreated.remove(this.render);
+      this.gamePlayService.onMoveCompleted.remove(this.onMoveCompleted);
     }
     clear = () => {
-      for (const object of [...this.hexTiles.values(), ...this.placeholders]) {
+      for (const object of [...this.hexTiles.values(), ...this.cellObjects]) {
         if (!object.isDestroyed) {
           object.destroy();
         }
       }
       this.hexTiles.clear();
-      this.placeholders.length = 0;
+      this.cellObjects.length = 0;
     };
-    onPlaceholdersUpdated = () => {
-      for (const tile of this.gamePlayService.getAllPlaceholderTiles()) {
-        const object = this.tilePrefabs.spawn("Placeholder", null, false);
-        if (!object) {
-          throw new Error("hex-grid: cannot spawn Placeholder");
-        }
-        object.parent = this.object;
-        object.addComponent(TileData, { tileId: tile.id });
-        const pos = tile.to2D();
+    render = () => {
+      this.clear();
+      const board = this.gamePlayService.getBoard();
+      for (const cell of board.cells) {
+        const object = board.blocked.has(cell.id) ? this.tilePrefabs.spawnBlocker(this.object) : this.tilePrefabs.spawnPlaceholder(this.object, cell.id);
+        const pos = cell.to2D();
         object.setPositionLocal([pos.x, 0, pos.y]);
-        wlUtils.setActive(object, true);
-        this.placeholders.push(object);
+        this.cellObjects.push(object);
+      }
+      for (const tile of board.tiles) {
+        this.spawnTile(tile);
       }
     };
-    onTilesChanged = (placed) => {
-      for (const piece of placed) {
-        const position = this.gamePlayService.getPlaceholder(piece.id)?.to2D();
-        if (!position) {
-          throw new Error(`hex-grid: missing cell ${piece.id}`);
-        }
-        const previous = this.hexTiles.get(piece.id);
-        if (previous && !previous.isDestroyed) {
-          previous.destroy();
-        }
-        const object = this.tilePrefabs.spawnTile(piece.tileId, this.object, piece.rotation);
-        object.addComponent(TileData, { tileId: piece.id });
-        object.setPositionLocal([position.x, 0, position.y]);
-        this.hexTiles.set(piece.id, object);
+    onMoveCompleted = (result) => {
+      for (const tile of result.placed) {
+        this.spawnTile(tile);
       }
-    };
-    onTilesRemoved = (matches2) => {
-      matches2.forEach((id, index) => {
-        this.hexTiles.get(id)?.addComponent(SelfDestruct, { lifeTime: 0.05 + index * 0.1 });
+      result.removed.forEach((cell, index) => {
+        this.hexTiles.get(cell)?.addComponent(SelfDestruct, { lifeTime: 0.05 + index * 0.1 });
       });
     };
+    spawnTile(tile) {
+      const position = this.gamePlayService.getCell(tile.cell)?.to2D();
+      if (!position) {
+        throw new Error(`hex-grid: missing cell ${tile.cell}`);
+      }
+      const previous = this.hexTiles.get(tile.cell);
+      if (previous && !previous.isDestroyed) {
+        previous.destroy();
+      }
+      const object = this.tilePrefabs.spawnTile(tile.kind, this.object, tile.direction);
+      object.addComponent(TileData, { cell: tile.cell });
+      object.setPositionLocal([position.x, 0, position.y]);
+      this.hexTiles.set(tile.cell, object);
+    }
   };
   __publicField(HexGrid, "TypeName", "hex-grid");
   __decorateClass([
@@ -33796,7 +33868,7 @@
         console.error("TileInteraction component requires a TileData component on the same object.");
         return;
       }
-      this.tileInteractionService.emitTileHover(tileData.tileId, cursor);
+      this.tileInteractionService.emitTileHover(tileData.cell, cursor);
     };
     onUnhover = (target, cursor) => {
       const tileData = this.object.getComponent(TileData);
@@ -33804,7 +33876,7 @@
         console.error("TileInteraction component requires a TileData component on the same object.");
         return;
       }
-      this.tileInteractionService.emitTileUnhover(tileData.tileId, cursor);
+      this.tileInteractionService.emitTileUnhover(tileData.cell, cursor);
     };
     onClick = (target, cursor) => {
       const tileData = this.object.getComponent(TileData);
@@ -33812,7 +33884,7 @@
         console.error("TileInteraction component requires a TileData component on the same object.");
         return;
       }
-      this.tileInteractionService.emitTileClick(tileData.tileId, cursor);
+      this.tileInteractionService.emitTileClick(tileData.cell, cursor);
     };
   };
   __publicField(TileInteraction, "TypeName", "tile-interaction");
@@ -33828,11 +33900,6 @@
     earthMaterial;
     airMaterial;
     spiritMaterial;
-    slices;
-    start() {
-    }
-    setMaterials(types) {
-    }
   };
   __publicField(TileMaterials, "TypeName", "tile-materials");
   __decorateClass([
@@ -33869,23 +33936,27 @@
       this.tilePrefabs = prefabs;
     }
     onActivate() {
-      this.gameplay.onTilePreviewChanged.add(this.showPiece);
-      this.gameplay.onBoardCleared.add(this.clear);
-      this.gameplay.onGameOver.add(this.clear);
+      this.gameplay.onQueueChanged.add(this.showQueue);
+      this.showQueue(this.gameplay.queue);
     }
     onDeactivate() {
-      this.gameplay.onTilePreviewChanged.remove(this.showPiece);
-      this.gameplay.onBoardCleared.remove(this.clear);
-      this.gameplay.onGameOver.remove(this.clear);
+      this.gameplay.onQueueChanged.remove(this.showQueue);
+      this.clear();
     }
     clear = () => {
       for (const tile of this.tiles) {
-        tile.destroy();
+        if (!tile.isDestroyed) {
+          tile.destroy();
+        }
       }
       this.tiles = [];
     };
-    showPiece = (current, next) => {
+    showQueue = (queue) => {
       this.clear();
+      if (!queue) {
+        return;
+      }
+      const { next } = queue;
       const { x: x2, y: y2, z } = new HexagonTile(0, 0, 0).neighbors()[next.direction];
       const offset2 = new HexagonTile(x2, y2, z).to2D();
       this.tiles = [next.first, next.second].map((kind, index) => {
@@ -33923,19 +33994,16 @@
       this.tilePrefabs = prefabs;
     }
     onActivate() {
-      this.gameplay.onTilePreviewChanged.add(this.showPiece);
-      this.gameplay.onTileRotated.add(this.onRotated);
-      this.gameplay.onBoardCleared.add(this.clear);
-      this.gameplay.onGameOver.add(this.clear);
+      this.gameplay.onQueueChanged.add(this.showQueue);
+      this.gameplay.onPieceRotated.add(this.onRotated);
+      this.showQueue(this.gameplay.queue);
       this.unsubscribeHover = serviceLocator.get(TileInteractionService).currentHoveredTile.subscribe(this.refresh);
     }
     onDeactivate() {
-      this.gameplay.onTilePreviewChanged.remove(this.showPiece);
-      this.gameplay.onTileRotated.remove(this.onRotated);
-      this.gameplay.onBoardCleared.remove(this.clear);
-      this.gameplay.onGameOver.remove(this.clear);
+      this.gameplay.onQueueChanged.remove(this.showQueue);
+      this.gameplay.onPieceRotated.remove(this.onRotated);
       this.unsubscribeHover?.();
-      this.engine.canvas.style.cursor = "default";
+      this.clear();
     }
     update(dt) {
       if (!this.visible) {
@@ -33950,14 +34018,20 @@
     }
     clear = () => {
       for (const tile of this.tiles) {
-        tile.destroy();
+        if (!tile.isDestroyed) {
+          tile.destroy();
+        }
       }
       this.tiles = [];
       this.visible = false;
       this.engine.canvas.style.cursor = "default";
     };
-    showPiece = (piece) => {
+    showQueue = (queue) => {
       this.clear();
+      if (!queue) {
+        return;
+      }
+      const piece = queue.current;
       this.tiles = [piece.first, piece.second].map(
         (kind) => this.tilePrefabs.spawnTile(kind, this.object, piece.direction)
       );
@@ -34007,6 +34081,7 @@
     useGameFlowService: () => useGameFlowService,
     useGamePlayService: () => useGamePlayService,
     useGameServices: () => useGameServices,
+    useLayoutService: () => useLayoutService,
     useScoreService: () => useScoreService
   });
   var import_react = __toESM(require_react(), 1);
@@ -34028,102 +34103,18 @@
   function useGamePlayService() {
     return useGameServices().gamePlayService;
   }
+  function useLayoutService() {
+    return useGameServices().layoutService;
+  }
   function useScoreService() {
     return useGameServices().scoreService;
   }
 
-  // js/ui/components/main-menu/mainMenu.tsx
-  var mainMenu_exports = {};
-  __export(mainMenu_exports, {
-    MainMenu: () => MainMenu
+  // js/ui/components/main-menu/layoutThumbnail.tsx
+  var layoutThumbnail_exports = {};
+  __export(layoutThumbnail_exports, {
+    LayoutThumbnail: () => LayoutThumbnail
   });
-
-  // node_modules/@wonderlandengine/react-ui/dist/components/Button.js
-  var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
-  var import_react4 = __toESM(require_react(), 1);
-
-  // node_modules/@wonderlandengine/react-ui/dist/components/Panel.js
-  var import_react3 = __toESM(require_react(), 1);
-
-  // node_modules/@wonderlandengine/react-ui/dist/utils.js
-  function hexToFloat32Array(hex, out) {
-    if (hex[0] === "#") {
-      hex = hex.slice(1);
-    }
-    let r2, g2, b2, a2 = 1;
-    if (hex.length === 3) {
-      r2 = parseInt(hex[0] + hex[0], 16) / 255;
-      g2 = parseInt(hex[1] + hex[1], 16) / 255;
-      b2 = parseInt(hex[2] + hex[2], 16) / 255;
-    } else if (hex.length === 6) {
-      r2 = parseInt(hex.slice(0, 2), 16) / 255;
-      g2 = parseInt(hex.slice(2, 4), 16) / 255;
-      b2 = parseInt(hex.slice(4, 6), 16) / 255;
-    } else if (hex.length === 8) {
-      r2 = parseInt(hex.slice(0, 2), 16) / 255;
-      g2 = parseInt(hex.slice(2, 4), 16) / 255;
-      b2 = parseInt(hex.slice(4, 6), 16) / 255;
-      a2 = parseInt(hex.slice(6, 8), 16) / 255;
-    } else {
-      throw new Error("Invalid hex color format");
-    }
-    out = out !== null && out !== void 0 ? out : new Float32Array([r2, g2, b2, a2]);
-    out[0] = r2;
-    out[1] = g2;
-    out[2] = b2;
-    out[3] = a2;
-    return out;
-  }
-  function parseColor(hex, out) {
-    if (typeof hex == "string")
-      return hexToFloat32Array(hex, out);
-    if (typeof hex == "number") {
-      out = out !== null && out !== void 0 ? out : new Float32Array(4);
-      out[0] = (hex >> 24 & 255) / 255;
-      out[1] = (hex >> 16 & 255) / 255;
-      out[2] = (hex >> 8 & 255) / 255;
-      out[3] = (hex & 255) / 255;
-      return out;
-    }
-    return hex;
-  }
-
-  // node_modules/@wonderlandengine/react-ui/dist/components/component-types.js
-  var import_react2 = __toESM(require_react(), 1);
-  var MaterialContext = (0, import_react2.createContext)({});
-  var ThemeContext = (0, import_react2.createContext)({});
-
-  // node_modules/@wonderlandengine/react-ui/dist/components/Panel.js
-  var tempColor = new Float32Array(4);
-  var Panel = (0, import_react3.forwardRef)((props, ref) => {
-    var _a12, _b, _c, _d;
-    const context = (0, import_react3.useContext)(MaterialContext);
-    const mat = (0, import_react3.useMemo)(() => {
-      var _a13;
-      return (_a13 = context.panelMaterial) === null || _a13 === void 0 ? void 0 : _a13.clone();
-    }, []);
-    mat && mat.setColor(parseColor((_a12 = props.backgroundColor) !== null && _a12 !== void 0 ? _a12 : "fff", tempColor));
-    const bmat = (0, import_react3.useMemo)(() => {
-      var _a13;
-      return (_a13 = context.panelMaterial) === null || _a13 === void 0 ? void 0 : _a13.clone();
-    }, []);
-    bmat && bmat.setColor(parseColor((_b = props.borderColor) !== null && _b !== void 0 ? _b : "fff", tempColor));
-    return import_react3.default.createElement("roundedRectangle", Object.assign(Object.assign({}, props), { material: (_c = props.material) !== null && _c !== void 0 ? _c : mat, borderMaterial: (_d = props.borderMaterial) !== null && _d !== void 0 ? _d : bmat, ref }), props.children);
-  });
-  Panel.displayName = "Panel";
-
-  // node_modules/@wonderlandengine/react-ui/dist/components/Button.js
-  var Button = (0, import_react4.forwardRef)((props, ref) => {
-    const [hovered, setHovered] = (0, import_react4.useState)(false);
-    const [active, setActive2] = (0, import_react4.useState)(false);
-    let propsMerged = Object.assign(Object.assign(Object.assign({}, props), hovered ? props.hovered : void 0), active ? props.active : void 0);
-    return (0, import_jsx_runtime2.jsx)(Panel, Object.assign({}, propsMerged, { onHover: () => setHovered(true), onUnhover: () => setHovered(false), onDown: () => setActive2(true), onUp: () => setActive2(false), ref, children: props.children }));
-  });
-  Button.displayName = "Button";
-
-  // node_modules/@wonderlandengine/react-ui/dist/components/Column.js
-  var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
-  var import_react6 = __toESM(require_react(), 1);
 
   // node_modules/@wonderlandengine/react-ui/dist/helpers/props-helpers.js
   function propsEqual(oldProps, newProps) {
@@ -37394,6 +37385,93 @@
     };
   }
 
+  // node_modules/@wonderlandengine/react-ui/dist/utils.js
+  function hexToFloat32Array(hex, out) {
+    if (hex[0] === "#") {
+      hex = hex.slice(1);
+    }
+    let r2, g2, b2, a2 = 1;
+    if (hex.length === 3) {
+      r2 = parseInt(hex[0] + hex[0], 16) / 255;
+      g2 = parseInt(hex[1] + hex[1], 16) / 255;
+      b2 = parseInt(hex[2] + hex[2], 16) / 255;
+    } else if (hex.length === 6) {
+      r2 = parseInt(hex.slice(0, 2), 16) / 255;
+      g2 = parseInt(hex.slice(2, 4), 16) / 255;
+      b2 = parseInt(hex.slice(4, 6), 16) / 255;
+    } else if (hex.length === 8) {
+      r2 = parseInt(hex.slice(0, 2), 16) / 255;
+      g2 = parseInt(hex.slice(2, 4), 16) / 255;
+      b2 = parseInt(hex.slice(4, 6), 16) / 255;
+      a2 = parseInt(hex.slice(6, 8), 16) / 255;
+    } else {
+      throw new Error("Invalid hex color format");
+    }
+    out = out !== null && out !== void 0 ? out : new Float32Array([r2, g2, b2, a2]);
+    out[0] = r2;
+    out[1] = g2;
+    out[2] = b2;
+    out[3] = a2;
+    return out;
+  }
+  function parseColor(hex, out) {
+    if (typeof hex == "string")
+      return hexToFloat32Array(hex, out);
+    if (typeof hex == "number") {
+      out = out !== null && out !== void 0 ? out : new Float32Array(4);
+      out[0] = (hex >> 24 & 255) / 255;
+      out[1] = (hex >> 16 & 255) / 255;
+      out[2] = (hex >> 8 & 255) / 255;
+      out[3] = (hex & 255) / 255;
+      return out;
+    }
+    return hex;
+  }
+
+  // node_modules/@wonderlandengine/react-ui/dist/components/Button.js
+  var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+  var import_react4 = __toESM(require_react(), 1);
+
+  // node_modules/@wonderlandengine/react-ui/dist/components/Panel.js
+  var import_react3 = __toESM(require_react(), 1);
+
+  // node_modules/@wonderlandengine/react-ui/dist/components/component-types.js
+  var import_react2 = __toESM(require_react(), 1);
+  var MaterialContext = (0, import_react2.createContext)({});
+  var ThemeContext = (0, import_react2.createContext)({});
+
+  // node_modules/@wonderlandengine/react-ui/dist/components/Panel.js
+  var tempColor = new Float32Array(4);
+  var Panel = (0, import_react3.forwardRef)((props, ref) => {
+    var _a12, _b, _c, _d;
+    const context = (0, import_react3.useContext)(MaterialContext);
+    const mat = (0, import_react3.useMemo)(() => {
+      var _a13;
+      return (_a13 = context.panelMaterial) === null || _a13 === void 0 ? void 0 : _a13.clone();
+    }, []);
+    mat && mat.setColor(parseColor((_a12 = props.backgroundColor) !== null && _a12 !== void 0 ? _a12 : "fff", tempColor));
+    const bmat = (0, import_react3.useMemo)(() => {
+      var _a13;
+      return (_a13 = context.panelMaterial) === null || _a13 === void 0 ? void 0 : _a13.clone();
+    }, []);
+    bmat && bmat.setColor(parseColor((_b = props.borderColor) !== null && _b !== void 0 ? _b : "fff", tempColor));
+    return import_react3.default.createElement("roundedRectangle", Object.assign(Object.assign({}, props), { material: (_c = props.material) !== null && _c !== void 0 ? _c : mat, borderMaterial: (_d = props.borderMaterial) !== null && _d !== void 0 ? _d : bmat, ref }), props.children);
+  });
+  Panel.displayName = "Panel";
+
+  // node_modules/@wonderlandengine/react-ui/dist/components/Button.js
+  var Button = (0, import_react4.forwardRef)((props, ref) => {
+    const [hovered, setHovered] = (0, import_react4.useState)(false);
+    const [active, setActive2] = (0, import_react4.useState)(false);
+    let propsMerged = Object.assign(Object.assign(Object.assign({}, props), hovered ? props.hovered : void 0), active ? props.active : void 0);
+    return (0, import_jsx_runtime2.jsx)(Panel, Object.assign({}, propsMerged, { onHover: () => setHovered(true), onUnhover: () => setHovered(false), onDown: () => setActive2(true), onUp: () => setActive2(false), ref, children: props.children }));
+  });
+  Button.displayName = "Button";
+
+  // node_modules/@wonderlandengine/react-ui/dist/components/Column.js
+  var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+  var import_react6 = __toESM(require_react(), 1);
+
   // node_modules/@wonderlandengine/react-ui/dist/components/Container.js
   var import_react5 = __toESM(require_react(), 1);
   var Container = (0, import_react5.forwardRef)((props, ref) => {
@@ -37489,6 +37567,7 @@
     Text: "#393457",
     TextHover: "#ffffff",
     PanelBackground: "#393457",
+    Card: "#fbf6ec",
     MainButton: "#5bb361",
     MainButtonHover: "#1e8875",
     MainButtonPressed: "#1e8875",
@@ -37500,6 +37579,40 @@
     ElementAir: "#c29500",
     ElementSpirit: "#ad02aa"
   };
+
+  // js/ui/components/main-menu/layoutThumbnail.tsx
+  var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+  var CELL_SIZE = 26;
+  var CELL_GAP = 4;
+  var BLOCKED_SIZE = 12;
+  var LayoutThumbnail = ({ layout: layout2 }) => {
+    const rows = /* @__PURE__ */ new Map();
+    for (const cell of layout2.cells) {
+      rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { gap: CELL_GAP, children: cells.map((cell) => {
+      const size = cell.blocked ? BLOCKED_SIZE : CELL_SIZE;
+      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        Panel,
+        {
+          width: size,
+          height: size,
+          margin: (CELL_SIZE - size) / 2,
+          rounding: size / 2,
+          resolution: 3,
+          backgroundColor: cell.blocked ? colorSwatch.DisabledButton : layout2.definition.accent,
+          justifyContent: Justify.Center
+        },
+        `${layout2.definition.id}:${cell.q}`
+      );
+    }) }, r2)) });
+  };
+
+  // js/ui/components/main-menu/mainMenu.tsx
+  var mainMenu_exports = {};
+  __export(mainMenu_exports, {
+    MainMenu: () => MainMenu
+  });
 
   // js/ui/components/main-menu/useMenuViewModel.ts
   var useMenuViewModel_exports = {};
@@ -37524,41 +37637,83 @@
     const gameOver = useSignalValue(flow.gameState) === "game-over" /* GameOver */;
     const tileStatus = useSignalValue(flow.tileStatus);
     const score = useSignalValue(useScoreService().score);
+    const layouts = useLayoutService();
+    const layout2 = useSignalValue(layouts.selectedLayout);
     const play = (0, import_react14.useCallback)(() => flow.startGame(), [flow]);
     const menu = (0, import_react14.useCallback)(() => flow.returnToMenu(), [flow]);
-    return { gameOver, tileStatus, score, play, menu };
+    const previousLayout = (0, import_react14.useCallback)(() => layouts.selectNext(-1), [layouts]);
+    const nextLayout = (0, import_react14.useCallback)(() => layouts.selectNext(1), [layouts]);
+    return { gameOver, tileStatus, score, layout: layout2, play, menu, previousLayout, nextLayout };
   }
 
   // js/ui/components/main-menu/mainMenu.tsx
-  var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
-  var MenuButton = ({ label, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var MenuButton = ({ label, onClick, width = 160 }) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
     Panel,
     {
       onClick,
       height: 80,
-      width: 160,
+      width,
       rounding: 1,
       backgroundColor: colorSwatch.MainButton,
       justifyContent: Justify.Center,
       alignItems: Align.Center,
-      children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 20, text: label })
+      children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 20, text: label })
     }
   );
-  var MainMenu = () => {
-    const vm = useMenuViewModel();
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Column, { gap: 10, width: "100%", height: "100%", justifyContent: Justify.Center, alignItems: Align.Center, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: vm.gameOver ? "Game over" : "-=[ Element Weaver ]=-" }),
-      vm.gameOver && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 24, color: colorSwatch.Text, text: `Cozy Grove - Score: ${formatNumber(vm.score)}` }),
-      vm.tileStatus === "ready" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(MenuButton, { label: vm.gameOver ? "Replay" : "Play", onClick: vm.play }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  var LayoutPicker = ({ vm }) => {
+    const { definition, playableCount } = vm.layout;
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Column, { gap: 8, alignItems: Align.Center, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { gap: 24, alignItems: Align.Center, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "<", width: 80, onClick: vm.previousLayout }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(LayoutThumbnail, { layout: vm.layout }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: ">", width: 80, onClick: vm.nextLayout })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 26, color: colorSwatch.Text, text: definition.name }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         Text,
         {
-          fontSize: 20,
+          fontSize: 18,
           color: colorSwatch.Text,
-          text: vm.tileStatus === "failed" ? "Tiles could not load. Reload to retry." : "Loading tiles..."
+          text: `Difficulty ${definition.difficulty} of 5 - ${playableCount} spaces`
         }
-      ),
-      vm.gameOver && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
+      )
     ] });
+  };
+  var MainMenu = () => {
+    const vm = useMenuViewModel();
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+      Panel,
+      {
+        backgroundColor: colorSwatch.Card,
+        rounding: 24,
+        padding: 32,
+        gap: 14,
+        minWidth: 480,
+        justifyContent: Justify.Center,
+        alignItems: Align.Center,
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: vm.gameOver ? "Game over" : "-=[ Element Weaver ]=-" }),
+          vm.gameOver ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            Text,
+            {
+              fontSize: 24,
+              color: colorSwatch.Text,
+              text: `${vm.layout.definition.name} - Score: ${formatNumber(vm.score)}`
+            }
+          ) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(LayoutPicker, { vm }),
+          vm.tileStatus === "ready" ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: vm.gameOver ? "Replay" : "Play", onClick: vm.play }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            Text,
+            {
+              fontSize: 20,
+              color: colorSwatch.Text,
+              text: vm.tileStatus === "failed" ? "Tiles could not load. Reload to retry." : "Loading tiles..."
+            }
+          ),
+          vm.gameOver && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
+        ]
+      }
+    );
   };
 
   // js/ui/root-ui.tsx
@@ -37579,21 +37734,21 @@
   }
 
   // js/ui/components/hud/hud.tsx
-  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   var Hud = () => {
     const vm = useHudViewModel();
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
       Column,
       {
         gap: 10,
         width: "100%",
         height: "100%",
-        padding: 16,
+        padding: 60,
         justifyContent: Justify.FlexStart,
         alignItems: Align.FlexStart,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Multiplier: ${formatNumber(vm.multiplier)}` })
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Multiplier: ${formatNumber(vm.multiplier)}` })
         ]
       }
     );
@@ -37607,7 +37762,7 @@
   );
 
   // js/ui/root-ui.tsx
-  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
   var App = (props) => {
     const gameFlowService2 = useGameFlowService();
     const gameState = useSignalValue(gameFlowService2.gameState);
@@ -37628,7 +37783,7 @@
       }
     };
     const comp = props.comp;
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MaterialContext.Provider, { value: comp, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MenuThemeContext.Provider, { value: DefaultTheme, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MaterialContext.Provider, { value: comp, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuThemeContext.Provider, { value: DefaultTheme, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
       Container,
       {
         width: comp.width,
@@ -37636,8 +37791,8 @@
         justifyContent: Justify.Center,
         alignItems: Align.Center,
         children: [
-          (gameState === "menu" /* Menu */ || gameState === "game-over" /* GameOver */) && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MainMenu, {}),
-          gameState === "playing" /* Playing */ && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Hud, {})
+          (gameState === "menu" /* Menu */ || gameState === "game-over" /* GameOver */) && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MainMenu, {}),
+          gameState === "playing" /* Playing */ && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Hud, {})
         ]
       }
     ) }) });
@@ -37720,15 +37875,16 @@
     }
     //TK: Somehow add an event listener or something to completely disable this UI component when needed.
     render() {
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         GameServicesProvider,
         {
           services: {
             gameFlowService,
             gamePlayService,
+            layoutService,
             scoreService
           },
-          children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(App, { comp: this })
+          children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(App, { comp: this })
         }
       );
     }
@@ -37757,6 +37913,7 @@
   _registerEditor(tile_preview_exports);
   _registerEditor(tiles_exports);
   _registerEditor(GameServicesProvider_exports);
+  _registerEditor(layoutThumbnail_exports);
   _registerEditor(mainMenu_exports);
   _registerEditor(useMenuViewModel_exports);
   _registerEditor(root_ui_exports);

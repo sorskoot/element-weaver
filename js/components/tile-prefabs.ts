@@ -1,7 +1,7 @@
 import {PrefabsBase, wlUtils} from '@sorskoot/wonderland-components';
 import {Object3D} from '@wonderlandengine/api';
 import {quat} from 'gl-matrix';
-import {NATURE_TILES} from '../config/TileDefinitions.ts';
+import {BLOCKED_TILE, NATURE_TILES} from '../config/TileDefinitions.ts';
 import {GameFlowService} from '../services/GameFlowService.ts';
 import {CellKey, TileKind} from '../types/HexTile.ts';
 import {EWUtils} from '../utils/EWUtils.ts';
@@ -21,7 +21,7 @@ export class TilePrefabs extends PrefabsBase {
         flow.tileStatus.value = 'loading';
         try {
             await super.start();
-            for (const name of ['Placeholder', ...NATURE_TILES.map((tile) => tile.prefab)]) {
+            for (const name of ['Placeholder', BLOCKED_TILE.prefab, ...NATURE_TILES.map((tile) => tile.prefab)]) {
                 if (!this.prefabs.findByName(name).length) {
                     throw new Error(`tile-prefabs: missing ${name} in Tiles.bin`);
                 }
@@ -35,7 +35,7 @@ export class TilePrefabs extends PrefabsBase {
 
     /** Spawns an interactive drop target for a board cell. */
     public spawnPlaceholder(parent: Object3D, cell: CellKey): Object3D {
-        // Cloning directly under a main-scene parent drops the prefab's mesh child, so reparent after cloning.
+        // The table supplies the visible hexes; this prefab only handles input.
         const object = this.spawn('Placeholder', null, false);
         if (!object) {
             throw new Error('tile-prefabs: cannot spawn Placeholder');
@@ -44,6 +44,18 @@ export class TilePrefabs extends PrefabsBase {
         // The cell link must exist before the cursor target becomes active.
         object.addComponent(TileData, {cell});
         wlUtils.setActive(object, true);
+        return object;
+    }
+
+    /** Spawns the stone that fills a blocked cell. It has no collider, so cursors ignore it. */
+    public spawnBlocker(parent: Object3D): Object3D {
+        const object = this.spawn(BLOCKED_TILE.prefab);
+        if (!object) {
+            throw new Error(`tile-prefabs: cannot spawn ${BLOCKED_TILE.prefab}`);
+        }
+        object.parent = parent;
+        // Keep terrain lower than played tiles so blocked and occupied cells differ by shape as well as color.
+        object.setScalingLocal([1, 0.35, 1]);
         return object;
     }
 

@@ -26,6 +26,8 @@ import * as _C__dev_element_weaver_js_tiles_js from 'C:/dev/element-weaver/js/ti
 _registerEditor(_C__dev_element_weaver_js_tiles_js);
 import * as _C__dev_element_weaver_js_ui_GameServicesProvider_tsx from 'C:/dev/element-weaver/js/ui/GameServicesProvider.tsx';
 _registerEditor(_C__dev_element_weaver_js_ui_GameServicesProvider_tsx);
+import * as _C__dev_element_weaver_js_ui_components_main_menu_layoutThumbnail_tsx from 'C:/dev/element-weaver/js/ui/components/main-menu/layoutThumbnail.tsx';
+_registerEditor(_C__dev_element_weaver_js_ui_components_main_menu_layoutThumbnail_tsx);
 import * as _C__dev_element_weaver_js_ui_components_main_menu_mainMenu_tsx from 'C:/dev/element-weaver/js/ui/components/main-menu/mainMenu.tsx';
 _registerEditor(_C__dev_element_weaver_js_ui_components_main_menu_mainMenu_tsx);
 import * as _C__dev_element_weaver_js_ui_components_main_menu_useMenuViewModel_ts from 'C:/dev/element-weaver/js/ui/components/main-menu/useMenuViewModel.ts';

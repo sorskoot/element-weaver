@@ -1,8 +1,8 @@
 import {HexagonTile} from '../classes/HexagonTile.ts';
-import {BOARD_RADIUS} from '../config/LayoutDefinitions.ts';
 import {BoardSnapshot, GameModel} from '../models/GameModel.ts';
 import {DominoPiece, MatchedGroup, PieceQueue, PlacementResult} from '../types/DominoPiece.ts';
 import {CellKey, PlacedTile, TileKind} from '../types/HexTile.ts';
+import {ResolvedLayout} from '../types/LayoutDefinition.ts';
 import {EventEmitter} from '../utils/Events.ts';
 import {DominoService} from './DominoService.ts';
 import {ScoreService} from './ScoreService.ts';
@@ -44,16 +44,11 @@ export class GamePlayService {
         this.onQueueChanged.emit(undefined);
     }
 
-    public newGame(): void {
+    public newGame(layout: ResolvedLayout): void {
         this.clearBoard();
         this.scoreService.clearScore();
-        for (let x = -BOARD_RADIUS; x <= BOARD_RADIUS; x++) {
-            for (let z = -BOARD_RADIUS; z <= BOARD_RADIUS; z++) {
-                const y = -x - z;
-                if (Math.abs(y) <= BOARD_RADIUS) {
-                    this.gameModel.addCell(x, y, z);
-                }
-            }
+        for (const {q, r, blocked} of layout.cells) {
+            this.gameModel.addCell(q, -q - r, r, blocked);
         }
         this.onBoardCreated.emit();
         this.pieces = {current: this.dominoService.nextPiece(), next: this.dominoService.nextPiece()};

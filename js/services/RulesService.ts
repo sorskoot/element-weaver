@@ -1,4 +1,4 @@
-import {standardRules} from '../config/StandardGameRules.ts';
+import {GameDefinition} from '../types/GameDefinition.ts';
 import {GameRulesConfig} from '../types/GameRulesConfig.ts';
 import {WeightedTile} from '../types/HexTile.ts';
 
@@ -13,8 +13,12 @@ export class RulesService  {
         return this.rules.tilePool;
     }
 
-    public constructor() {
-        //TK: At some point we might use different sets of rules, for now we hardcode to the standard rules
-        this.rules = standardRules;
+    public constructor(game: Pick<GameDefinition, 'modes' | 'defaultModeId'>) {
+        //TK: Only the default mode is used for now; add mode selection once there is more than one set of rules.
+        const mode = game.modes.find(({id}) => id === game.defaultModeId);
+        if (!mode) {
+            throw new Error(`RulesService: unknown mode ${game.defaultModeId}`);
+        }
+        this.rules = mode.rules;
     }
 }

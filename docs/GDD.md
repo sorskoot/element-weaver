@@ -51,7 +51,7 @@ game files are required. After changing tile assets, restart the watcher to rebu
 - Initial layouts are handcrafted.
 - Layouts create different strategic challenges.
 - Future versions may include a layout editor.
-- The Cozy Grove layout is currently available; additional layouts still need to be enabled and selectable.
+- Available layouts: Cozy Grove (37 cells), Stream Path (30), Garden Patch (25), Stone Circle (19) and Winding Path (26).
 
 ### End Condition
 
@@ -343,7 +343,7 @@ Components should not contain core gameplay logic.
 
 ## Planned Implementation Order
 
-1. Make all layouts selectable from the menu.
+1. Make all layouts selectable from the menu (done).
 2. Complete the remaining gameplay HUD features.
 3. Game-over detection.
 4. High-score system.

@@ -28,6 +28,16 @@
         },
         "runtime": {
             "visualizePhysX": false
+        },
+        "rendering": {
+            "compressedTextureAtlasSize": [
+                16384,
+                8192
+            ],
+            "textureAtlasSize": [
+                8192,
+                8192
+            ]
         }
     },
     "files": {
@@ -2236,6 +2246,12 @@
                 "name": "Particle.frag",
                 "file": "default"
             }
+        },
+        "18": {
+            "link": {
+                "name": "Lightmapped.frag",
+                "file": "default"
+            }
         }
     },
     "pipelines": {
@@ -2365,6 +2381,18 @@
             "name": "Physical Alpha",
             "blending": true,
             "castShadows": false
+        },
+        "21": {
+            "link": {
+                "name": "Lightmapped",
+                "file": "default"
+            }
+        },
+        "22": {
+            "link": {
+                "name": "Lightmapped Textured",
+                "file": "default"
+            }
         }
     },
     "materials": {

@@ -48,3 +48,5 @@ import * as _C__dev_element_weaver_js_ui_components_main_menu_useMenuViewModel_t
 _registerEditor(_C__dev_element_weaver_js_ui_components_main_menu_useMenuViewModel_ts);
 import * as _C__dev_element_weaver_js_ui_root_ui_tsx from 'C:/dev/element-weaver/js/ui/root-ui.tsx';
 _registerEditor(_C__dev_element_weaver_js_ui_root_ui_tsx);
+import * as _C__dev_element_weaver_js_utils_foveation_ts from 'C:/dev/element-weaver/js/utils/foveation.ts';
+_registerEditor(_C__dev_element_weaver_js_utils_foveation_ts);

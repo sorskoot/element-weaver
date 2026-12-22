@@ -10,6 +10,7 @@
 
 import {WonderlandEngine} from '@wonderlandengine/api';
 import {registerServices} from './bootstrap-services.ts';
+import {enableFoveation} from './utils/foveation.ts';
 
 /* wle:auto-imports:start */
 import {AudioListener} from '@wonderlandengine/components';
@@ -38,6 +39,7 @@ import {MainMenuRootUI} from './ui/root-ui.tsx';
 
 export default function (engine: WonderlandEngine) {
     registerServices();
+    enableFoveation(engine);
     /* wle:auto-register:start */
 engine.registerComponent(AudioListener);
 engine.registerComponent(Cursor);

@@ -39541,6 +39541,21 @@
     property.int(1e3)
   ], MainMenuRootUI.prototype, "height", 2);
 
+  // js/utils/foveation.ts
+  var foveation_exports = {};
+  __export(foveation_exports, {
+    enableFoveation: () => enableFoveation
+  });
+  var FOVEATION = 1;
+  function enableFoveation(engine) {
+    engine.onXRSessionStart.add(() => {
+      const layer = engine.xr?.baseLayer;
+      if (layer) {
+        layer.fixedFoveation = FOVEATION;
+      }
+    });
+  }
+
   // cache/element-weaver/js/_editor_index.js
   _registerEditor(dist_exports);
   _registerEditor(dist_exports3);
@@ -39567,6 +39582,7 @@
   _registerEditor(settingsPanel_exports);
   _registerEditor(useMenuViewModel_exports);
   _registerEditor(root_ui_exports);
+  _registerEditor(foveation_exports);
 })();
 /*! Bundled license information:
 

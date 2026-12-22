@@ -1569,9 +1569,9 @@
             "name": "PauseButton",
             "parent": "244",
             "translation": [
-                5.2,
+                5.1999998,
                 0.1,
-                -5.2
+                -5.1999998
             ],
             "components": [
                 {
@@ -1706,7 +1706,7 @@
             ],
             "translation": [
                 -1.0,
-                0.0099997,
+                0.0099996,
                 -1.0
             ]
         },
@@ -1846,7 +1846,7 @@
             "parent": "244",
             "translation": [
                 4.94,
-                0.0933332,
+                0.0933331,
                 4.94
             ],
             "rotation": [
@@ -1888,13 +1888,13 @@
             "parent": "244",
             "translation": [
                 4.92,
-                0.262,
-                3.873
+                0.2619999,
+                3.8729999
             ],
             "rotation": [
                 -0.7070782,
-                0.0063639,
-                0.0063639,
+                0.0063638,
+                0.0063638,
                 0.7070782
             ],
             "scaling": [
@@ -2751,9 +2751,9 @@
             "name": "Label Ink",
             "Text": {
                 "color": [
-                    0.2235,
-                    0.2039,
-                    0.3412,
+                    0.2234999,
+                    0.2038999,
+                    0.3411999,
                     1.0
                 ],
                 "font": "231"
@@ -3329,7 +3329,14 @@
             },
             "name": "Flat Shadow",
             "blending": true,
-            "castShadows": false
+            "castShadows": false,
+            "depthFunction": "less or equal"
+        },
+        "255": {
+            "link": {
+                "name": "Lightmapped Textured",
+                "file": "default"
+            }
         }
     },
     "files": {

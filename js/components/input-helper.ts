@@ -30,6 +30,7 @@ export class InputHelper extends Component {
 
     private rotation: vec3 = vec3.create();
     private canRotateFromStick = true;
+    private pauseButtonHeld = false;
     private readonly coarsePointer = window.matchMedia('(pointer: coarse)');
 
     start() {
@@ -53,6 +54,7 @@ export class InputHelper extends Component {
         }
 
         this.handleStickRotation(this.rotation[0]);
+        this.handlePauseButton();
     }
 
     onActivate() {
@@ -75,6 +77,17 @@ export class InputHelper extends Component {
         return this.coarsePointer.matches ? 'touch' : 'mouse';
     }
 
+    /** B or Y on either controller pauses and resumes. */
+    private handlePauseButton(): void {
+        const pressed = [this.leftInput, this.rightInput].some(
+            (input) => input.xrInputSource?.gamepad?.buttons[5]?.pressed
+        );
+        if (pressed && !this.pauseButtonHeld) {
+            serviceLocator.get(GameFlowService).togglePause();
+        }
+        this.pauseButtonHeld = pressed;
+    }
+
     private handleStickRotation(rotationValue: number): void {
         if (Math.abs(rotationValue) <= this.stickDeadzoneThreshold) {
             this.canRotateFromStick = true;
@@ -94,6 +107,11 @@ export class InputHelper extends Component {
     }
 
     private onKeyDown = (event: KeyboardEvent): void => {
+        if (event.code === 'Escape' && !event.repeat) {
+            serviceLocator.get(GameFlowService).togglePause();
+            return;
+        }
+
         if (
             event.code !== 'Space' ||
             event.defaultPrevented ||

@@ -18,6 +18,7 @@ import {
 } from '../bootstrap-services.ts';
 import {Guide} from './components/guide/guide.tsx';
 import {MainMenu} from './components/main-menu/mainMenu.tsx';
+import {PauseMenu} from './components/pause/pauseMenu.tsx';
 import {GameState} from '../services/GameFlowService.ts';
 import {CollisionComponent, Component, Object3D, PhysXComponent} from '@wonderlandengine/api';
 
@@ -57,11 +58,15 @@ const App = (props: {comp: MainMenuRootUI}) => {
                     {(gameState === GameState.Menu || gameState === GameState.GameOver) && <MainMenu />}
                     {gameState === GameState.Guide && <Guide />}
                     {gameState === GameState.Playing && <Hud />}
+                    {gameState === GameState.Paused && <PauseMenu />}
                 </Container>
             </MenuThemeContext.Provider>
         </MaterialContext.Provider>
     );
 };
+
+/** The UI lies on the table, so the pause card is lifted above the tiles that stay on the board. */
+const PAUSED_HEIGHT = 0.135;
 
 export class MainMenuRootUI extends ReactUiBase {
     static TypeName = 'main-menu-root-ui';
@@ -75,6 +80,7 @@ export class MainMenuRootUI extends ReactUiBase {
 
     private unsubscribeGameState: (() => void) | null = null;
     private hiddenComponents: Map<Component, boolean> | null = null;
+    private restingHeight = 0;
 
     public override async start() {
         await super.start();
@@ -82,7 +88,11 @@ export class MainMenuRootUI extends ReactUiBase {
             return;
         }
         super.update();
+        this.restingHeight = this.object.getPositionLocal()[1];
         this.unsubscribeGameState = gameFlowService.gameState.subscribe((state) => {
+            // Move before enabling the collider, so it is recreated at the new height.
+            const [x, , z] = this.object.getPositionLocal();
+            this.object.setPositionLocal([x, state === GameState.Paused ? PAUSED_HEIGHT : this.restingHeight, z]);
             this.setUiVisible(state === GameState.Playing || this.isMenuVisible());
             this.setUiInteractive(this.isMenuVisible());
         });
@@ -100,7 +110,12 @@ export class MainMenuRootUI extends ReactUiBase {
 
     private isMenuVisible(): boolean {
         const state = gameFlowService.gameState.value;
-        return state === GameState.Menu || state === GameState.Guide || state === GameState.GameOver;
+        return (
+            state === GameState.Menu ||
+            state === GameState.Guide ||
+            state === GameState.Paused ||
+            state === GameState.GameOver
+        );
     }
 
     private setUiInteractive(interactive: boolean): void {

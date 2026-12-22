@@ -67,7 +67,7 @@ const HomeButtons = ({vm}: {vm: ReturnType<typeof useMenuViewModel>}) => (
     </>
 );
 
-const Card = ({children}: {children: ReactNode}) => (
+export const Card = ({children}: {children: ReactNode}) => (
     <Panel
         backgroundColor={colorSwatch.Card}
         rounding={24}

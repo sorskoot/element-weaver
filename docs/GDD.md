@@ -176,6 +176,12 @@ These should only be explored after the core game has been thoroughly tested.
 - Placing is locked for a moment after each move: 160 ms, or 380 ms plus 200 ms per extra group after a match, up to
   900 ms. Rotating stays available. Input outside a running game is ignored.
 
+## Pause
+
+A run can be paused with Escape, B or Y on a controller, or the button in the far-right corner of the table, which
+also serves touch and hand tracking. The pause card offers Resume, Restart and Quit. Restart and Quit abandon the run
+without recording its score. A finished run cannot be paused.
+
 ## Guide and Settings
 
 The guide opens before the first run and stays available from the menu as "How to play". It shows an example match on

@@ -1565,6 +1565,23 @@
                 }
             ]
         },
+        "266": {
+            "name": "PauseButton",
+            "parent": "244",
+            "translation": [
+                5.2,
+                0.1,
+                -5.2
+            ],
+            "components": [
+                {
+                    "type": "pause-button",
+                    "pause-button": {
+                        "material": "214"
+                    }
+                }
+            ]
+        },
         "246": {
             "name": "GuideExample",
             "parent": "244",

@@ -97,6 +97,33 @@ export class GameFlowService {
         this.state.value = GameState.Playing;
     }
 
+    /** Holds the current run. A finished run waiting for its results cannot be paused. */
+    public pause(): void {
+        if (this.state.value === GameState.Playing && this.runInProgress) {
+            this.state.value = GameState.Paused;
+        }
+    }
+
+    public resume(): void {
+        if (this.state.value === GameState.Paused) {
+            this.state.value = GameState.Playing;
+        }
+    }
+
+    public togglePause(): void {
+        if (this.state.value === GameState.Paused) {
+            this.resume();
+        } else {
+            this.pause();
+        }
+    }
+
+    /** Abandons the current run without recording it and starts the same setup again. */
+    public restart(): void {
+        this.gamePlayService.clearBoard();
+        this.startGame();
+    }
+
     public returnToMenu(): void {
         this.dismissGuide();
         clearTimeout(this.resultsTimer);

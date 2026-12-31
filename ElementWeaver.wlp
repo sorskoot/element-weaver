@@ -1603,6 +1603,12 @@
                     "hex-grid": {
                         "tilePrefabsObject": "208"
                     }
+                },
+                {
+                    "type": "board-effects",
+                    "board-effects": {
+                        "material": "271"
+                    }
                 }
             ]
         },
@@ -2743,6 +2749,10 @@
             "name": "Tile Shadow",
             "pipeline": "254"
         },
+        "271": {
+            "name": "P13K Alpha",
+            "pipeline": "270"
+        },
         "222": {
             "link": {
                 "name": "DefaultFontMaterial",
@@ -3337,6 +3347,26 @@
                 "name": "Lightmapped Textured",
                 "file": "default"
             }
+        },
+        "270": {
+            "link": {
+                "name": "Flat Opaque Textured",
+                "file": "default"
+            },
+            "name": "P13K Alpha",
+            "features": {
+                "TEXTURED": true,
+                "ALPHA_MASKED": false,
+                "VERTEX_COLORS": true
+            },
+            "blending": true,
+            "depthWrite": false,
+            "doubleSided": true,
+            "castShadows": false,
+            "blendSrcRgb": "source alpha",
+            "blendSrcAlpha": "one",
+            "blendDestRgb": "one minus source alpha",
+            "blendDestAlpha": "one minus source alpha"
         }
     },
     "files": {

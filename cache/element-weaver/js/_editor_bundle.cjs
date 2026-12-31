@@ -33745,11 +33745,6 @@
   };
 
   // js/utils/JsonStore.ts
-  var JsonStore_exports = {};
-  __export(JsonStore_exports, {
-    JsonStore: () => JsonStore,
-    parseList: () => parseList
-  });
   var JsonStore = class {
     constructor(openStorage2, key, parse) {
       this.openStorage = openStorage2;
@@ -34356,6 +34351,1292 @@
     serviceLocator.registerSingleton(DominoService, dominoService);
   }
 
+  // js/components/board-effects.ts
+  var board_effects_exports = {};
+  __export(board_effects_exports, {
+    BoardEffects: () => BoardEffects
+  });
+
+  // js/config/ParticleDefinitions.ts
+  var ELEMENT_BURSTS = {
+    "sunflower": { effect: "petals", sprites: ["petal-sunflower"] },
+    "daisy": { effect: "petals", sprites: ["petal-daisy"] },
+    "poppy": { effect: "petals", sprites: ["petal-poppy"] },
+    "lavender": { effect: "petals", sprites: ["floret-lavender"] },
+    "leaf": { effect: "leaves", sprites: ["leaf"] },
+    "clover": { effect: "leaves", sprites: ["clover"] },
+    "carrot": { effect: "leaves", sprites: ["frond-carrot"] },
+    "feather": { effect: "leaves", sprites: ["barb-feather"] },
+    "raindrop": { effect: "droplets", sprites: ["drop-rain", "drop-rain"] },
+    "berry": { effect: "droplets", sprites: ["drop-berry", "drop-berry"] },
+    "strawberry": { effect: "droplets", sprites: ["drop-strawberry", "seed-strawberry"] },
+    "mushroom": { effect: "crumbs", sprites: ["spore-mushroom", "crumb-mushroom"] },
+    "acorn": { effect: "crumbs", sprites: ["shell-acorn", "crumb-acorn"] },
+    "pine-cone": { effect: "crumbs", sprites: ["scale-pine-cone", "scale-pine-cone"] },
+    "pumpkin": { effect: "crumbs", sprites: ["crumb-pumpkin", "seed-pumpkin"] }
+  };
+  var PLACEMENT_DUST = { effect: "dust", sprites: [] };
+  var GROUP_GLINTS = { effect: "glints", sprites: ["glint"] };
+  var BOARD_CLEAR = [
+    { effect: "edge", sprites: ["petal-sunflower"] },
+    { effect: "edge", sprites: ["leaf"] },
+    { effect: "edge", sprites: ["petal-poppy"] }
+  ];
+  var MAX_PARTICLES = 100;
+
+  // js/config/ParticleEffects.ts
+  var ParticleEffects_exports = {};
+  __export(ParticleEffects_exports, {
+    PARTICLE_EFFECTS: () => PARTICLE_EFFECTS,
+    PARTICLE_SHEET: () => PARTICLE_SHEET,
+    PARTICLE_SPRITES: () => PARTICLE_SPRITES
+  });
+  var PARTICLE_EFFECTS = {
+    petals: {
+      burst: 4,
+      code: "P13K1|K64.2|8.50.50.50.0.0.100#Math.max(0%2CMath.min(1%2C(.45-Math.abs(x)*(.7%2B.6*y*y)-y*y*.5)*14))|0.48.100.39.12.3.20.0.20.0.0.0.0.100.0.7000.300.20.-500.350.300.200.78.72.30.20000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.4.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80"
+    },
+    leaves: {
+      burst: 4,
+      code: "P13K1|K64.2|8.50.50.50.0.0.100#Math.max(0%2CMath.min(1%2C(.45-Math.abs(x)*(.7%2B.6*y*y)-y*y*.5)*14))|0.48.100.39.12.3.20.0.20.0.0.0.0.100.0.7000.200.20.-200.300.600.100.82.76.30.11000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.4.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80"
+    },
+    droplets: {
+      burst: 4,
+      code: "P13K1|K64.2|0.80.40.50.0.0.100~K64.2|0.80.40.50.0.0.100|0.36.100.39.12.3.20.0.20.0.0.0.0.100.0.3800.280.20.-1100.0.0.100.58.48.30.4000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.3.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80~1.12.100.39.12.3.20.0.20.0.0.0.0.100.0.3800.300.20.-1100.0.0.100.38.32.30.16000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.1.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80"
+    },
+    crumbs: {
+      burst: 4,
+      code: "P13K1|K64.2|0.80.40.50.0.0.100~K64.2|0.80.40.50.0.0.100|0.24.100.39.12.3.20.0.20.0.0.0.0.100.0.7000.220.20.100.500.200.100.50.75.30.6000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.2.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80~1.24.100.39.12.3.20.0.20.0.0.0.0.100.0.4200.260.20.-1000.0.0.100.56.50.30.26000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.2.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80"
+    },
+    dust: {
+      burst: 1,
+      code: "P13K1|K64.2|0.0.14.0.0.0.100|4.15.35.80.20.2.35|0.24.100.32.10.0.20.0.20.0.0.0.100.15.0.1400.220.20.0.400.0.100.90.190.30.6000.100.237.233.216.227.223.202.214.211.186.100.0.0.0.1.0.0.0.3.0.90.35.70.100.0.3.0.50.20.100.100.80"
+    },
+    glints: {
+      burst: 2,
+      code: "P13K1|K64.2|3.25.55.35.10.0.100|0.12.100.39.12.3.20.0.20.0.0.0.0.100.0.4000.240.20.0.300.0.100.70.45.30.5000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.2.0.0.0.3.0.100.70.100.100.0.3.0.20.30.100.100.30"
+    },
+    edge: {
+      burst: 1,
+      code: "P13K1|K64.2|8.50.50.50.0.0.100#Math.max(0%2CMath.min(1%2C(.45-Math.abs(x)*(.7%2B.6*y*y)-y*y*.5)*14))|0.12.100.130.15.3.30.0.30.0.0.0.30.100.0.1800.260.15.-210.120.80.100.100.100.30.13000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.1.0.0.0.3.0.100.80.100.100.0.3.0.50.20.100.100.80"
+    }
+  };
+  var PARTICLE_SPRITES = [
+    "petal-sunflower",
+    "petal-daisy",
+    "petal-poppy",
+    "floret-lavender",
+    "leaf",
+    "clover",
+    "frond-carrot",
+    "barb-feather",
+    "drop-rain",
+    "drop-berry",
+    "drop-strawberry",
+    "seed-strawberry",
+    "spore-mushroom",
+    "crumb-mushroom",
+    "crumb-acorn",
+    "shell-acorn",
+    "scale-pine-cone",
+    "crumb-pumpkin",
+    "seed-pumpkin",
+    "glint"
+  ];
+  var PARTICLE_SHEET = { url: "particles.webp", columns: 5, cellSize: 128 };
+
+  // js/vendor/p13k-fx-wonderland.js
+  function p13kDecode(encoded) {
+    if (!encoded.startsWith("P13K1|") || encoded.length > 262144)
+      throw Error("Invalid P13K1 string");
+    let boundary = encoded.lastIndexOf("|"), textures = encoded.slice(6, boundary).split("~"), emitters = encoded.slice(boundary + 1).split("~"), output = [textures.length];
+    for (const texture of textures) {
+      let [header, ...layers] = texture.split("|"), match = /^K(32|64|128)\.(\d+)$/.exec(header);
+      if (!match)
+        throw Error("Invalid texture");
+      let packed = [+match[1], +match[2], layers.length];
+      for (const layer of layers) {
+        let hash = layer.indexOf("#"), values = (hash < 0 ? layer : layer.slice(0, hash)).split(".").map(Number);
+        packed.push(...values);
+        if (values[0] === 8) {
+          let formula = decodeURIComponent(layer.slice(hash + 1));
+          packed.push(formula.length);
+          for (let index = 0; index < formula.length; index++)
+            packed.push(formula.charCodeAt(index));
+        }
+      }
+      output.push(packed.length, ...packed);
+    }
+    output.push(emitters.length);
+    for (const emitter of emitters) {
+      let packed = emitter.split(".").map(Number);
+      output.push(packed.length, ...packed);
+    }
+    return output;
+  }
+  function p13kTx(s2) {
+    let p3 = s2.split("|"), m2 = p3[0].match(/K(\d+)\.(\d+)/), S2 = +m2[1], W = +m2[2], c2 = document.createElement("canvas");
+    c2.width = c2.height = S2;
+    let x2 = c2.getContext("2d"), I = x2.createImageData(S2, S2), D = I.data;
+    function h2(a2, b2, d2) {
+      let h3 = Math.sin(a2 * 127.1 + b2 * 311.7 + d2 * 74.7) * 43758.5453;
+      return h3 - Math.floor(h3);
+    }
+    function n2(a2, b2, d2) {
+      let e2 = Math.floor(a2), f2 = Math.floor(b2), g2 = a2 - e2, i2 = b2 - f2, u2 = g2 * g2 * (3 - 2 * g2), v2 = i2 * i2 * (3 - 2 * i2), A = h2(e2, f2, d2), B = h2(e2 + 1, f2, d2), C = h2(e2, f2 + 1, d2), E = h2(e2 + 1, f2 + 1, d2);
+      return A + (B - A) * u2 + (C - A) * v2 + (A - B - C + E) * u2 * v2;
+    }
+    function F(a2, b2, d2) {
+      return n2(a2, b2, d2) * 0.55 + n2(a2 * 2.13 + 7, b2 * 2.13 + 3, d2) * 0.28 + n2(a2 * 4.4 + 13, b2 * 4.4 + 9, d2) * 0.17;
+    }
+    for (let j2 = 0; j2 < S2; j2++)
+      for (let i2 = 0; i2 < S2; i2++) {
+        let u2 = (i2 + 0.5) / S2, v2 = (j2 + 0.5) / S2, X = u2 * 2 - 1, Y = v2 * 2 - 1, d2 = Math.sqrt(X * X + Y * Y), r2 = Math.atan2(Y, X), A2 = 0;
+        for (let L = 1; L < p3.length; L++) {
+          let s22 = p3[L], H = s22.indexOf("#"), q = (H >= 0 ? s22.slice(0, H) : s22).split(".").map(Number), f2 = H >= 0 ? decodeURIComponent(s22.slice(H + 1)) : "", t2 = q[0], a2 = q[1] / 100, b2 = q[2] / 100, C2 = q[3] / 100, e2 = q[4] / 100, k = q[5], o3 = q[6] / 100, V = 0;
+          if (t2 == 0)
+            V = Math.pow(Math.max(0, 1 - d2 / 1.05), 0.6 + b2 * 5) + (C2 > 0.01 ? Math.exp(-d2 * d2 * 22) * C2 : 0);
+          else if (t2 == 1) {
+            let z = 0.04 + a2 * 0.5;
+            V = Math.min(1, Math.exp(-d2 * d2 / (z * z) * 1.4) * (0.55 + b2 * 4.95) + Math.exp(-d2 * (0.8 + C2 * 6)) * 0.85);
+          } else if (t2 == 2) {
+            let z = 0.08 + a2 * 0.8, y2 = 0.015 + b2 * 0.3, w2 = 0.2 + C2 * 5;
+            V = Math.exp(-(d2 - z) * (d2 - z) / (y2 * y2) * w2);
+            if (e2 > 0.5) {
+              let R2 = z * 0.55;
+              V = Math.max(V, Math.exp(-(d2 - R2) * (d2 - R2) / (y2 * y2 * 0.6)) * 0.8);
+            }
+          } else if (t2 == 3) {
+            let z = Math.max(2, Math.round(2 + a2 * 10)), y2 = 1 + b2 * 7, w2 = 0.02 + C2 * 0.35;
+            V = Math.min(1, Math.pow(Math.abs(Math.cos((r2 + d2 * e2 * 2.4) * z * 0.5)), 1.6 + y2 * 2.2) * Math.exp(-d2 * y2) * 1.15 + Math.exp(-d2 * d2 / (w2 * w2 + 1e-4)) * 0.9);
+          } else if (t2 == 4) {
+            let z = 1 + a2 * 5, y2 = 0.4 + b2 * 2.4, w2 = 0.4 + C2 * 2.2, N = F((u2 - 0.5) * z * 3 + 11 + W * 0.37 + e2 * 3.1, (v2 - 0.5) * z * 3 + 7 - W * 0.23, W + e2 * 17);
+            V = Math.max(0, Math.min(1, (N - 0.32) * y2 + 0.5)) * Math.max(0, 1 - Math.pow(d2 / 1.02, w2 * 1.6)) * 1.25;
+          } else if (t2 == 5) {
+            let g2 = n2(u2 * S2 / (1 + b2 * 9), v2 * S2 / (1 + b2 * 9), W * 3 + L * 13);
+            V = Math.max(0, Math.min(1, Math.exp(-d2 * d2 * 2.2) * (1 - a2 * 0.7) + Math.max(0, Math.min(1, (g2 - 0.5) * (0.3 + C2 * 2) + 0.5)) * a2 * Math.exp(-d2 * d2 * 2.2) * 1.6));
+          } else if (t2 == 6) {
+            let z = a2 * 6.2832, y2 = 0.25 + b2 * 1.5, w2 = 0.02 + C2 * 0.3, G = Math.cos(-z), Q = Math.sin(-z), J = X * G - Y * Q, K = X * Q + Y * G;
+            V = Math.exp(-J * J / (y2 * y2) * 2.2) * Math.exp(-K * K / (w2 * w2) * 2.2) + (e2 > 0.01 ? Math.exp(-d2 * d2 * 6) * e2 * 0.8 : 0);
+          } else if (t2 == 7) {
+            let z = 1 - a2 * 0.95;
+            V = Math.max(0, Math.min(1, (z - Math.max(Math.abs(X), Math.abs(Y))) / Math.max(0.015, 0.25 - b2 * 0.22)));
+            if (C2 > 0.02)
+              V *= 1 - Math.max(0, Math.min(1, (C2 * 0.7 - Math.max(Math.abs(X), Math.abs(Y))) / 0.06)) * 0.9;
+          } else if (t2 == 8) {
+            try {
+              V = Math.max(0, Math.min(1, Function("d", "x", "y", "r", "u", "v", "a", "b", "c", "e", "S", "M", "return(" + f2 + ")")(d2, X, Y, r2 < 0 ? r2 + 6.283 : r2, u2, v2, a2, b2, C2, e2, W, Math) || 0));
+            } catch (_2) {
+            }
+          }
+          V *= o3;
+          if (k == 2)
+            A2 *= 1 - V;
+          else
+            A2 = k == 1 ? Math.min(1, A2 + V) : Math.max(A2, V);
+        }
+        let o2 = (j2 * S2 + i2) * 4;
+        D[o2] = D[o2 + 1] = D[o2 + 2] = 255;
+        D[o2 + 3] = Math.max(0, Math.min(1, A2)) * 255;
+      }
+    x2.putImageData(I, 0, 0);
+    return c2;
+  }
+  function hexToVec3(hex) {
+    let h2 = hex.replace("#", "");
+    if (h2.length === 3)
+      h2 = h2[0] + h2[0] + h2[1] + h2[1] + h2[2] + h2[2];
+    const n2 = parseInt(h2, 16) || 0;
+    return [(n2 >> 16 & 255) / 255, (n2 >> 8 & 255) / 255, (n2 & 255) / 255];
+  }
+  function sampleCurve(points, t2) {
+    if (points.length < 2)
+      return 1;
+    if (t2 <= points[0])
+      return points[1];
+    for (let i2 = 0; i2 < points.length - 2; i2 += 2) {
+      const t0 = points[i2];
+      const t1 = points[i2 + 2];
+      if (t2 >= t0 && t2 <= t1) {
+        const k = t1 > t0 ? (t2 - t0) / (t1 - t0) : 0;
+        return points[i2 + 1] + (points[i2 + 3] - points[i2 + 1]) * (k * k * (3 - 2 * k));
+      }
+    }
+    return points[points.length - 1];
+  }
+  function mix(a2, b2, k) {
+    return [a2[0] + (b2[0] - a2[0]) * k, a2[1] + (b2[1] - a2[1]) * k, a2[2] + (b2[2] - a2[2]) * k];
+  }
+  function readEmitterArray(a2) {
+    let q = 0;
+    const int = () => a2[q++] || 0;
+    const num = () => (a2[q++] || 0) / 100;
+    const rgb = () => [int() / 255, int() / 255, int() / 255];
+    const curve = () => {
+      const out = [];
+      for (let n2 = int(); n2 > 0; n2--)
+        out.push(num(), num());
+      return out;
+    };
+    const tex = int();
+    const count = int();
+    return {
+      tex,
+      enabled: count >= 0,
+      num: Math.abs(count),
+      rate: num(),
+      life: num(),
+      lifeRand: num(),
+      shape: int(),
+      sx: num(),
+      sy: num(),
+      sz: num(),
+      px: num(),
+      py: num(),
+      pz: num(),
+      dx: num(),
+      dy: num(),
+      dz: num(),
+      spread: num(),
+      speed: num(),
+      speedRand: num(),
+      gravity: num(),
+      drag: num(),
+      turb: num(),
+      turbFreq: num(),
+      s0: num(),
+      s1: num(),
+      sizeRand: num(),
+      spin: num(),
+      spinRand: num(),
+      colA: rgb(),
+      colB: rgb(),
+      colC: rgb(),
+      intensity: num(),
+      blend: int(),
+      loop: int() === 1,
+      prewarm: int() === 1,
+      burst: int(),
+      stretch: num(),
+      depthWrite: int() === 1,
+      localSpace: int() === 1,
+      alpha: curve(),
+      size: curve()
+    };
+  }
+  function readTextureArray(a2) {
+    let q = 2;
+    let out = "K" + a2[0] + "." + a2[1];
+    for (let n2 = a2[q++] || 0; n2 > 0; n2--) {
+      const type = a2[q];
+      out += "|" + a2.slice(q, q + 7).join(".");
+      q += 7;
+      if (type === 8) {
+        const length6 = a2[q++] || 0;
+        out += "#" + encodeURIComponent(String.fromCharCode(...a2.slice(q, q + length6)));
+        q += length6;
+      }
+    }
+    return out;
+  }
+  function readSystemArray(a2) {
+    let p3 = 0;
+    const chunks = () => {
+      const out = [];
+      for (let n2 = a2[p3++] || 0; n2 > 0; n2--) {
+        const length6 = a2[p3++] || 0;
+        out.push(a2.slice(p3, p3 + length6));
+        p3 += length6;
+      }
+      return out;
+    };
+    const textures = chunks().map(readTextureArray);
+    return { textures, emitters: chunks().map(readEmitterArray) };
+  }
+  function readSystemJson(system) {
+    if (!system || !Array.isArray(system.textures) || !Array.isArray(system.emitters))
+      throw Error("Invalid particle system: expected a P13K1 string, a number array or a system JSON object");
+    const q = (value) => Math.round((value || 0) * 100);
+    return {
+      textures: system.textures.map(
+        (texture) => "K" + texture.size + "." + texture.seed + texture.layers.map(
+          (layer) => "|" + [
+            layer.type,
+            q(layer.a),
+            q(layer.b),
+            q(layer.c),
+            q(layer.d),
+            layer.blend,
+            q(layer.opacity)
+          ].join(".") + (layer.type === 8 ? "#" + encodeURIComponent(layer.formula || "") : "")
+        ).join("")
+      ),
+      emitters: system.emitters.map(
+        (emitter) => ({
+          ...emitter,
+          enabled: emitter.enabled !== false,
+          colA: hexToVec3(emitter.colA),
+          colB: hexToVec3(emitter.colB),
+          colC: hexToVec3(emitter.colC)
+        })
+      )
+    };
+  }
+  function readSystem(effect, decode2) {
+    if (typeof effect === "string")
+      return readSystemArray(decode2(effect));
+    if (Array.isArray(effect))
+      return readSystemArray(effect);
+    return readSystemJson(effect);
+  }
+  function burstCount(e2) {
+    if (e2.burst > 0)
+      return Math.min(e2.burst, e2.num);
+    return e2.loop ? 0 : Math.min(e2.num, 60);
+  }
+  function spawnOffset(e2, random4) {
+    const range = (extent) => (random4() * 2 - 1) * extent;
+    if (e2.shape === 1) {
+      const u2 = random4() * 2 - 1;
+      const angle3 = random4() * Math.PI * 2;
+      const s2 = Math.sqrt(1 - u2 * u2);
+      const radius = Math.cbrt(random4()) * Math.max(1e-3, e2.sx);
+      return [
+        s2 * Math.cos(angle3) * radius,
+        u2 * radius * (e2.sy / Math.max(1e-3, e2.sx)),
+        s2 * Math.sin(angle3) * radius
+      ];
+    }
+    if (e2.shape === 2)
+      return [range(e2.sx), range(e2.sy), range(e2.sz)];
+    if (e2.shape === 3) {
+      const angle3 = random4() * Math.PI * 2;
+      const radius = Math.sqrt(random4()) * Math.max(1e-3, e2.sx);
+      return [Math.cos(angle3) * radius, range(e2.sy) * 0.2, Math.sin(angle3) * radius];
+    }
+    if (e2.shape === 4)
+      return [range(0.05), range(0.02), range(0.05)];
+    return [0, 0, 0];
+  }
+  function spawnDirection(e2, random4) {
+    if (e2.spread >= 179) {
+      const u2 = random4() * 2 - 1;
+      const angle3 = random4() * Math.PI * 2;
+      const s2 = Math.sqrt(1 - u2 * u2);
+      return [s2 * Math.cos(angle3), u2, s2 * Math.sin(angle3)];
+    }
+    const length6 = Math.hypot(e2.dx, e2.dy, e2.dz) || 1;
+    const b2 = [e2.dx / length6, e2.dy / length6, e2.dz / length6];
+    const up = Math.abs(b2[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    let t1 = [b2[1] * up[2] - b2[2] * up[1], b2[2] * up[0] - b2[0] * up[2], b2[0] * up[1] - b2[1] * up[0]];
+    const t1Length = Math.hypot(t1[0], t1[1], t1[2]) || 1;
+    t1 = [t1[0] / t1Length, t1[1] / t1Length, t1[2] / t1Length];
+    const t2 = [b2[1] * t1[2] - b2[2] * t1[1], b2[2] * t1[0] - b2[0] * t1[2], b2[0] * t1[1] - b2[1] * t1[0]];
+    const maxAngle = e2.spread * Math.PI / 180;
+    const k = Math.tan(Math.acos(1 - random4() * (1 - Math.cos(maxAngle))));
+    const around = random4() * Math.PI * 2;
+    const cos = Math.cos(around) * k;
+    const sin = Math.sin(around) * k;
+    const v2 = [
+      b2[0] + t1[0] * cos + t2[0] * sin,
+      b2[1] + t1[1] * cos + t2[1] * sin,
+      b2[2] + t1[2] * cos + t2[2] * sin
+    ];
+    const vLength = Math.hypot(v2[0], v2[1], v2[2]) || 1;
+    return [v2[0] / vLength, v2[1] / vLength, v2[2] / vLength];
+  }
+  var PREWARM_STEP = 1 / 30;
+  var MAX_PREWARM_STEPS = 300;
+  var MAX_STEP = 0.1;
+  var MAX_INTENSITY = 2.6;
+  var LOCAL_FRAME = { position: [0, 0, 0], rotation: [0, 0, 0, 1], scale: 1 };
+  function rotate3(q, v2) {
+    const [x2, y2, z, w2] = [q[0], q[1], q[2], q[3]];
+    const tx = 2 * (y2 * v2[2] - z * v2[1]);
+    const ty = 2 * (z * v2[0] - x2 * v2[2]);
+    const tz = 2 * (x2 * v2[1] - y2 * v2[0]);
+    return [v2[0] + w2 * tx + y2 * tz - z * ty, v2[1] + w2 * ty + z * tx - x2 * tz, v2[2] + w2 * tz + x2 * ty - y2 * tx];
+  }
+  function relativeRotation(parent, world) {
+    const [ax, ay, az, aw] = [-parent[0], -parent[1], -parent[2], parent[3]];
+    const [bx, by, bz, bw] = [world[0], world[1], world[2], world[3]];
+    return [
+      aw * bx + ax * bw + ay * bz - az * by,
+      aw * by - ax * bz + ay * bw + az * bx,
+      aw * bz + ax * by - ay * bx + az * bw,
+      aw * bw - ax * bx - ay * by - az * bz
+    ];
+  }
+  function createSim(emitter) {
+    const capacity = Math.max(1, emitter.num);
+    return {
+      emitter,
+      burst: burstCount(emitter),
+      particles: [],
+      emitting: false,
+      pending: 0,
+      time: 0,
+      transforms: new Float32Array(capacity * 8),
+      scalings: new Float32Array(capacity * 3),
+      colors: new Float32Array(capacity * 4)
+    };
+  }
+  function spawn(sim, frame, random4) {
+    const e2 = sim.emitter;
+    const jitter = (amount) => 1 + (random4() * 2 - 1) * amount;
+    const offset2 = rotate3(frame.rotation, spawnOffset(e2, random4));
+    const direction2 = rotate3(frame.rotation, spawnDirection(e2, random4));
+    const speed = e2.speed * jitter(e2.speedRand) * frame.scale;
+    sim.particles.push({
+      x: frame.position[0] + offset2[0] * frame.scale,
+      y: frame.position[1] + offset2[1] * frame.scale,
+      z: frame.position[2] + offset2[2] * frame.scale,
+      vx: direction2[0] * speed,
+      vy: direction2[1] * speed,
+      vz: direction2[2] * speed,
+      life: 0,
+      max: Math.max(0.05, e2.life * jitter(e2.lifeRand)),
+      size: jitter(e2.sizeRand * 0.5) * frame.scale,
+      rot: random4() * Math.PI * 2,
+      spin: e2.spin * Math.PI / 180 * jitter(e2.spinRand),
+      seed: random4(),
+      depth: 0
+    });
+  }
+  function startSim(sim, frame, random4) {
+    const { emitter: e2, burst } = sim;
+    const wasEmitting = sim.emitting;
+    sim.emitting = true;
+    if (burst) {
+      const overflow = sim.particles.length + burst - Math.max(1, e2.num);
+      if (overflow > 0)
+        sim.particles.splice(0, overflow);
+      for (let i2 = 0; i2 < burst; i2++)
+        spawn(sim, frame, random4);
+    } else if (e2.prewarm && !wasEmitting && !sim.particles.length) {
+      const steps = Math.min(MAX_PREWARM_STEPS, Math.ceil(Math.max(0.05, e2.life) / PREWARM_STEP));
+      for (let i2 = 0; i2 < steps; i2++)
+        stepSim(sim, PREWARM_STEP, frame, random4);
+    }
+  }
+  function stepSim(sim, seconds, frame, random4) {
+    const e2 = sim.emitter;
+    const dt = Math.min(MAX_STEP, Math.max(0, seconds));
+    if (!dt)
+      return;
+    sim.time += dt;
+    if (sim.emitting && !sim.burst) {
+      sim.pending += dt * e2.rate;
+      let count = Math.floor(sim.pending);
+      sim.pending -= count;
+      for (; count > 0 && sim.particles.length < Math.max(1, e2.num); count--)
+        spawn(sim, frame, random4);
+    }
+    const { scale: scale7 } = frame;
+    const drag = Math.max(0, 1 - e2.drag * dt);
+    const push = e2.turb * dt * scale7;
+    const frequency = e2.turbFreq / scale7;
+    let alive = 0;
+    for (const p3 of sim.particles) {
+      p3.life += dt;
+      if (p3.life >= p3.max)
+        continue;
+      p3.vy += e2.gravity * dt * scale7;
+      p3.vx *= drag;
+      p3.vy *= drag;
+      p3.vz *= drag;
+      if (e2.turb > 0.01) {
+        const t2 = sim.time * 2 + p3.seed * 20;
+        p3.vx += Math.sin(p3.y * frequency + t2) * push;
+        p3.vy += Math.sin(p3.z * frequency + t2 * 1.3) * push * 0.7;
+        p3.vz += Math.cos(p3.x * frequency + t2 * 0.7) * push;
+      }
+      p3.x += p3.vx * dt;
+      p3.y += p3.vy * dt;
+      p3.z += p3.vz * dt;
+      p3.rot += p3.spin * dt;
+      sim.particles[alive++] = p3;
+    }
+    sim.particles.length = alive;
+  }
+  function writeSim(sim, view) {
+    const { emitter: e2, particles, transforms, scalings, colors } = sim;
+    const additive = e2.blend === 1;
+    if (!additive) {
+      const back = rotate3(view, [0, 0, 1]);
+      for (const p3 of particles)
+        p3.depth = p3.x * back[0] + p3.y * back[1] + p3.z * back[2];
+    }
+    const drawn = additive ? particles : particles.slice().sort((a2, b2) => a2.depth - b2.depth);
+    const intensity = Math.min(MAX_INTENSITY, e2.intensity);
+    const [vx, vy, vz, vw] = [view[0], view[1], view[2], view[3]];
+    for (let i2 = 0; i2 < drawn.length; i2++) {
+      const p3 = drawn[i2];
+      const t2 = p3.life / p3.max;
+      const s2 = Math.sin(-p3.rot / 2);
+      const c2 = Math.cos(-p3.rot / 2);
+      const qx = vx * c2 + vy * s2;
+      const qy = vy * c2 - vx * s2;
+      const qz = vz * c2 + vw * s2;
+      const qw = vw * c2 - vz * s2;
+      const o2 = i2 * 8;
+      transforms[o2] = qx;
+      transforms[o2 + 1] = qy;
+      transforms[o2 + 2] = qz;
+      transforms[o2 + 3] = qw;
+      transforms[o2 + 4] = 0.5 * (p3.x * qw + p3.y * qz - p3.z * qy);
+      transforms[o2 + 5] = 0.5 * (p3.y * qw + p3.z * qx - p3.x * qz);
+      transforms[o2 + 6] = 0.5 * (p3.z * qw + p3.x * qy - p3.y * qx);
+      transforms[o2 + 7] = -0.5 * (p3.x * qx + p3.y * qy + p3.z * qz);
+      const size = ((e2.s0 + (e2.s1 - e2.s0) * t2) * (0.4 + 0.6 * sampleCurve(e2.size, t2)) + 1e-3) * p3.size * (1 + e2.stretch * 0.5);
+      scalings[i2 * 3] = scalings[i2 * 3 + 1] = scalings[i2 * 3 + 2] = size;
+      const color = t2 < 0.5 ? mix(e2.colA, e2.colB, t2 * 2) : mix(e2.colB, e2.colC, (t2 - 0.5) * 2);
+      for (let channel = 0; channel < 3; channel++)
+        colors[i2 * 4 + channel] = Math.min(1, color[channel] * intensity);
+      const alpha = sampleCurve(e2.alpha, t2) * (additive ? 1.1 : 1);
+      colors[i2 * 4 + 3] = Math.min(1, Math.max(0, alpha));
+    }
+    return drawn.length;
+  }
+  var ALPHA_PIPELINE = "P13K Alpha";
+  var ADDITIVE_PIPELINE = "P13K Additive";
+  var spareMaterials = /* @__PURE__ */ new WeakMap();
+  function sparesFor(engine, pipeline) {
+    let byPipeline = spareMaterials.get(engine.materials);
+    if (!byPipeline)
+      spareMaterials.set(engine.materials, byPipeline = /* @__PURE__ */ new Map());
+    let spares = byPipeline.get(pipeline);
+    if (!spares)
+      byPipeline.set(pipeline, spares = []);
+    return spares;
+  }
+  function takeMaterial(engine, pipeline, source) {
+    const name = source ? source.pipeline : pipeline;
+    const spares = sparesFor(engine, name);
+    let material = spares.pop() ?? null;
+    if (!material && source)
+      material = source.clone();
+    if (!material) {
+      let Template;
+      try {
+        Template = engine.materials.getTemplate(name);
+      } catch {
+        throw Error(
+          `p13k: pipeline "${name}" not found. Add it to the project with a material that uses it, or pass a material.`
+        );
+      }
+      material = new Template();
+    }
+    const taken = material;
+    const giveBack = () => void spares.push(taken);
+    if (!taken.hasParameter("flatTexture") || !taken.hasParameter("color")) {
+      giveBack();
+      throw Error(`p13k: pipeline "${name}" must use the Flat shader with the TEXTURED feature.`);
+    }
+    taken.color = [1, 1, 1, 1];
+    return { material: taken, giveBack };
+  }
+  function createQuad(engine) {
+    const mesh = engine.meshes.create({
+      vertexCount: 4,
+      indexData: [0, 1, 2, 0, 2, 3],
+      indexType: MeshIndexType.UnsignedShort
+    });
+    mesh.attribute(MeshAttribute.Position)?.set(0, [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]);
+    mesh.attribute(MeshAttribute.TextureCoordinate)?.set(0, [0, 0, 1, 0, 1, 1, 0, 1]);
+    mesh.attribute(MeshAttribute.Color)?.set(0, new Array(16).fill(1));
+    mesh.update();
+    return mesh;
+  }
+  function createEffect(engine, source, object, options) {
+    const system = readSystem(source, p13kDecode);
+    const scene = object.scene;
+    const textures = [];
+    const layers = [];
+    const objects = [];
+    const effects = [];
+    const materials = [];
+    let quad = null;
+    let disposed = false;
+    const textureFor = (index) => {
+      const i2 = index % system.textures.length;
+      return textures[i2] ??= options.createTexture ? options.createTexture(system.textures[i2], i2, engine) : engine.textures.create(p13kTx(system.textures[i2]));
+    };
+    const frameFor = (layer) => {
+      if (layer.sim.emitter.localSpace)
+        return LOCAL_FRAME;
+      return {
+        position: layer.node.getPositionWorld(),
+        rotation: layer.node.getRotationWorld(),
+        // Effects scale uniformly; the floor avoids dividing by zero.
+        scale: Math.max(1e-6, Math.abs(layer.node.getScalingWorld()[0]))
+      };
+    };
+    const draw = (layer) => {
+      const view = scene.mainView ?? scene.activeViews[0];
+      if (!view)
+        return;
+      const camera = view.object.getRotationWorld();
+      const count = writeSim(
+        layer.sim,
+        layer.sim.emitter.localSpace ? relativeRotation(layer.node.getRotationWorld(), camera) : camera
+      );
+      if (!count && !layer.drawn)
+        return;
+      if (count) {
+        const { transforms, scalings, colors } = layer.sim;
+        layer.component.transforms.set(0, transforms.subarray(0, count * 8));
+        layer.component.scalings.set(0, scalings.subarray(0, count * 3));
+        layer.component.colors.set(0, colors.subarray(0, count * 4));
+      }
+      layer.component.update(count);
+      layer.drawn = count;
+    };
+    const handle = {
+      object,
+      nodes: [],
+      textures: [],
+      get aliveCount() {
+        return layers.reduce((total, layer) => total + layer.sim.particles.length, 0);
+      },
+      start() {
+        for (const layer of layers)
+          startSim(layer.sim, frameFor(layer), Math.random);
+      },
+      stop() {
+        for (const layer of layers)
+          layer.sim.emitting = false;
+      },
+      step(seconds) {
+        for (const layer of layers) {
+          stepSim(layer.sim, seconds, frameFor(layer), Math.random);
+          draw(layer);
+        }
+      },
+      setVisible(visible) {
+        for (const layer of layers)
+          if (!layer.component.isDestroyed)
+            layer.component.active = visible;
+      },
+      dispose() {
+        if (disposed)
+          return;
+        disposed = true;
+        for (const created of objects)
+          if (!created.isDestroyed)
+            created.destroy();
+        for (const effect of effects)
+          effect.destroy();
+        for (const material of materials)
+          material.giveBack();
+        quad?.destroy();
+        for (const texture of handle.textures)
+          texture.destroy();
+        layers.length = handle.nodes.length = handle.textures.length = 0;
+      }
+    };
+    try {
+      for (const emitter of system.emitters) {
+        if (!emitter.enabled)
+          continue;
+        quad ??= createQuad(engine);
+        const additive = emitter.blend === 1;
+        const taken = takeMaterial(
+          engine,
+          additive ? ADDITIVE_PIPELINE : ALPHA_PIPELINE,
+          additive ? options.additiveMaterial : options.alphaMaterial
+        );
+        materials.push(taken);
+        const { material } = taken;
+        material.flatTexture = textureFor(emitter.tex);
+        const node = scene.addObject(object);
+        objects.push(node);
+        node.setPositionLocal([emitter.px, emitter.py, emitter.pz]);
+        const drawObject = emitter.localSpace ? node : scene.addObject(null);
+        if (drawObject !== node)
+          objects.push(drawObject);
+        const effect = engine.particleEffects.create({
+          maxCount: Math.max(1, emitter.num),
+          mesh: quad,
+          material,
+          colors: true,
+          instanceData: false
+        });
+        effects.push(effect);
+        const component = drawObject.addComponent(ParticleEffectComponent, { particleEffect: effect });
+        layers.push({ sim: createSim(emitter), node, drawObject, component, drawn: 0 });
+        handle.nodes.push(node);
+      }
+    } catch (error) {
+      handle.textures = textures.filter((texture) => Boolean(texture));
+      handle.dispose();
+      throw error;
+    }
+    handle.textures = textures.filter((texture) => Boolean(texture));
+    return handle;
+  }
+  var P13kParticles = class extends Component3 {
+    /** The running effect, or null while nothing is loaded. */
+    get handle() {
+      return this._running ?? null;
+    }
+    start() {
+      if (this.effect)
+        this.load(this.effect).catch((error) => console.error("p13k-particles:", error));
+    }
+    /** Loads a P13K1 string, JSON text or the URL of a JSON file, replacing the current effect. */
+    async load(effect) {
+      const text = effect.trim();
+      const load = this._loads = (this._loads || 0) + 1;
+      let source = text;
+      if (text.startsWith("{") || text.startsWith("["))
+        source = JSON.parse(text);
+      else if (!text.startsWith("P13K1|")) {
+        const response = await fetch(text);
+        if (!response.ok)
+          throw Error(`could not load "${text}" (HTTP ${response.status})`);
+        source = await response.json();
+        if (this.isDestroyed || load !== this._loads)
+          return null;
+      }
+      return this.play(source, {}, this.autoStart);
+    }
+    /** Replaces the current effect with an effect string, number array or system object. */
+    play(effect, options = {}, autoStart = true) {
+      this._loads = (this._loads || 0) + 1;
+      this._running?.dispose();
+      this._running = null;
+      const running = createEffect(this.engine, effect, this.object, {
+        alphaMaterial: this.alphaMaterial,
+        additiveMaterial: this.additiveMaterial,
+        ...options
+      });
+      this._running = running;
+      if (autoStart)
+        running.start();
+      return running;
+    }
+    update(dt) {
+      this._running?.step(dt);
+    }
+    onActivate() {
+      this._running?.setVisible(true);
+    }
+    onDeactivate() {
+      this._running?.setVisible(false);
+    }
+    onDestroy() {
+      this._loads = (this._loads || 0) + 1;
+      this._running?.dispose();
+      this._running = null;
+    }
+  };
+  __publicField(P13kParticles, "TypeName", "p13k-particles");
+  __publicField(P13kParticles, "Properties", {
+    effect: Property.string(""),
+    alphaMaterial: Property.material(),
+    additiveMaterial: Property.material(),
+    autoStart: Property.bool(true)
+  });
+
+  // js/utils/ParticlePool.ts
+  var ParticlePool = class {
+    constructor(parent, material, sheet) {
+      this.parent = parent;
+      this.material = material;
+      this.sheet = sheet;
+    }
+    effects = /* @__PURE__ */ new Map();
+    /** Creates the effect up front, so its first use does not cost a frame. */
+    add(definition) {
+      const object = this.parent.engine.scene.addObject(this.parent);
+      const component = object.addComponent(P13kParticles);
+      const { sprites } = definition;
+      const { code, burst } = PARTICLE_EFFECTS[definition.effect];
+      const handle = component.play(
+        code,
+        {
+          alphaMaterial: this.material,
+          ...sprites.length ? { createTexture: (_2, index) => this.createTexture(sprites[index]) } : {}
+        },
+        false
+      );
+      component.active = false;
+      this.effects.set(definition, { component, handle, burst });
+    }
+    /**
+     * Fires one burst at a position in the parent's space, turned `angle` radians around the vertical axis.
+     * Does nothing when the shared particle budget is used up.
+     */
+    fire(definition, position, angle3 = 0) {
+      const effect = this.effects.get(definition);
+      if (!effect || this.aliveCount + effect.burst > MAX_PARTICLES) {
+        return;
+      }
+      const { component, handle } = effect;
+      component.active = true;
+      handle.object.setPositionLocal(position);
+      handle.object.setRotationLocal([0, Math.sin(angle3 / 2), 0, Math.cos(angle3 / 2)]);
+      handle.start();
+    }
+    /** Switches off effects whose particles are all gone. */
+    update() {
+      for (const { component, handle } of this.effects.values()) {
+        if (component.active && !handle.aliveCount) {
+          component.active = false;
+        }
+      }
+    }
+    destroy() {
+      for (const { handle } of this.effects.values()) {
+        if (!handle.object.isDestroyed) {
+          handle.object.destroy();
+        }
+      }
+      this.effects.clear();
+    }
+    get aliveCount() {
+      let count = 0;
+      for (const { component, handle } of this.effects.values()) {
+        count += component.active ? handle.aliveCount : 0;
+      }
+      return count;
+    }
+    createTexture(sprite) {
+      const { columns, cellSize } = PARTICLE_SHEET;
+      const index = PARTICLE_SPRITES.indexOf(sprite);
+      const canvas2 = document.createElement("canvas");
+      canvas2.width = canvas2.height = cellSize;
+      const context = canvas2.getContext("2d");
+      if (!context) {
+        throw new Error(`particles: cannot draw ${sprite}`);
+      }
+      const x2 = index % columns * cellSize;
+      const y2 = Math.floor(index / columns) * cellSize;
+      context.drawImage(this.sheet, x2, y2, cellSize, cellSize, 0, 0, cellSize, cellSize);
+      return this.parent.engine.textures.create(canvas2);
+    }
+  };
+
+  // js/components/hex-grid.ts
+  var hex_grid_exports = {};
+  __export(hex_grid_exports, {
+    HexGrid: () => HexGrid
+  });
+
+  // js/components/tile-data.ts
+  var tile_data_exports = {};
+  __export(tile_data_exports, {
+    TileData: () => TileData
+  });
+  var TileData = class extends Component3 {
+    cell = "";
+  };
+  __publicField(TileData, "TypeName", "tile-data");
+  __decorateClass([
+    property.string()
+  ], TileData.prototype, "cell", 2);
+
+  // js/components/tile-prefabs.ts
+  var tile_prefabs_exports = {};
+  __export(tile_prefabs_exports, {
+    TilePrefabs: () => TilePrefabs
+  });
+
+  // js/utils/EWUtils.ts
+  function rotationToDegrees(rotation) {
+    return (6 - rotation) * 60;
+  }
+  var EWUtils = {
+    rotationToDegrees
+  };
+
+  // js/components/tile-prefabs.ts
+  var SHADOW_RADII = [0.86, 1.2];
+  var SHADOW_OPACITY = 0.5;
+  var SHADOW_HEIGHT = 0.02;
+  var TilePrefabs = class extends PrefabsBase {
+    shadowMesh;
+    PrefabBinName() {
+      return "Tiles.bin";
+    }
+    async start() {
+      if (!this.shadowMaterial) {
+        throw new Error("tile-prefabs: missing shadowMaterial");
+      }
+      const flow = serviceLocator.get(GameFlowService);
+      flow.tileStatus.value = "loading";
+      try {
+        await super.start();
+        for (const name of ["Placeholder", BLOCKED_TILE.prefab, ...NATURE_TILES.map((tile) => tile.prefab)]) {
+          if (!this.prefabs.findByName(name).length) {
+            throw new Error(`tile-prefabs: missing ${name} in Tiles.bin`);
+          }
+        }
+        flow.tileStatus.value = "ready";
+      } catch (error) {
+        flow.tileStatus.value = "failed";
+        throw error;
+      }
+    }
+    /** Spawns an interactive drop target for a board cell. */
+    spawnPlaceholder(parent, cell) {
+      const object = this.spawn("Placeholder", null, false);
+      if (!object) {
+        throw new Error("tile-prefabs: cannot spawn Placeholder");
+      }
+      object.parent = parent;
+      const collider = object.getComponent(PhysXComponent);
+      if (!collider) {
+        throw new Error("tile-prefabs: Placeholder has no collider");
+      }
+      collider.extents = object.getScalingWorld();
+      object.addComponent(TileData, { cell });
+      wlUtils.setActive(object, true);
+      return object;
+    }
+    /** Spawns the stone that fills a blocked cell. It has no collider, so cursors ignore it. */
+    spawnBlocker(parent) {
+      const object = this.spawn(BLOCKED_TILE.prefab);
+      if (!object) {
+        throw new Error(`tile-prefabs: cannot spawn ${BLOCKED_TILE.prefab}`);
+      }
+      object.parent = parent;
+      object.setScalingLocal([1, 0.35, 1]);
+      return object;
+    }
+    /** Spawns a tile with a contact shadow. A lifted tile leaves `grounded` off and places its shadow separately. */
+    spawnTile(kind, parent, direction2, grounded = true) {
+      const definition = NATURE_TILES.find((tile) => tile.id === kind);
+      const object = definition && this.spawn(definition.prefab);
+      if (!object) {
+        throw new Error(`tile-prefabs: cannot spawn ${kind}`);
+      }
+      object.parent = parent;
+      this.rotateTile(object, direction2);
+      if (grounded) {
+        this.spawnShadow(object);
+      }
+      return object;
+    }
+    spawnShadow(parent) {
+      const object = this.engine.scene.addObject(parent);
+      this.shadowMesh ??= this.createShadowMesh();
+      object.addComponent(MeshComponent, { mesh: this.shadowMesh, material: this.shadowMaterial });
+      object.setPositionLocal([0, SHADOW_HEIGHT, 0]);
+      return object;
+    }
+    rotateTile(object, direction2) {
+      object.setRotationLocal(quat_exports.fromEuler(quat_exports.create(), 0, EWUtils.rotationToDegrees(direction2), 0));
+    }
+    /** A hexagon fan with a soft rim, so one shared mesh gives blurred shadows without a texture. */
+    createShadowMesh() {
+      const positions = [0, 0, 0];
+      const colors = [0, 0, 0, SHADOW_OPACITY];
+      const indices = [];
+      SHADOW_RADII.forEach((radius, ring) => {
+        for (let corner = 0; corner < 6; corner++) {
+          const angle3 = (corner + 0.5) * Math.PI / 3;
+          positions.push(Math.cos(angle3) * radius, 0, Math.sin(angle3) * radius);
+          colors.push(0, 0, 0, ring ? 0 : SHADOW_OPACITY);
+        }
+      });
+      for (let corner = 0; corner < 6; corner++) {
+        const inner = 1 + corner;
+        const nextInner = 1 + (corner + 1) % 6;
+        indices.push(0, nextInner, inner);
+        indices.push(inner, nextInner, inner + 6, nextInner, nextInner + 6, inner + 6);
+      }
+      const mesh = this.engine.meshes.create({
+        vertexCount: positions.length / 3,
+        indexData: new Uint16Array(indices),
+        indexType: MeshIndexType.UnsignedShort
+      });
+      mesh.attribute(MeshAttribute.Position)?.set(0, positions);
+      mesh.attribute(MeshAttribute.Color)?.set(0, colors);
+      mesh.update();
+      return mesh;
+    }
+  };
+  __publicField(TilePrefabs, "TypeName", "tile-prefabs");
+  __publicField(TilePrefabs, "InheritProperties", true);
+  __decorateClass([
+    property.material({ required: true })
+  ], TilePrefabs.prototype, "shadowMaterial", 2);
+
+  // js/components/hex-grid.ts
+  var SETTLE_HEIGHT = 0.25;
+  var SETTLE_SECONDS = 0.15;
+  var REMOVAL_START_SECONDS = 0.2;
+  var REMOVAL_MARGIN_SECONDS = 0.05;
+  var SHRINK_SECONDS = 0.08;
+  var HexGrid = class extends Component3 {
+    /** A placed tile touches the felt. */
+    onTileLanded = new EventEmitter();
+    /** A matched tile starts to disappear. */
+    onTileLeaving = new EventEmitter();
+    hexTiles = /* @__PURE__ */ new Map();
+    /** Drop targets and blocked terrain; both stay for the whole run. */
+    cellObjects = [];
+    settling = [];
+    outgoing = [];
+    get gamePlayService() {
+      return serviceLocator.get(GamePlayService);
+    }
+    get steady() {
+      return serviceLocator.get(SettingsService).settings.value.reducedMotion;
+    }
+    static onRegister(engine) {
+      engine.registerComponent(TileData);
+    }
+    start() {
+      const prefabs = this.tilePrefabsObject?.getComponent(TilePrefabs);
+      if (!prefabs) {
+        throw new Error("hex-grid: missing TilePrefabs component");
+      }
+      this.tilePrefabs = prefabs;
+    }
+    onActivate() {
+      this.gamePlayService.onBoardCleared.add(this.clear);
+      this.gamePlayService.onBoardCreated.add(this.render);
+      this.gamePlayService.onMoveCompleted.add(this.onMoveCompleted);
+      this.render();
+    }
+    onDeactivate() {
+      this.gamePlayService.onBoardCleared.remove(this.clear);
+      this.gamePlayService.onBoardCreated.remove(this.render);
+      this.gamePlayService.onMoveCompleted.remove(this.onMoveCompleted);
+    }
+    update(dt) {
+      for (const tile of this.settling) {
+        tile.elapsed += dt;
+        if (!tile.object.isDestroyed) {
+          const remaining = Math.max(0, 1 - tile.elapsed / SETTLE_SECONDS);
+          tile.object.setPositionLocal([tile.x, SETTLE_HEIGHT * remaining * remaining, tile.z]);
+        }
+        if (tile.elapsed >= SETTLE_SECONDS) {
+          this.onTileLanded.emit(tile.cell);
+        }
+      }
+      if (this.settling.length) {
+        this.settling = this.settling.filter(({ elapsed }) => elapsed < SETTLE_SECONDS);
+      }
+      this.updateOutgoing(dt);
+    }
+    updateOutgoing(dt) {
+      for (const tile of this.outgoing) {
+        tile.remaining -= dt;
+        if (tile.object.isDestroyed) {
+          continue;
+        }
+        if (!tile.leaving && tile.remaining <= SHRINK_SECONDS) {
+          tile.leaving = true;
+          this.onTileLeaving.emit(tile.cell);
+        }
+        if (tile.remaining <= 0) {
+          tile.object.destroy();
+        } else if (tile.leaving && !this.steady) {
+          const size = tile.remaining / SHRINK_SECONDS;
+          tile.object.setScalingLocal([tile.scaling[0] * size, tile.scaling[1] * size, tile.scaling[2] * size]);
+        }
+      }
+      if (this.outgoing.length) {
+        this.outgoing = this.outgoing.filter(({ object }) => !object.isDestroyed);
+      }
+    }
+    clear = () => {
+      this.settling = [];
+      this.outgoing = [];
+      for (const object of [...this.hexTiles.values(), ...this.cellObjects]) {
+        if (!object.isDestroyed) {
+          object.destroy();
+        }
+      }
+      this.hexTiles.clear();
+      this.cellObjects.length = 0;
+    };
+    render = () => {
+      this.clear();
+      const board = this.gamePlayService.getBoard();
+      for (const cell of board.cells) {
+        const object = board.blocked.has(cell.id) ? this.tilePrefabs.spawnBlocker(this.object) : this.tilePrefabs.spawnPlaceholder(this.object, cell.id);
+        const pos = cell.to2D();
+        object.setPositionLocal([pos.x, 0, pos.y]);
+        this.cellObjects.push(object);
+      }
+      for (const tile of board.tiles) {
+        this.spawnTile(tile);
+      }
+    };
+    onMoveCompleted = (result) => {
+      for (const tile of result.placed) {
+        const object = this.spawnTile(tile);
+        if (!this.steady) {
+          const [x2, , z] = object.getPositionLocal();
+          object.setPositionLocal([x2, SETTLE_HEIGHT, z]);
+          this.settling.push({ object, cell: tile.cell, x: x2, z, elapsed: 0 });
+        }
+      }
+      const lockSeconds = serviceLocator.get(TilePlayService).getLockMs(result.matched.length) / 1e3;
+      const stagger = lockSeconds - REMOVAL_MARGIN_SECONDS - REMOVAL_START_SECONDS;
+      const last = Math.max(1, result.removed.length - 1);
+      result.removed.forEach((cell, index) => {
+        const object = this.hexTiles.get(cell);
+        if (object) {
+          const remaining = REMOVAL_START_SECONDS + stagger * (index / last);
+          this.outgoing.push({ object, cell, scaling: object.getScalingLocal(), remaining, leaving: false });
+        }
+      });
+    };
+    spawnTile(tile) {
+      const position = this.gamePlayService.getCell(tile.cell)?.to2D();
+      if (!position) {
+        throw new Error(`hex-grid: missing cell ${tile.cell}`);
+      }
+      const previous = this.hexTiles.get(tile.cell);
+      if (previous && !previous.isDestroyed) {
+        previous.destroy();
+      }
+      const object = this.tilePrefabs.spawnTile(tile.kind, this.object, tile.direction);
+      object.addComponent(TileData, { cell: tile.cell });
+      object.setPositionLocal([position.x, 0, position.y]);
+      this.hexTiles.set(tile.cell, object);
+      return object;
+    }
+  };
+  __publicField(HexGrid, "TypeName", "hex-grid");
+  __decorateClass([
+    property.object({ required: true })
+  ], HexGrid.prototype, "tilePrefabsObject", 2);
+
+  // js/components/board-effects.ts
+  var FELT_HEIGHT = 0.08;
+  var DUST_HEIGHT = 0.28;
+  var TILE_TOP = 0.42;
+  var TILE_SIDE = 0.88;
+  var TILE_SIDES = 6;
+  var CLEAR_PIECES = 24;
+  var CLEAR_MARGIN = 1.4;
+  var BoardEffects = class extends Component3 {
+    grid;
+    pool;
+    leaving = /* @__PURE__ */ new Map();
+    /** Last tile to go on a cleared board. */
+    lastCell;
+    get gameplay() {
+      return serviceLocator.get(GamePlayService);
+    }
+    get enabled() {
+      return !serviceLocator.get(SettingsService).settings.value.reducedMotion;
+    }
+    static onRegister(engine) {
+      engine.registerComponent(P13kParticles);
+    }
+    start() {
+      if (!this.material) {
+        throw new Error("board-effects: missing material");
+      }
+      this.load().catch((error) => console.warn("board-effects: no particles", error));
+    }
+    onActivate() {
+      this.grid = this.object.getComponent(HexGrid);
+      if (!this.grid) {
+        throw new Error("board-effects: missing hex-grid on the same object");
+      }
+      this.grid.onTileLanded.add(this.onTileLanded);
+      this.grid.onTileLeaving.add(this.onTileLeaving);
+      this.gameplay.onMoveCompleted.add(this.onMoveCompleted);
+      this.gameplay.onBoardCleared.add(this.forgetMove);
+    }
+    onDeactivate() {
+      this.grid?.onTileLanded.remove(this.onTileLanded);
+      this.grid?.onTileLeaving.remove(this.onTileLeaving);
+      this.gameplay.onMoveCompleted.remove(this.onMoveCompleted);
+      this.gameplay.onBoardCleared.remove(this.forgetMove);
+      this.forgetMove();
+    }
+    onDestroy() {
+      this.pool?.destroy();
+    }
+    update() {
+      this.pool?.update();
+    }
+    async load() {
+      const response = await fetch(PARTICLE_SHEET.url);
+      if (!response.ok) {
+        throw new Error(`${PARTICLE_SHEET.url}: HTTP ${response.status}`);
+      }
+      const sheet = await createImageBitmap(await response.blob());
+      if (!this.isDestroyed) {
+        const pool = new ParticlePool(this.object, this.material, sheet);
+        for (const definition of [...Object.values(ELEMENT_BURSTS), PLACEMENT_DUST, GROUP_GLINTS, ...BOARD_CLEAR]) {
+          pool.add(definition);
+        }
+        this.pool = pool;
+      }
+      sheet.close();
+    }
+    forgetMove = () => {
+      this.leaving.clear();
+      this.lastCell = void 0;
+    };
+    onMoveCompleted = ({ matched, removed, cleared }) => {
+      this.forgetMove();
+      for (const { kind, cells } of matched) {
+        const large = cells.length >= standardRules.scoring.largeMatchStartsAt;
+        cells.forEach((cell, index) => {
+          const glints = matched.length > 1 && index === 0;
+          this.leaving.set(cell, { kind, large: large && !glints, glints });
+        });
+      }
+      this.lastCell = cleared ? removed[removed.length - 1] : void 0;
+    };
+    onTileLanded = (cell) => {
+      const center = this.gameplay.getCell(cell)?.to2D();
+      if (!center || !this.enabled) {
+        return;
+      }
+      for (let side = 0; side < TILE_SIDES; side++) {
+        const angle3 = side * Math.PI * 2 / TILE_SIDES;
+        const x2 = center.x + Math.cos(angle3) * TILE_SIDE;
+        const z = center.y + Math.sin(angle3) * TILE_SIDE;
+        this.pool?.fire(PLACEMENT_DUST, [x2, DUST_HEIGHT, z], -angle3);
+      }
+    };
+    onTileLeaving = (cell) => {
+      const center = this.gameplay.getCell(cell)?.to2D();
+      const tile = this.leaving.get(cell);
+      if (!center || !tile || !this.enabled) {
+        return;
+      }
+      const position = [center.x, TILE_TOP, center.y];
+      const burst = ELEMENT_BURSTS[tile.kind];
+      this.pool?.fire(burst, position);
+      if (tile.large) {
+        this.pool?.fire(burst, position);
+      }
+      if (tile.glints) {
+        this.pool?.fire(GROUP_GLINTS, position);
+      }
+      if (cell === this.lastCell) {
+        this.celebrateClear();
+      }
+    };
+    celebrateClear() {
+      const cells = this.gameplay.getBoard().cells.map((cell) => cell.to2D());
+      for (let piece = 0; piece < CLEAR_PIECES; piece++) {
+        const angle3 = piece * Math.PI * 2 / CLEAR_PIECES;
+        const [x2, z] = [Math.cos(angle3), Math.sin(angle3)];
+        const radius = Math.max(...cells.map((cell) => cell.x * x2 + cell.y * z)) + CLEAR_MARGIN;
+        this.pool?.fire(BOARD_CLEAR[piece % BOARD_CLEAR.length], [x2 * radius, FELT_HEIGHT, z * radius], -angle3);
+      }
+    }
+  };
+  __publicField(BoardEffects, "TypeName", "board-effects");
+  __decorateClass([
+    property.material({ required: true })
+  ], BoardEffects.prototype, "material", 2);
+
   // js/components/garden-soundscape.ts
   var garden_soundscape_exports = {};
   __export(garden_soundscape_exports, {
@@ -34657,148 +35938,6 @@
   __export(guide_example_exports, {
     GuideExample: () => GuideExample
   });
-
-  // js/components/tile-prefabs.ts
-  var tile_prefabs_exports = {};
-  __export(tile_prefabs_exports, {
-    TilePrefabs: () => TilePrefabs
-  });
-
-  // js/utils/EWUtils.ts
-  function rotationToDegrees(rotation) {
-    return (6 - rotation) * 60;
-  }
-  var EWUtils = {
-    rotationToDegrees
-  };
-
-  // js/components/tile-data.ts
-  var tile_data_exports = {};
-  __export(tile_data_exports, {
-    TileData: () => TileData
-  });
-  var TileData = class extends Component3 {
-    cell = "";
-  };
-  __publicField(TileData, "TypeName", "tile-data");
-  __decorateClass([
-    property.string()
-  ], TileData.prototype, "cell", 2);
-
-  // js/components/tile-prefabs.ts
-  var SHADOW_RADII = [0.86, 1.2];
-  var SHADOW_OPACITY = 0.5;
-  var SHADOW_HEIGHT = 0.02;
-  var TilePrefabs = class extends PrefabsBase {
-    shadowMesh;
-    PrefabBinName() {
-      return "Tiles.bin";
-    }
-    async start() {
-      if (!this.shadowMaterial) {
-        throw new Error("tile-prefabs: missing shadowMaterial");
-      }
-      const flow = serviceLocator.get(GameFlowService);
-      flow.tileStatus.value = "loading";
-      try {
-        await super.start();
-        for (const name of ["Placeholder", BLOCKED_TILE.prefab, ...NATURE_TILES.map((tile) => tile.prefab)]) {
-          if (!this.prefabs.findByName(name).length) {
-            throw new Error(`tile-prefabs: missing ${name} in Tiles.bin`);
-          }
-        }
-        flow.tileStatus.value = "ready";
-      } catch (error) {
-        flow.tileStatus.value = "failed";
-        throw error;
-      }
-    }
-    /** Spawns an interactive drop target for a board cell. */
-    spawnPlaceholder(parent, cell) {
-      const object = this.spawn("Placeholder", null, false);
-      if (!object) {
-        throw new Error("tile-prefabs: cannot spawn Placeholder");
-      }
-      object.parent = parent;
-      const collider = object.getComponent(PhysXComponent);
-      if (!collider) {
-        throw new Error("tile-prefabs: Placeholder has no collider");
-      }
-      collider.extents = object.getScalingWorld();
-      object.addComponent(TileData, { cell });
-      wlUtils.setActive(object, true);
-      return object;
-    }
-    /** Spawns the stone that fills a blocked cell. It has no collider, so cursors ignore it. */
-    spawnBlocker(parent) {
-      const object = this.spawn(BLOCKED_TILE.prefab);
-      if (!object) {
-        throw new Error(`tile-prefabs: cannot spawn ${BLOCKED_TILE.prefab}`);
-      }
-      object.parent = parent;
-      object.setScalingLocal([1, 0.35, 1]);
-      return object;
-    }
-    /** Spawns a tile with a contact shadow. A lifted tile leaves `grounded` off and places its shadow separately. */
-    spawnTile(kind, parent, direction2, grounded = true) {
-      const definition = NATURE_TILES.find((tile) => tile.id === kind);
-      const object = definition && this.spawn(definition.prefab);
-      if (!object) {
-        throw new Error(`tile-prefabs: cannot spawn ${kind}`);
-      }
-      object.parent = parent;
-      this.rotateTile(object, direction2);
-      if (grounded) {
-        this.spawnShadow(object);
-      }
-      return object;
-    }
-    spawnShadow(parent) {
-      const object = this.engine.scene.addObject(parent);
-      this.shadowMesh ??= this.createShadowMesh();
-      object.addComponent(MeshComponent, { mesh: this.shadowMesh, material: this.shadowMaterial });
-      object.setPositionLocal([0, SHADOW_HEIGHT, 0]);
-      return object;
-    }
-    rotateTile(object, direction2) {
-      object.setRotationLocal(quat_exports.fromEuler(quat_exports.create(), 0, EWUtils.rotationToDegrees(direction2), 0));
-    }
-    /** A hexagon fan with a soft rim, so one shared mesh gives blurred shadows without a texture. */
-    createShadowMesh() {
-      const positions = [0, 0, 0];
-      const colors = [0, 0, 0, SHADOW_OPACITY];
-      const indices = [];
-      SHADOW_RADII.forEach((radius, ring) => {
-        for (let corner = 0; corner < 6; corner++) {
-          const angle3 = (corner + 0.5) * Math.PI / 3;
-          positions.push(Math.cos(angle3) * radius, 0, Math.sin(angle3) * radius);
-          colors.push(0, 0, 0, ring ? 0 : SHADOW_OPACITY);
-        }
-      });
-      for (let corner = 0; corner < 6; corner++) {
-        const inner = 1 + corner;
-        const nextInner = 1 + (corner + 1) % 6;
-        indices.push(0, nextInner, inner);
-        indices.push(inner, nextInner, inner + 6, nextInner, nextInner + 6, inner + 6);
-      }
-      const mesh = this.engine.meshes.create({
-        vertexCount: positions.length / 3,
-        indexData: new Uint16Array(indices),
-        indexType: MeshIndexType.UnsignedShort
-      });
-      mesh.attribute(MeshAttribute.Position)?.set(0, positions);
-      mesh.attribute(MeshAttribute.Color)?.set(0, colors);
-      mesh.update();
-      return mesh;
-    }
-  };
-  __publicField(TilePrefabs, "TypeName", "tile-prefabs");
-  __publicField(TilePrefabs, "InheritProperties", true);
-  __decorateClass([
-    property.material({ required: true })
-  ], TilePrefabs.prototype, "shadowMaterial", 2);
-
-  // js/components/guide-example.ts
   var LIFTED = 0.6;
   var EXAMPLE = [
     { kind: "leaf", cell: new HexagonTile(0, 2, -2), height: 0 },
@@ -34848,119 +35987,6 @@
   __decorateClass([
     property.object({ required: true })
   ], GuideExample.prototype, "tilePrefabsObject", 2);
-
-  // js/components/hex-grid.ts
-  var hex_grid_exports = {};
-  __export(hex_grid_exports, {
-    HexGrid: () => HexGrid
-  });
-  var SETTLE_HEIGHT = 0.25;
-  var SETTLE_SECONDS = 0.15;
-  var REMOVAL_START_SECONDS = 0.2;
-  var REMOVAL_MARGIN_SECONDS = 0.05;
-  var HexGrid = class extends Component3 {
-    hexTiles = /* @__PURE__ */ new Map();
-    /** Drop targets and blocked terrain; both stay for the whole run. */
-    cellObjects = [];
-    settling = [];
-    get gamePlayService() {
-      return serviceLocator.get(GamePlayService);
-    }
-    static onRegister(engine) {
-      engine.registerComponent(TileData);
-      engine.registerComponent(SelfDestruct);
-    }
-    start() {
-      const prefabs = this.tilePrefabsObject?.getComponent(TilePrefabs);
-      if (!prefabs) {
-        throw new Error("hex-grid: missing TilePrefabs component");
-      }
-      this.tilePrefabs = prefabs;
-    }
-    onActivate() {
-      this.gamePlayService.onBoardCleared.add(this.clear);
-      this.gamePlayService.onBoardCreated.add(this.render);
-      this.gamePlayService.onMoveCompleted.add(this.onMoveCompleted);
-      this.render();
-    }
-    onDeactivate() {
-      this.gamePlayService.onBoardCleared.remove(this.clear);
-      this.gamePlayService.onBoardCreated.remove(this.render);
-      this.gamePlayService.onMoveCompleted.remove(this.onMoveCompleted);
-    }
-    update(dt) {
-      for (const tile of this.settling) {
-        tile.elapsed += dt;
-        if (!tile.object.isDestroyed) {
-          const remaining = Math.max(0, 1 - tile.elapsed / SETTLE_SECONDS);
-          tile.object.setPositionLocal([tile.x, SETTLE_HEIGHT * remaining * remaining, tile.z]);
-        }
-      }
-      if (this.settling.length) {
-        this.settling = this.settling.filter(({ elapsed }) => elapsed < SETTLE_SECONDS);
-      }
-    }
-    clear = () => {
-      this.settling = [];
-      for (const object of [...this.hexTiles.values(), ...this.cellObjects]) {
-        if (!object.isDestroyed) {
-          object.destroy();
-        }
-      }
-      this.hexTiles.clear();
-      this.cellObjects.length = 0;
-    };
-    render = () => {
-      this.clear();
-      const board = this.gamePlayService.getBoard();
-      for (const cell of board.cells) {
-        const object = board.blocked.has(cell.id) ? this.tilePrefabs.spawnBlocker(this.object) : this.tilePrefabs.spawnPlaceholder(this.object, cell.id);
-        const pos = cell.to2D();
-        object.setPositionLocal([pos.x, 0, pos.y]);
-        this.cellObjects.push(object);
-      }
-      for (const tile of board.tiles) {
-        this.spawnTile(tile);
-      }
-    };
-    onMoveCompleted = (result) => {
-      const steady = serviceLocator.get(SettingsService).settings.value.reducedMotion;
-      for (const tile of result.placed) {
-        const object = this.spawnTile(tile);
-        if (!steady) {
-          const [x2, , z] = object.getPositionLocal();
-          object.setPositionLocal([x2, SETTLE_HEIGHT, z]);
-          this.settling.push({ object, x: x2, z, elapsed: 0 });
-        }
-      }
-      const lockSeconds = serviceLocator.get(TilePlayService).getLockMs(result.matched.length) / 1e3;
-      const stagger = lockSeconds - REMOVAL_MARGIN_SECONDS - REMOVAL_START_SECONDS;
-      const last = Math.max(1, result.removed.length - 1);
-      result.removed.forEach((cell, index) => {
-        const lifeTime = REMOVAL_START_SECONDS + stagger * (index / last);
-        this.hexTiles.get(cell)?.addComponent(SelfDestruct, { lifeTime });
-      });
-    };
-    spawnTile(tile) {
-      const position = this.gamePlayService.getCell(tile.cell)?.to2D();
-      if (!position) {
-        throw new Error(`hex-grid: missing cell ${tile.cell}`);
-      }
-      const previous = this.hexTiles.get(tile.cell);
-      if (previous && !previous.isDestroyed) {
-        previous.destroy();
-      }
-      const object = this.tilePrefabs.spawnTile(tile.kind, this.object, tile.direction);
-      object.addComponent(TileData, { cell: tile.cell });
-      object.setPositionLocal([position.x, 0, position.y]);
-      this.hexTiles.set(tile.cell, object);
-      return object;
-    }
-  };
-  __publicField(HexGrid, "TypeName", "hex-grid");
-  __decorateClass([
-    property.object({ required: true })
-  ], HexGrid.prototype, "tilePrefabsObject", 2);
 
   // js/components/input-helper.ts
   var input_helper_exports = {};
@@ -40037,6 +41063,7 @@
   _registerEditor(dist_exports3);
   _registerEditor(dist_exports2);
   _registerEditor(bootstrap_services_exports);
+  _registerEditor(board_effects_exports);
   _registerEditor(garden_soundscape_exports);
   _registerEditor(guide_example_exports);
   _registerEditor(hex_grid_exports);
@@ -40050,6 +41077,7 @@
   _registerEditor(tile_prefabs_exports);
   _registerEditor(tile_preview_next_exports);
   _registerEditor(tile_preview_exports);
+  _registerEditor(ParticleEffects_exports);
   _registerEditor(tiles_exports);
   _registerEditor(GameServicesProvider_exports);
   _registerEditor(layoutThumbnail_exports);
@@ -40058,7 +41086,6 @@
   _registerEditor(settingsPanel_exports);
   _registerEditor(useMenuViewModel_exports);
   _registerEditor(root_ui_exports);
-  _registerEditor(JsonStore_exports);
 })();
 /*! Bundled license information:
 

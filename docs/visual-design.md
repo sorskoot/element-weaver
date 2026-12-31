@@ -321,6 +321,92 @@ Do not rely on the desktop cursor to explain an invalid move in VR. Keep the pre
 that a click will commit, even during rapid rotation. A reduced-motion option should replace bobbing and travel
 with a steady outline. Never shake the camera or move the table to celebrate a match.
 
+## Effects
+
+**Small bits of garden, not fireworks.** An effect confirms what the player just did, then leaves the board readable.
+Bigger moments get more pieces and a longer finish, not brighter flashes. This is a wish list: only the rows marked
+*In game* exist today. Build **Must** first, then **Should**; **Later** is optional.
+
+### Board effects
+
+| Effect | Trigger | Look | Reduced motion | Priority |
+| --- | --- | --- | --- | --- |
+| Landing outline | Legal hover | Gold rim on both cells | Same | In game |
+| Invalid cue | Invalid hover | Broken rim and cross | Same | In game |
+| Placement drop | Domino placed | Both halves settle onto the felt in 0.15 s | No drop | In game |
+| Placement puff | Tiles touch the felt | A soft ring of pale felt dust around each half, about 0.35 s | None | In game |
+| Match glow | Match found | All qualifying groups light up together in Sunlight, before the first tile goes | Same, steady | Must |
+| Tile removal | Each matched tile goes | Tile shrinks away in 0.08 s while its element burst starts | Disappears at once, no burst | In game |
+| Element burst | Each matched tile goes | A few pieces of that element; see the table below | None | In game |
+| Smooth turn | Domino rotated | The moving half swings one sixth-turn in 0.10 to 0.15 s; the landing cue updates at once | Instant turn | Should |
+| Large match | Group of 5 or more | Fuller element burst (in game) and a soft Sunlight glow that spreads once from the group | Glow, no spread | Should |
+| Multiple groups | Two or more groups in one move | Each group bursts in its own element, with a few shared gold glints | Match glow only | In game |
+| Board clear | Last tile removed | A ring of mixed petals and leaves rises at the board edge and settles outside the grid | Steady gold board edge | In game |
+| New game | Board created | Stones and empty cells settle in from the center outward, under 0.5 s | Appear at once | Later |
+| No moves left | Game over | Remaining tiles dim slightly before the results card opens | Same, no transition | Later |
+
+### Element bursts
+
+Four reusable particle effects cover all 15 types. Change the sprite and color per type, not the motion.
+
+| Family | Motion | Types and pieces |
+| --- | --- | --- |
+| Petals | Open outward, then flutter down | Sunflower: yellow petals. Daisy: white petals. Poppy: red petals. Lavender: small purple florets. |
+| Leaves | Rise a little and rock from side to side | Leaf: green leaves. Clover: three-lobed leaves. Carrot: feathery green tops. Feather: pale violet barbs. |
+| Droplets | Short arc with a quick fall | Raindrop: blue drops. Berry: purple drops. Strawberry: red drops and pale seeds. |
+| Spores and crumbs | Soft puff with a few heavier bits | Mushroom: cream spores. Acorn: brown cap crumbs. Pine cone: woody scales. Pumpkin: orange crumbs and flat seeds. |
+
+Shape matters as much as color: Berry and Strawberry, or Daisy and Sunflower, should still differ in grayscale. Paint the
+pieces like the garden, not like the tile symbols: natural outlines, soft light, fine veins and no ink line. A petal or leaf
+is about three quarters of a cell radius long, so it stays readable from the seat.
+
+### Score and UI effects
+
+| Effect | Trigger | Look | Reduced motion | Priority |
+| --- | --- | --- | --- | --- |
+| Button focus and press | Pointer or ray | Outline and lift, then seat against the card | Outline and shadow only | Must |
+| Score gain | Points earned | The score counts up once on the plaque; no number floats over the grid | New score at once | Should |
+| Streak up | Multiplier rises | Short Sunlight highlight behind the streak; stronger at `10x` | Highlight without scaling | Should |
+| Streak lost | Multiplier resets | The number changes quietly; no red flash or penalty effect | Same | Should |
+| Personal best | Results open with a new best | Ribbon and medal settle in with a few gold glints, once | Medal in place, no glints | Should |
+| Card change | Menu, pause or results opens | Short fade or turn on the fixed oak frame | Instant change | Should |
+| Next piece | Queue advances | The new pair settles into the tray | Appears in place | Later |
+
+### Garden effects
+
+These stay beyond the table and never cross the grid or the view of it. Reduced motion stops all of them.
+
+| Effect | Look | Priority |
+| --- | --- | --- |
+| Canopy sway | Slow movement at the outer edge of the leaves | Later |
+| Pollen | A few slow motes in the sunlit clearing | Later |
+| Garden visitor | A distant butterfly or bird, rarely | Later |
+
+### Rules for every effect
+
+- **Keep cells readable.** Particles start at the tile, stay low and drift toward the edge of their own cell. Nothing
+  flies at the player, covers a neighboring symbol or uses the gold landing outline's shape.
+- **Never wait for an effect.** The post-move lock is 160 ms, or 380 to 900 ms after a match. Every matched tile must be
+  gone before it ends. The last particles may outlive the lock by about 0.3 s, but must not look like a tile.
+- **Support, never explain.** Glow and particles add to the shape cues, sound and vibration. Play works without them.
+- **Stay comfortable.** No camera shake, full-view flashes, strobing or bloom.
+- **Protect the frame rate.** A nearly full board already uses most of the Quest 3's 90 fps budget. Reuse pooled
+  particles, one shared sprite sheet and unlit materials, and keep overlapping transparency small. Start with at most
+  8 pieces per tile and 100 in total, then adjust after measuring a large clear on the headset.
+
+**Next step:** measure a large clear on a Quest 3, then add the match glow.
+
+### How the particles are built
+
+`art/particles/sprites.mjs` draws the sprites and `art/particles/effects.mjs` describes the motion of each family. With
+Sorskoot Studio running, `node art/particles/build_particles.mjs` compiles them through its particle MCP into
+`static/particles.webp` and `js/config/ParticleEffects.ts`. `js/config/ParticleDefinitions.ts` links each tile type to an effect
+and its sprites, and holds the limit of 100 particles. A tile gets 4 pieces, or 8 in a group of 5 or more.
+
+The `board-effects` component on the `Grid` object fires them. Each type reuses one effect, drawn in one or two draw calls;
+idle effects are switched off. `js/vendor/p13k-fx-wonderland.js` is the runtime from Studio: replace it, do not edit it.
+It needs the `P13K Alpha` pipeline and material in `ElementWeaver.wlp`.
+
 ## Art review checklist
 
 1. **Start with the table.** Compare an empty grid, a half-full grid and a nearly full grid from the desktop

@@ -6,6 +6,8 @@ import * as __wonderlandengine_spatial_audio from '@wonderlandengine/spatial-aud
 _registerEditor(__wonderlandengine_spatial_audio);
 import * as _C__dev_element_weaver_js_bootstrap_services_ts from 'C:/dev/element-weaver/js/bootstrap-services.ts';
 _registerEditor(_C__dev_element_weaver_js_bootstrap_services_ts);
+import * as _C__dev_element_weaver_js_components_board_effects_ts from 'C:/dev/element-weaver/js/components/board-effects.ts';
+_registerEditor(_C__dev_element_weaver_js_components_board_effects_ts);
 import * as _C__dev_element_weaver_js_components_garden_soundscape_ts from 'C:/dev/element-weaver/js/components/garden-soundscape.ts';
 _registerEditor(_C__dev_element_weaver_js_components_garden_soundscape_ts);
 import * as _C__dev_element_weaver_js_components_guide_example_ts from 'C:/dev/element-weaver/js/components/guide-example.ts';
@@ -32,6 +34,8 @@ import * as _C__dev_element_weaver_js_components_tile_preview_next_ts from 'C:/d
 _registerEditor(_C__dev_element_weaver_js_components_tile_preview_next_ts);
 import * as _C__dev_element_weaver_js_components_tile_preview_ts from 'C:/dev/element-weaver/js/components/tile-preview.ts';
 _registerEditor(_C__dev_element_weaver_js_components_tile_preview_ts);
+import * as _C__dev_element_weaver_js_config_ParticleEffects_ts from 'C:/dev/element-weaver/js/config/ParticleEffects.ts';
+_registerEditor(_C__dev_element_weaver_js_config_ParticleEffects_ts);
 import * as _C__dev_element_weaver_js_tiles_js from 'C:/dev/element-weaver/js/tiles.js';
 _registerEditor(_C__dev_element_weaver_js_tiles_js);
 import * as _C__dev_element_weaver_js_ui_GameServicesProvider_tsx from 'C:/dev/element-weaver/js/ui/GameServicesProvider.tsx';
@@ -48,5 +52,3 @@ import * as _C__dev_element_weaver_js_ui_components_main_menu_useMenuViewModel_t
 _registerEditor(_C__dev_element_weaver_js_ui_components_main_menu_useMenuViewModel_ts);
 import * as _C__dev_element_weaver_js_ui_root_ui_tsx from 'C:/dev/element-weaver/js/ui/root-ui.tsx';
 _registerEditor(_C__dev_element_weaver_js_ui_root_ui_tsx);
-import * as _C__dev_element_weaver_js_utils_JsonStore_ts from 'C:/dev/element-weaver/js/utils/JsonStore.ts';
-_registerEditor(_C__dev_element_weaver_js_utils_JsonStore_ts);

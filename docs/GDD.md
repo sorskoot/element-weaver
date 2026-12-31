@@ -266,12 +266,12 @@ Feedback in the game:
 
 - A placed domino drops onto the board with a knock.
 - Matched tiles disappear one after another, with rising notes.
+- Landing tiles raise a little dust, and each matched tile bursts into pieces of its element.
 - VR controllers vibrate briefly on a placement and longer on a match.
 
 Optional polish, not built:
 
 - Floating score popups.
-- Particle effects.
 - Layout-specific presentation.
 
 ## Visual Direction

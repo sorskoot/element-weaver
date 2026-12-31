@@ -34375,7 +34375,7 @@
     "pine-cone": { effect: "crumbs", sprites: ["scale-pine-cone", "scale-pine-cone"] },
     "pumpkin": { effect: "crumbs", sprites: ["crumb-pumpkin", "seed-pumpkin"] }
   };
-  var PLACEMENT_DUST = { effect: "dust", sprites: [] };
+  var DUST_SPRITE = "dust";
   var GROUP_GLINTS = { effect: "glints", sprites: ["glint"] };
   var BOARD_CLEAR = [
     { effect: "edge", sprites: ["petal-sunflower"] },
@@ -34385,12 +34385,6 @@
   var MAX_PARTICLES = 100;
 
   // js/config/ParticleEffects.ts
-  var ParticleEffects_exports = {};
-  __export(ParticleEffects_exports, {
-    PARTICLE_EFFECTS: () => PARTICLE_EFFECTS,
-    PARTICLE_SHEET: () => PARTICLE_SHEET,
-    PARTICLE_SPRITES: () => PARTICLE_SPRITES
-  });
   var PARTICLE_EFFECTS = {
     petals: {
       burst: 4,
@@ -34407,10 +34401,6 @@
     crumbs: {
       burst: 4,
       code: "P13K1|K64.2|0.80.40.50.0.0.100~K64.2|0.80.40.50.0.0.100|0.24.100.39.12.3.20.0.20.0.0.0.0.100.0.7000.220.20.100.500.200.100.50.75.30.6000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.2.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80~1.24.100.39.12.3.20.0.20.0.0.0.0.100.0.4200.260.20.-1000.0.0.100.56.50.30.26000.100.255.255.255.255.255.255.255.255.255.100.0.0.0.2.0.0.0.3.0.100.70.100.100.0.3.0.50.20.100.100.80"
-    },
-    dust: {
-      burst: 1,
-      code: "P13K1|K64.2|0.0.14.0.0.0.100|4.15.35.80.20.2.35|0.24.100.32.10.0.20.0.20.0.0.0.100.15.0.1400.220.20.0.400.0.100.90.190.30.6000.100.237.233.216.227.223.202.214.211.186.100.0.0.0.1.0.0.0.3.0.90.35.70.100.0.3.0.50.20.100.100.80"
     },
     glints: {
       burst: 2,
@@ -34441,9 +34431,96 @@
     "scale-pine-cone",
     "crumb-pumpkin",
     "seed-pumpkin",
-    "glint"
+    "glint",
+    "dust"
   ];
   var PARTICLE_SHEET = { url: "particles.webp", columns: 5, cellSize: 128 };
+
+  // js/utils/DustRings.ts
+  var PUFFS = 6;
+  var PUFF_DISTANCE = 1.2;
+  var PUFF_RADIUS = 1.15;
+  var START_SCALE = 0.6;
+  var DUST_SECONDS = 0.35;
+  var FADE_IN_SHARE = 0.12;
+  var OPACITY = 0.85;
+  var POOL_SIZE = 4;
+  var DustRings = class {
+    rings;
+    next = 0;
+    constructor(parent, material, texture) {
+      const mesh = this.createMesh(parent);
+      this.rings = Array.from({ length: POOL_SIZE }, () => {
+        const ringMaterial = material.clone();
+        if (!ringMaterial) {
+          throw new Error("dust-rings: cannot clone material");
+        }
+        ringMaterial.flatTexture = texture;
+        const object = parent.engine.scene.addObject(parent);
+        object.addComponent(MeshComponent, { mesh, material: ringMaterial });
+        object.setScalingLocal([0, 0, 0]);
+        return { object, material: ringMaterial, elapsed: DUST_SECONDS };
+      });
+    }
+    /** Starts one ring at a position in the parent's space. */
+    fire(position) {
+      const ring = this.rings[this.next];
+      this.next = (this.next + 1) % this.rings.length;
+      ring.object.setPositionLocal(position);
+      ring.elapsed = 0;
+      this.show(ring);
+    }
+    update(dt) {
+      for (const ring of this.rings) {
+        if (ring.elapsed < DUST_SECONDS) {
+          ring.elapsed += dt;
+          this.show(ring);
+        }
+      }
+    }
+    show({ object, material, elapsed }) {
+      const time = elapsed / DUST_SECONDS;
+      if (time >= 1) {
+        object.setScalingLocal([0, 0, 0]);
+        return;
+      }
+      const scale7 = 1 - (1 - START_SCALE) * (1 - time) ** 3;
+      const fade2 = time < FADE_IN_SHARE ? time / FADE_IN_SHARE : (1 - time) / (1 - FADE_IN_SHARE);
+      object.setScalingLocal([scale7, 1, scale7]);
+      material.color = [1, 1, 1, OPACITY * fade2];
+    }
+    createMesh(parent) {
+      const positions = [];
+      const coordinates = [];
+      const indices = [];
+      for (let puff = 0; puff < PUFFS; puff++) {
+        const angle3 = puff * Math.PI * 2 / PUFFS;
+        const turn = puff * 2.4;
+        const base = positions.length / 3;
+        for (let corner = 0; corner < 4; corner++) {
+          const direction2 = turn + corner * Math.PI / 2;
+          positions.push(
+            Math.cos(angle3) * PUFF_DISTANCE + Math.cos(direction2) * PUFF_RADIUS * Math.SQRT2,
+            0,
+            Math.sin(angle3) * PUFF_DISTANCE + Math.sin(direction2) * PUFF_RADIUS * Math.SQRT2
+          );
+          coordinates.push(corner === 1 || corner === 2 ? 1 : 0, corner > 1 ? 1 : 0);
+        }
+        indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
+      }
+      const vertexCount = positions.length / 3;
+      const mesh = parent.engine.meshes.create({
+        vertexCount,
+        indexData: new Uint16Array(indices),
+        indexType: MeshIndexType.UnsignedShort
+      });
+      mesh.attribute(MeshAttribute.Position)?.set(0, positions);
+      mesh.attribute(MeshAttribute.TextureCoordinate)?.set(0, coordinates);
+      mesh.attribute(MeshAttribute.Color)?.set(0, new Array(vertexCount * 4).fill(1));
+      mesh.update();
+      return mesh;
+    }
+  };
 
   // js/vendor/p13k-fx-wonderland.js
   function p13kDecode(encoded) {
@@ -35140,6 +35217,20 @@
   });
 
   // js/utils/ParticlePool.ts
+  function createSpriteTexture(engine, sheet, sprite) {
+    const { columns, cellSize } = PARTICLE_SHEET;
+    const index = PARTICLE_SPRITES.indexOf(sprite);
+    const canvas2 = document.createElement("canvas");
+    canvas2.width = canvas2.height = cellSize;
+    const context = canvas2.getContext("2d");
+    if (!context) {
+      throw new Error(`particles: cannot draw ${sprite}`);
+    }
+    const x2 = index % columns * cellSize;
+    const y2 = Math.floor(index / columns) * cellSize;
+    context.drawImage(sheet, x2, y2, cellSize, cellSize, 0, 0, cellSize, cellSize);
+    return engine.textures.create(canvas2);
+  }
   var ParticlePool = class {
     constructor(parent, material, sheet) {
       this.parent = parent;
@@ -35157,7 +35248,9 @@
         code,
         {
           alphaMaterial: this.material,
-          ...sprites.length ? { createTexture: (_2, index) => this.createTexture(sprites[index]) } : {}
+          ...sprites.length ? {
+            createTexture: (_2, index) => createSpriteTexture(this.parent.engine, this.sheet, sprites[index])
+          } : {}
         },
         false
       );
@@ -35202,20 +35295,6 @@
       }
       return count;
     }
-    createTexture(sprite) {
-      const { columns, cellSize } = PARTICLE_SHEET;
-      const index = PARTICLE_SPRITES.indexOf(sprite);
-      const canvas2 = document.createElement("canvas");
-      canvas2.width = canvas2.height = cellSize;
-      const context = canvas2.getContext("2d");
-      if (!context) {
-        throw new Error(`particles: cannot draw ${sprite}`);
-      }
-      const x2 = index % columns * cellSize;
-      const y2 = Math.floor(index / columns) * cellSize;
-      context.drawImage(this.sheet, x2, y2, cellSize, cellSize, 0, 0, cellSize, cellSize);
-      return this.parent.engine.textures.create(canvas2);
-    }
   };
 
   // js/components/hex-grid.ts
@@ -35252,17 +35331,43 @@
   };
 
   // js/components/tile-prefabs.ts
-  var SHADOW_RADII = [0.86, 1.2];
-  var SHADOW_OPACITY = 0.5;
-  var SHADOW_HEIGHT = 0.02;
+  var SHADOW = {
+    height: 0.02,
+    rings: [
+      { radius: 0.86, opacity: 0.5 },
+      { radius: 1.2, opacity: 0 }
+    ]
+  };
+  var GLOW_COLOR = [0.97, 0.89, 0.46];
+  var GLOW = [
+    {
+      height: 0.05,
+      rings: [
+        { radius: 0.86, opacity: 0.85 },
+        { radius: 1.1, opacity: 0.5 },
+        { radius: 1.5, opacity: 0 }
+      ]
+    },
+    {
+      height: 0.43,
+      rings: [
+        { radius: 0.3, opacity: 0.05 },
+        { radius: 0.86, opacity: 0.28 }
+      ]
+    }
+  ];
   var TilePrefabs = class extends PrefabsBase {
     shadowMesh;
+    glowMesh;
     PrefabBinName() {
       return "Tiles.bin";
     }
     async start() {
       if (!this.shadowMaterial) {
         throw new Error("tile-prefabs: missing shadowMaterial");
+      }
+      if (!this.glowMaterial) {
+        throw new Error("tile-prefabs: missing glowMaterial");
       }
       const flow = serviceLocator.get(GameFlowService);
       flow.tileStatus.value = "loading";
@@ -35321,31 +35426,48 @@
     }
     spawnShadow(parent) {
       const object = this.engine.scene.addObject(parent);
-      this.shadowMesh ??= this.createShadowMesh();
+      this.shadowMesh ??= this.createHexMesh([SHADOW], [0, 0, 0]);
       object.addComponent(MeshComponent, { mesh: this.shadowMesh, material: this.shadowMaterial });
-      object.setPositionLocal([0, SHADOW_HEIGHT, 0]);
       return object;
+    }
+    /** Lights up a tile. The glow moves, shrinks and disappears with it; `setGlow` controls the strength. */
+    spawnGlow(parent) {
+      const object = this.engine.scene.addObject(parent);
+      this.glowMesh ??= this.createHexMesh(GLOW, GLOW_COLOR);
+      object.addComponent(MeshComponent, { mesh: this.glowMesh, material: this.glowMaterial });
+      return object;
+    }
+    /** Sets the strength of every glow, from 0 to 1. */
+    setGlow(strength) {
+      this.glowMaterial.color = [1, 1, 1, strength];
     }
     rotateTile(object, direction2) {
       object.setRotationLocal(quat_exports.fromEuler(quat_exports.create(), 0, EWUtils.rotationToDegrees(direction2), 0));
     }
-    /** A hexagon fan with a soft rim, so one shared mesh gives blurred shadows without a texture. */
-    createShadowMesh() {
-      const positions = [0, 0, 0];
-      const colors = [0, 0, 0, SHADOW_OPACITY];
+    /** Nested hexagons with vertex colors, so one shared mesh gives soft edges without a texture. */
+    createHexMesh(layers, color) {
+      const positions = [];
+      const colors = [];
       const indices = [];
-      SHADOW_RADII.forEach((radius, ring) => {
-        for (let corner = 0; corner < 6; corner++) {
-          const angle3 = (corner + 0.5) * Math.PI / 3;
-          positions.push(Math.cos(angle3) * radius, 0, Math.sin(angle3) * radius);
-          colors.push(0, 0, 0, ring ? 0 : SHADOW_OPACITY);
-        }
-      });
-      for (let corner = 0; corner < 6; corner++) {
-        const inner = 1 + corner;
-        const nextInner = 1 + (corner + 1) % 6;
-        indices.push(0, nextInner, inner);
-        indices.push(inner, nextInner, inner + 6, nextInner, nextInner + 6, inner + 6);
+      for (const { height, rings } of layers) {
+        const center = positions.length / 3;
+        positions.push(0, height, 0);
+        colors.push(...color, rings[0].opacity);
+        rings.forEach(({ radius, opacity }, ring) => {
+          const first = positions.length / 3;
+          for (let corner = 0; corner < 6; corner++) {
+            const angle3 = (corner + 0.5) * Math.PI / 3;
+            positions.push(Math.cos(angle3) * radius, height, Math.sin(angle3) * radius);
+            colors.push(...color, opacity);
+            const outer = first + corner;
+            const nextOuter = first + (corner + 1) % 6;
+            if (ring === 0) {
+              indices.push(center, nextOuter, outer);
+            } else {
+              indices.push(outer - 6, nextOuter - 6, outer, nextOuter - 6, nextOuter, outer);
+            }
+          }
+        });
       }
       const mesh = this.engine.meshes.create({
         vertexCount: positions.length / 3,
@@ -35363,12 +35485,16 @@
   __decorateClass([
     property.material({ required: true })
   ], TilePrefabs.prototype, "shadowMaterial", 2);
+  __decorateClass([
+    property.material({ required: true })
+  ], TilePrefabs.prototype, "glowMaterial", 2);
 
   // js/components/hex-grid.ts
   var SETTLE_HEIGHT = 0.25;
   var SETTLE_SECONDS = 0.15;
   var REMOVAL_START_SECONDS = 0.2;
   var REMOVAL_MARGIN_SECONDS = 0.05;
+  var GLOW_SECONDS = 0.1;
   var SHRINK_SECONDS = 0.08;
   var HexGrid = class extends Component3 {
     /** A placed tile touches the felt. */
@@ -35380,6 +35506,7 @@
     cellObjects = [];
     settling = [];
     outgoing = [];
+    glowElapsed = 0;
     get gamePlayService() {
       return serviceLocator.get(GamePlayService);
     }
@@ -35424,6 +35551,10 @@
       this.updateOutgoing(dt);
     }
     updateOutgoing(dt) {
+      if (this.outgoing.length && this.glowElapsed < GLOW_SECONDS) {
+        this.glowElapsed += dt;
+        this.tilePrefabs.setGlow(Math.min(1, this.glowElapsed / GLOW_SECONDS));
+      }
       for (const tile of this.outgoing) {
         tile.remaining -= dt;
         if (tile.object.isDestroyed) {
@@ -35480,9 +35611,14 @@
       const lockSeconds = serviceLocator.get(TilePlayService).getLockMs(result.matched.length) / 1e3;
       const stagger = lockSeconds - REMOVAL_MARGIN_SECONDS - REMOVAL_START_SECONDS;
       const last = Math.max(1, result.removed.length - 1);
+      if (result.removed.length) {
+        this.glowElapsed = this.steady ? GLOW_SECONDS : 0;
+        this.tilePrefabs.setGlow(this.steady ? 1 : 0);
+      }
       result.removed.forEach((cell, index) => {
         const object = this.hexTiles.get(cell);
         if (object) {
+          this.tilePrefabs.spawnGlow(object);
           const remaining = REMOVAL_START_SECONDS + stagger * (index / last);
           this.outgoing.push({ object, cell, scaling: object.getScalingLocal(), remaining, leaving: false });
         }
@@ -35511,15 +35647,13 @@
 
   // js/components/board-effects.ts
   var FELT_HEIGHT = 0.08;
-  var DUST_HEIGHT = 0.28;
   var TILE_TOP = 0.42;
-  var TILE_SIDE = 0.88;
-  var TILE_SIDES = 6;
   var CLEAR_PIECES = 24;
   var CLEAR_MARGIN = 1.4;
   var BoardEffects = class extends Component3 {
     grid;
     pool;
+    dust;
     leaving = /* @__PURE__ */ new Map();
     /** Last tile to go on a cleared board. */
     lastCell;
@@ -35558,8 +35692,9 @@
     onDestroy() {
       this.pool?.destroy();
     }
-    update() {
+    update(dt) {
       this.pool?.update();
+      this.dust?.update(dt);
     }
     async load() {
       const response = await fetch(PARTICLE_SHEET.url);
@@ -35569,10 +35704,12 @@
       const sheet = await createImageBitmap(await response.blob());
       if (!this.isDestroyed) {
         const pool = new ParticlePool(this.object, this.material, sheet);
-        for (const definition of [...Object.values(ELEMENT_BURSTS), PLACEMENT_DUST, GROUP_GLINTS, ...BOARD_CLEAR]) {
+        for (const definition of [...Object.values(ELEMENT_BURSTS), GROUP_GLINTS, ...BOARD_CLEAR]) {
           pool.add(definition);
         }
         this.pool = pool;
+        const texture = createSpriteTexture(this.engine, sheet, DUST_SPRITE);
+        this.dust = new DustRings(this.object, this.material, texture);
       }
       sheet.close();
     }
@@ -35593,14 +35730,8 @@
     };
     onTileLanded = (cell) => {
       const center = this.gameplay.getCell(cell)?.to2D();
-      if (!center || !this.enabled) {
-        return;
-      }
-      for (let side = 0; side < TILE_SIDES; side++) {
-        const angle3 = side * Math.PI * 2 / TILE_SIDES;
-        const x2 = center.x + Math.cos(angle3) * TILE_SIDE;
-        const z = center.y + Math.sin(angle3) * TILE_SIDE;
-        this.pool?.fire(PLACEMENT_DUST, [x2, DUST_HEIGHT, z], -angle3);
+      if (center && this.enabled) {
+        this.dust?.fire([center.x, FELT_HEIGHT, center.y]);
       }
     };
     onTileLeaving = (cell) => {
@@ -41077,7 +41208,6 @@
   _registerEditor(tile_prefabs_exports);
   _registerEditor(tile_preview_next_exports);
   _registerEditor(tile_preview_exports);
-  _registerEditor(ParticleEffects_exports);
   _registerEditor(tiles_exports);
   _registerEditor(GameServicesProvider_exports);
   _registerEditor(layoutThumbnail_exports);

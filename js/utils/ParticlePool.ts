@@ -1,5 +1,5 @@
-import {Material, Object3D, Texture} from '@wonderlandengine/api';
-import {MAX_PARTICLES, ParticleDefinition} from '../config/ParticleDefinitions.ts';
+import {Material, Object3D, Texture, WonderlandEngine} from '@wonderlandengine/api';
+import {MAX_PARTICLES, ParticleDefinition, ParticleSprite} from '../config/ParticleDefinitions.ts';
 import {PARTICLE_EFFECTS, PARTICLE_SHEET, PARTICLE_SPRITES} from '../config/ParticleEffects.ts';
 import {P13kParticles, P13kWonderlandHandle} from '../vendor/p13k-fx-wonderland.js';
 
@@ -8,6 +8,22 @@ interface PooledEffect {
     readonly handle: P13kWonderlandHandle;
     /** Pieces added by one start. */
     readonly burst: number;
+}
+
+/** Cuts one sprite out of the sheet. */
+export function createSpriteTexture(engine: WonderlandEngine, sheet: ImageBitmap, sprite: ParticleSprite): Texture {
+    const {columns, cellSize} = PARTICLE_SHEET;
+    const index = PARTICLE_SPRITES.indexOf(sprite);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = cellSize;
+    const context = canvas.getContext('2d');
+    if (!context) {
+        throw new Error(`particles: cannot draw ${sprite}`);
+    }
+    const x = (index % columns) * cellSize;
+    const y = Math.floor(index / columns) * cellSize;
+    context.drawImage(sheet, x, y, cellSize, cellSize, 0, 0, cellSize, cellSize);
+    return engine.textures.create(canvas);
 }
 
 /**
@@ -34,7 +50,10 @@ export class ParticlePool {
             {
                 alphaMaterial: this.material,
                 ...(sprites.length
-                    ? {createTexture: (_: string, index: number) => this.createTexture(sprites[index])}
+                    ? {
+                          createTexture: (_: string, index: number) =>
+                              createSpriteTexture(this.parent.engine, this.sheet, sprites[index]),
+                      }
                     : {}),
             },
             false
@@ -83,20 +102,5 @@ export class ParticlePool {
             count += component.active ? handle.aliveCount : 0;
         }
         return count;
-    }
-
-    private createTexture(sprite: (typeof PARTICLE_SPRITES)[number]): Texture {
-        const {columns, cellSize} = PARTICLE_SHEET;
-        const index = PARTICLE_SPRITES.indexOf(sprite);
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = cellSize;
-        const context = canvas.getContext('2d');
-        if (!context) {
-            throw new Error(`particles: cannot draw ${sprite}`);
-        }
-        const x = (index % columns) * cellSize;
-        const y = Math.floor(index / columns) * cellSize;
-        context.drawImage(this.sheet, x, y, cellSize, cellSize, 0, 0, cellSize, cellSize);
-        return this.parent.engine.textures.create(canvas);
     }
 }

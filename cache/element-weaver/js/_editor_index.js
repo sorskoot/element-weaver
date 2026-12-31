@@ -34,8 +34,6 @@ import * as _C__dev_element_weaver_js_components_tile_preview_next_ts from 'C:/d
 _registerEditor(_C__dev_element_weaver_js_components_tile_preview_next_ts);
 import * as _C__dev_element_weaver_js_components_tile_preview_ts from 'C:/dev/element-weaver/js/components/tile-preview.ts';
 _registerEditor(_C__dev_element_weaver_js_components_tile_preview_ts);
-import * as _C__dev_element_weaver_js_config_ParticleEffects_ts from 'C:/dev/element-weaver/js/config/ParticleEffects.ts';
-_registerEditor(_C__dev_element_weaver_js_config_ParticleEffects_ts);
 import * as _C__dev_element_weaver_js_tiles_js from 'C:/dev/element-weaver/js/tiles.js';
 _registerEditor(_C__dev_element_weaver_js_tiles_js);
 import * as _C__dev_element_weaver_js_ui_GameServicesProvider_tsx from 'C:/dev/element-weaver/js/ui/GameServicesProvider.tsx';

@@ -17,6 +17,8 @@ const SETTLE_SECONDS = 0.15;
 const REMOVAL_START_SECONDS = 0.2;
 /** The last matched tile goes this long before the next placement, a few frames to spare. */
 const REMOVAL_MARGIN_SECONDS = 0.05;
+/** All matched tiles light up together in this time, before the first one starts to shrink. */
+const GLOW_SECONDS = 0.1;
 /** A matched tile shrinks away during this last part of its time, while its element burst starts. */
 const SHRINK_SECONDS = 0.08;
 
@@ -46,6 +48,7 @@ export class HexGrid extends Component {
 
     private settling: {object: Object3D; cell: CellKey; x: number; z: number; elapsed: number}[] = [];
     private outgoing: OutgoingTile[] = [];
+    private glowElapsed = 0;
 
     private get gamePlayService(): GamePlayService {
         return serviceLocator.get(GamePlayService);
@@ -99,6 +102,10 @@ export class HexGrid extends Component {
     }
 
     private updateOutgoing(dt: number): void {
+        if (this.outgoing.length && this.glowElapsed < GLOW_SECONDS) {
+            this.glowElapsed += dt;
+            this.tilePrefabs.setGlow(Math.min(1, this.glowElapsed / GLOW_SECONDS));
+        }
         for (const tile of this.outgoing) {
             tile.remaining -= dt;
             if (tile.object.isDestroyed) {
@@ -162,10 +169,15 @@ export class HexGrid extends Component {
         const lockSeconds = serviceLocator.get(TilePlayService).getLockMs(result.matched.length) / 1000;
         const stagger = lockSeconds - REMOVAL_MARGIN_SECONDS - REMOVAL_START_SECONDS;
         const last = Math.max(1, result.removed.length - 1);
+        if (result.removed.length) {
+            this.glowElapsed = this.steady ? GLOW_SECONDS : 0;
+            this.tilePrefabs.setGlow(this.steady ? 1 : 0);
+        }
         // Retain the handle until reuse or reset so a fast placement can cancel the outgoing mesh.
         result.removed.forEach((cell, index) => {
             const object = this.hexTiles.get(cell);
             if (object) {
+                this.tilePrefabs.spawnGlow(object);
                 const remaining = REMOVAL_START_SECONDS + stagger * (index / last);
                 this.outgoing.push({object, cell, scaling: object.getScalingLocal(), remaining, leaving: false});
             }

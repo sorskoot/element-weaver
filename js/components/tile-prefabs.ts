@@ -17,11 +17,49 @@ import {EWUtils} from '../utils/EWUtils.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {TileData} from './tile-data.ts';
 
-/** Contact shadow under a tile: solid up to the first radius, then fading out at the second. */
-const SHADOW_RADII = [0.86, 1.2];
-const SHADOW_OPACITY = 0.5;
-/** Just above the felt; the table is unlit, so tiles bring their own shadow. */
-const SHADOW_HEIGHT = 0.02;
+/** One hexagonal outline in a mesh made of nested hexagons. Color and opacity blend from ring to ring. */
+interface Ring {
+    readonly radius: number;
+    readonly opacity: number;
+}
+
+/** Nested rings at one height. The area inside the first ring is filled evenly. */
+interface HexLayer {
+    readonly height: number;
+    readonly rings: readonly Ring[];
+}
+
+type Rgb = readonly [number, number, number];
+
+/** Contact shadow just above the felt; the table is unlit, so tiles bring their own shadow. */
+const SHADOW: HexLayer = {
+    height: 0.02,
+    rings: [
+        {radius: 0.86, opacity: 0.5},
+        {radius: 1.2, opacity: 0},
+    ],
+};
+
+/** Sunlight `#F7E476`. */
+const GLOW_COLOR: Rgb = [0.97, 0.89, 0.46];
+/** Light on a matched tile: a pool on the felt around it, and a wash on top that keeps the symbol clear. */
+const GLOW: readonly HexLayer[] = [
+    {
+        height: 0.05,
+        rings: [
+            {radius: 0.86, opacity: 0.85},
+            {radius: 1.1, opacity: 0.5},
+            {radius: 1.5, opacity: 0},
+        ],
+    },
+    {
+        height: 0.43,
+        rings: [
+            {radius: 0.3, opacity: 0.05},
+            {radius: 0.86, opacity: 0.28},
+        ],
+    },
+];
 
 export class TilePrefabs extends PrefabsBase {
     public static TypeName = 'tile-prefabs';
@@ -31,7 +69,15 @@ export class TilePrefabs extends PrefabsBase {
     @property.material({required: true})
     declare public shadowMaterial: Material;
 
+    /**
+     * Like `shadowMaterial`, but without depth writing: overlapping glows would clip each other. All glowing tiles share
+     * it, so they light up as one and draw together.
+     */
+    @property.material({required: true})
+    declare public glowMaterial: Material;
+
     private shadowMesh?: Mesh;
+    private glowMesh?: Mesh;
 
     public PrefabBinName(): string {
         return 'Tiles.bin';
@@ -40,6 +86,9 @@ export class TilePrefabs extends PrefabsBase {
     public override async start(): Promise<void> {
         if (!this.shadowMaterial) {
             throw new Error('tile-prefabs: missing shadowMaterial');
+        }
+        if (!this.glowMaterial) {
+            throw new Error('tile-prefabs: missing glowMaterial');
         }
         const flow = serviceLocator.get(GameFlowService);
         flow.tileStatus.value = 'loading';
@@ -106,34 +155,53 @@ export class TilePrefabs extends PrefabsBase {
 
     public spawnShadow(parent: Object3D): Object3D {
         const object = this.engine.scene.addObject(parent);
-        this.shadowMesh ??= this.createShadowMesh();
+        this.shadowMesh ??= this.createHexMesh([SHADOW], [0, 0, 0]);
         object.addComponent(MeshComponent, {mesh: this.shadowMesh, material: this.shadowMaterial});
-        object.setPositionLocal([0, SHADOW_HEIGHT, 0]);
         return object;
+    }
+
+    /** Lights up a tile. The glow moves, shrinks and disappears with it; `setGlow` controls the strength. */
+    public spawnGlow(parent: Object3D): Object3D {
+        const object = this.engine.scene.addObject(parent);
+        this.glowMesh ??= this.createHexMesh(GLOW, GLOW_COLOR);
+        object.addComponent(MeshComponent, {mesh: this.glowMesh, material: this.glowMaterial});
+        return object;
+    }
+
+    /** Sets the strength of every glow, from 0 to 1. */
+    public setGlow(strength: number): void {
+        (this.glowMaterial as Material & {color: ArrayLike<number>}).color = [1, 1, 1, strength];
     }
 
     public rotateTile(object: Object3D, direction: number): void {
         object.setRotationLocal(quat.fromEuler(quat.create(), 0, EWUtils.rotationToDegrees(direction), 0));
     }
 
-    /** A hexagon fan with a soft rim, so one shared mesh gives blurred shadows without a texture. */
-    private createShadowMesh(): Mesh {
-        const positions = [0, 0, 0];
-        const colors = [0, 0, 0, SHADOW_OPACITY];
+    /** Nested hexagons with vertex colors, so one shared mesh gives soft edges without a texture. */
+    private createHexMesh(layers: readonly HexLayer[], color: Rgb): Mesh {
+        const positions: number[] = [];
+        const colors: number[] = [];
         const indices: number[] = [];
-        SHADOW_RADII.forEach((radius, ring) => {
-            for (let corner = 0; corner < 6; corner++) {
-                const angle = ((corner + 0.5) * Math.PI) / 3;
-                positions.push(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-                colors.push(0, 0, 0, ring ? 0 : SHADOW_OPACITY);
-            }
-        });
-        for (let corner = 0; corner < 6; corner++) {
-            const inner = 1 + corner;
-            const nextInner = 1 + ((corner + 1) % 6);
-            // Counterclockwise seen from above.
-            indices.push(0, nextInner, inner);
-            indices.push(inner, nextInner, inner + 6, nextInner, nextInner + 6, inner + 6);
+        for (const {height, rings} of layers) {
+            const center = positions.length / 3;
+            positions.push(0, height, 0);
+            colors.push(...color, rings[0].opacity);
+            rings.forEach(({radius, opacity}, ring) => {
+                const first = positions.length / 3;
+                for (let corner = 0; corner < 6; corner++) {
+                    const angle = ((corner + 0.5) * Math.PI) / 3;
+                    positions.push(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+                    colors.push(...color, opacity);
+                    const outer = first + corner;
+                    const nextOuter = first + ((corner + 1) % 6);
+                    // Counterclockwise seen from above.
+                    if (ring === 0) {
+                        indices.push(center, nextOuter, outer);
+                    } else {
+                        indices.push(outer - 6, nextOuter - 6, outer, nextOuter - 6, nextOuter, outer);
+                    }
+                }
+            });
         }
         const mesh = this.engine.meshes.create({
             vertexCount: positions.length / 3,

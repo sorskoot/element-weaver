@@ -44,6 +44,8 @@ Element Weaver:
         ✔ Create particle effects for when tiles are placed. @done(26-12-30 19:45)
         ✔ Create unique tile particles for each tile type for when removed. @done(26-12-30 19:45)
         ☐ Measure the particles during a large clear on a Quest 3.
+        ☐ Redesign the placement highlights so they fit the garden style.
+            ~ The meaning is clear (gold rim: fits, broken rim and cross: does not fit), but they don't look very good. Keep the meaning.
         ☐ Rethink tile types. Not all types are as strong as others.
         ✔ Places that are blocked from placing tiles will have a gray tile with a rock @done(26-12-22 01:35)
         ✓ When rotating the tiles they don't just rotate it's position, but the 2 tiles rotate together @done(26-08-05 08:51)

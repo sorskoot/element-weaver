@@ -28,7 +28,8 @@ export const ELEMENT_BURSTS: Readonly<Record<TileKind, ParticleDefinition>> = {
     'pumpkin': {effect: 'crumbs', sprites: ['crumb-pumpkin', 'seed-pumpkin']},
 };
 
-export const PLACEMENT_DUST: ParticleDefinition = {effect: 'dust', sprites: []};
+/** Drawn by `DustRings`, not as particles. */
+export const DUST_SPRITE: ParticleSprite = 'dust';
 export const GROUP_GLINTS: ParticleDefinition = {effect: 'glints', sprites: ['glint']};
 /** Fired in turn around a cleared board. */
 export const BOARD_CLEAR: readonly ParticleDefinition[] = [

@@ -1618,7 +1618,8 @@
                 {
                     "type": "tile-prefabs",
                     "tile-prefabs": {
-                        "shadowMaterial": "221"
+                        "shadowMaterial": "221",
+                        "glowMaterial": "273"
                     }
                 }
             ]
@@ -2753,6 +2754,10 @@
             "name": "P13K Alpha",
             "pipeline": "270"
         },
+        "273": {
+            "name": "Tile Glow",
+            "pipeline": "272"
+        },
         "222": {
             "link": {
                 "name": "DefaultFontMaterial",
@@ -3367,6 +3372,20 @@
             "blendSrcAlpha": "one",
             "blendDestRgb": "one minus source alpha",
             "blendDestAlpha": "one minus source alpha"
+        },
+        "272": {
+            "link": {
+                "name": "Flat Opaque",
+                "file": "default"
+            },
+            "features": {
+                "VERTEX_COLORS": true
+            },
+            "name": "Flat Glow",
+            "blending": true,
+            "depthWrite": false,
+            "castShadows": false,
+            "depthFunction": "less or equal"
         }
     },
     "files": {

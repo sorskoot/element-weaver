@@ -132,4 +132,9 @@ export const SPRITES = {
         line('M64 24 C78 44 84 68 78 88 C72 98 56 98 50 88 C44 68 50 44 64 24', '#a8946a', 2.4, 0.6)),
     'glint': `<defs>${radial('glint', [[0, '#fffbe6', 1], [0.18, '#ffeeb0', 0.85], [0.5, '#f6cd6a', 0.25], [1, '#eab54a', 0]], '')}</defs>
         <circle cx="64" cy="64" r="60" fill="url(#glint)"/><path d="M64 14 Q67 61 114 64 Q67 67 64 114 Q61 67 14 64 Q61 61 64 14 Z" fill="#fff6d0" opacity="0.8"/>`,
+    // Felt dust: a soft disc with uneven smoke. It must fade out before the edge of the cell.
+    'dust': `<defs>${radial('dust', [[0, '#e8e4d1', 0.95], [0.4, '#e3dfca', 0.75], [0.75, '#dcd8c1', 0.25], [1, '#d6d3ba', 0]], '')}
+        <filter id="smoke" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="4"/>
+        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0.35" result="n"/><feComposite in="SourceGraphic" in2="n" operator="in"/></filter></defs>
+        <circle cx="64" cy="64" r="62" fill="url(#dust)" filter="url(#smoke)"/>`,
 };

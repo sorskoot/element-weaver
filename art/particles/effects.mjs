@@ -20,9 +20,6 @@ const PETAL = texture('Petal', {
     formula: 'Math.max(0,Math.min(1,(.45-Math.abs(x)*(.7+.6*y*y)-y*y*.5)*14))',
 });
 const DOT = texture('Dot', {a: 0.8, b: 0.4});
-/** A soft disc with a little uneven smoke taken out. */
-const DUST = texture('Dust', {a: 0, b: 0.14, c: 0});
-DUST.layers.push({type: 4, a: 0.15, b: 0.35, c: 0.8, d: 0.2, blend: 2, opacity: 0.35});
 
 const emitter = (name, burst, num, changes) => ({
     name, tex: 0, enabled: true, num, rate: 1, life: 0.39, lifeRand: 0.12,
@@ -62,16 +59,6 @@ export const EFFECTS = {
         emitters: [
             emitter('Puff', 2, 24, {speed: 2.2, drag: 5, gravity: 1, turb: 2, spin: 60, s0: 0.5, s1: 0.75}),
             emitter('Heavy bits', 2, 24, {tex: 1, spread: 42, speed: 2.6, gravity: -10, spin: 260, s0: 0.56, s1: 0.5}),
-        ],
-    },
-    /** One puff of felt dust, fired once per side of a tile. Leaves along +X. */
-    dust: {
-        textures: [DUST],
-        emitters: [
-            emitter('Dust', 1, 24, {
-                life: 0.32, lifeRand: 0.1, shape: 0, dx: 1, dy: 0.15, spread: 14, speed: 2.2, drag: 4, spin: 60, s0: 0.9, s1: 1.9,
-                colA: '#EDE9D8', colB: '#E3DFCA', colC: '#D6D3BA', alpha: [0, 0.9, 0.35, 0.7, 1, 0],
-            }),
         ],
     },
     /** A few gold glints shared by the groups of one move. */

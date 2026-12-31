@@ -335,7 +335,7 @@ Bigger moments get more pieces and a longer finish, not brighter flashes. This i
 | Invalid cue | Invalid hover | Broken rim and cross | Same | In game |
 | Placement drop | Domino placed | Both halves settle onto the felt in 0.15 s | No drop | In game |
 | Placement puff | Tiles touch the felt | A soft ring of pale felt dust around each half, about 0.35 s | None | In game |
-| Match glow | Match found | All qualifying groups light up together in Sunlight, before the first tile goes | Same, steady | Must |
+| Match glow | Match found | All qualifying groups light up together in soft Sunlight within 0.1 s, before the first tile goes. Light falls on the felt around them and faintly on the tiles, which keep their own color | Same, steady | In game |
 | Tile removal | Each matched tile goes | Tile shrinks away in 0.08 s while its element burst starts | Disappears at once, no burst | In game |
 | Element burst | Each matched tile goes | A few pieces of that element; see the table below | None | In game |
 | Smooth turn | Domino rotated | The moving half swings one sixth-turn in 0.10 to 0.15 s; the landing cue updates at once | Instant turn | Should |
@@ -394,7 +394,7 @@ These stay beyond the table and never cross the grid or the view of it. Reduced 
   particles, one shared sprite sheet and unlit materials, and keep overlapping transparency small. Start with at most
   8 pieces per tile and 100 in total, then adjust after measuring a large clear on the headset.
 
-**Next step:** measure a large clear on a Quest 3, then add the match glow.
+**Next step:** measure a large clear on a Quest 3.
 
 ### How the particles are built
 
@@ -404,7 +404,9 @@ Sorskoot Studio running, `node art/particles/build_particles.mjs` compiles them 
 and its sprites, and holds the limit of 100 particles. A tile gets 4 pieces, or 8 in a group of 5 or more.
 
 The `board-effects` component on the `Grid` object fires them. Each type reuses one effect, drawn in one or two draw calls;
-idle effects are switched off. `js/vendor/p13k-fx-wonderland.js` is the runtime from Studio: replace it, do not edit it.
+idle effects are switched off. The placement dust is not made of particles: `js/utils/DustRings.ts` draws it as flat puffs
+on the felt, because pieces that face the camera show a straight cut where they lean into a neighboring tile. `js/vendor/p13k-fx-wonderland.js`
+is the runtime from Studio: replace it, do not edit it.
 It needs the `P13K Alpha` pipeline and material in `ElementWeaver.wlp`.
 
 ## Art review checklist

@@ -1,24 +1,21 @@
 import {Component, Material, WonderlandEngine} from '@wonderlandengine/api';
 import {property} from '@wonderlandengine/api/decorators.js';
-import {BOARD_CLEAR, ELEMENT_BURSTS, GROUP_GLINTS, PLACEMENT_DUST} from '../config/ParticleDefinitions.ts';
+import {BOARD_CLEAR, DUST_SPRITE, ELEMENT_BURSTS, GROUP_GLINTS} from '../config/ParticleDefinitions.ts';
 import {PARTICLE_SHEET} from '../config/ParticleEffects.ts';
 import {standardRules} from '../config/StandardGameRules.ts';
 import {GamePlayService} from '../services/GamePlayService.ts';
 import {SettingsService} from '../services/SettingsService.ts';
 import {PlacementResult} from '../types/DominoPiece.ts';
 import {CellKey, TileKind} from '../types/HexTile.ts';
-import {ParticlePool} from '../utils/ParticlePool.ts';
+import {DustRings} from '../utils/DustRings.ts';
+import {createSpriteTexture, ParticlePool} from '../utils/ParticlePool.ts';
 import {serviceLocator} from '../utils/ServiceLocator.ts';
 import {P13kParticles} from '../vendor/p13k-fx-wonderland.js';
 import {HexGrid} from './hex-grid.ts';
 
-/** Heights in tile units: just above the felt, dust that does not cut into it, and the top face of a tile. */
+/** Heights in tile units: just above the felt, and the top face of a tile. */
 const FELT_HEIGHT = 0.08;
-const DUST_HEIGHT = 0.28;
 const TILE_TOP = 0.42;
-/** Distance from the center of a cell to the middle of its sides, where dust appears. */
-const TILE_SIDE = 0.88;
-const TILE_SIDES = 6;
 const CLEAR_PIECES = 24;
 /** How far beyond the outer cells the pieces for a cleared board appear. */
 const CLEAR_MARGIN = 1.4;
@@ -40,6 +37,7 @@ export class BoardEffects extends Component {
 
     private grid?: HexGrid | null;
     private pool?: ParticlePool;
+    private dust?: DustRings;
     private readonly leaving = new Map<CellKey, LeavingTile>();
     /** Last tile to go on a cleared board. */
     private lastCell?: CellKey;
@@ -87,8 +85,9 @@ export class BoardEffects extends Component {
         this.pool?.destroy();
     }
 
-    public update(): void {
+    public update(dt: number): void {
         this.pool?.update();
+        this.dust?.update(dt);
     }
 
     private async load(): Promise<void> {
@@ -99,10 +98,12 @@ export class BoardEffects extends Component {
         const sheet = await createImageBitmap(await response.blob());
         if (!this.isDestroyed) {
             const pool = new ParticlePool(this.object, this.material, sheet);
-            for (const definition of [...Object.values(ELEMENT_BURSTS), PLACEMENT_DUST, GROUP_GLINTS, ...BOARD_CLEAR]) {
+            for (const definition of [...Object.values(ELEMENT_BURSTS), GROUP_GLINTS, ...BOARD_CLEAR]) {
                 pool.add(definition);
             }
             this.pool = pool;
+            const texture = createSpriteTexture(this.engine, sheet, DUST_SPRITE);
+            this.dust = new DustRings(this.object, this.material, texture);
         }
         sheet.close();
     }
@@ -126,14 +127,8 @@ export class BoardEffects extends Component {
 
     private onTileLanded = (cell: CellKey): void => {
         const center = this.gameplay.getCell(cell)?.to2D();
-        if (!center || !this.enabled) {
-            return;
-        }
-        for (let side = 0; side < TILE_SIDES; side++) {
-            const angle = (side * Math.PI * 2) / TILE_SIDES;
-            const x = center.x + Math.cos(angle) * TILE_SIDE;
-            const z = center.y + Math.sin(angle) * TILE_SIDE;
-            this.pool?.fire(PLACEMENT_DUST, [x, DUST_HEIGHT, z], -angle);
+        if (center && this.enabled) {
+            this.dust?.fire([center.x, FELT_HEIGHT, center.y]);
         }
     };
 

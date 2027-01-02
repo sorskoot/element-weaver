@@ -1,13 +1,14 @@
 # Element Weaver: gameplay and technical review
 
-**22 December 2026 | reviewed at `b57f54b`, status updated at `36d2229` | Standard rules, scoring version 1**
+**22 December 2026 | reviewed at `b57f54b`, status updated at `f310a15` | Standard rules, scoring version 1**
 
 **The core game is playable and saved progress is now protected. Finish the presentation and headset checks next.**
 The blockers from the 21 December review are resolved:
 players can place and score dominoes, finish a run and replay it. All five layouts, the editor, Daily Challenge,
 local records, pause, the garden and its soundscape are now implemented. This review also found that a failed storage
 read could replace existing scores or layouts. That has since been fixed, along with two other findings; each is
-marked below. See [Path to release](#path-to-release) for what separates the current game from a public 1.0.
+marked below. See [Path to release](#path-to-release) for what separates the current game from a public 1.0, and the
+[release plan](release-plan.md) for itch.io, heyVR and VIVERSE.
 
 **VR playtest:** on 22 December the player reported that the game was good to play and looked good in VR.
 Keep the current table, garden and interaction style as the baseline. This is positive evidence for the overall
@@ -229,8 +230,8 @@ except where a row names a finding above.
   group and best multiplier once runs record them. Let players look at the final board to see why no move was left.
 - **Placing and matching:** refine the existing drop, sounds and removal. Turn the preview smoothly in 100 to 150 ms,
   give larger groups a richer sound and make a board clear or new personal best feel special.
-- **Element effects:** start with three or four small reusable effects, such as leaves, droplets, petals and spores,
-  recolored per element. Fifteen separate systems are not needed. Stay within the measured frame budget.
+- **Element effects:** done. Every element bursts into its own pieces, matched tiles light up together and a cleared
+  board gets its own effect. They share one pool of at most 100 particles. Measure a large clear on a headset.
 - **Garden:** refine the bush leaves, which the player does not like in their current form. Then consider a distant
   butterfly, drifting pollen or a visiting bird. Nothing should cross the board, and reduced motion should stop it.
 
@@ -324,6 +325,7 @@ Specific headset checks remain open where the general playtest did not establish
     - [ ] Compare human runs across layouts before changing difficulty labels, rules or scoring.
     - [x] Reconcile the GDD's implementation order and the root backlog with the completed HUD and game over.
 - [ ] **7. Finish the presentation**
+    - [x] Tilt the menu cards toward the player and keep the score flat on the table.
     - [ ] Replace the placeholder title and restyle the menus from the UI design guide.
     - [ ] Replace the Quest 1 era VR controllers before release.
         - [ ] Hide the current models as a stopgap and check that pointing still feels clear.
@@ -331,14 +333,15 @@ Specific headset checks remain open where the general playtest did not establish
         - [ ] Model it for both hands and check the pointer origin, seated and standing.
     - [ ] Record run statistics, show them on the results card and allow a look at the final board.
     - [ ] Refine turning, placement, large-match, board-clear and personal-best feedback.
-    - [ ] Add a few reusable element effects and check them against the frame budget.
+    - [x] Add element effects, placement dust and a glow on matched tiles. Reduced motion skips the particles and dust.
     - [ ] Add subtle garden life that respects reduced motion.
 - [ ] **8. Improve the first game and comfort**
     - [ ] Add a short, skippable interactive tutorial.
     - [ ] Add volume levels, high contrast and larger symbols.
     - [ ] Add adjustable table height, recentering and a confirmed progress reset.
     - [ ] Playtest with people who have not seen the game before.
-- [ ] **9. Prepare the release**
+- [ ] **9. Prepare the release** (see the [release plan](release-plan.md))
+    - [ ] Remove WASD movement and make the VR button on the page easy to use from a headset.
     - [x] Offer only VR on the packaged page; leave AR until after 1.0.
     - [ ] Show loading progress and offer Retry after a failed load.
     - [ ] Set the page name, description, icon, sharing image and loading screen.

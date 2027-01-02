@@ -2,4 +2,5 @@
 - [GDD](GDD.md)
 - [Project Analysis](project-analysis.md)
 - [README](README.md)
+- [Release Plan](release-plan.md)
 - [Visual Design](visual-design.md)

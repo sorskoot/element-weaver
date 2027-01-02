@@ -36071,10 +36071,10 @@
   });
   var LIFTED = 0.6;
   var EXAMPLE = [
-    { kind: "leaf", cell: new HexagonTile(0, 2, -2), height: 0 },
-    { kind: "leaf", cell: new HexagonTile(1, 1, -2), height: 0 },
-    { kind: "leaf", cell: new HexagonTile(2, 0, -2), height: LIFTED },
-    { kind: "berry", cell: new HexagonTile(3, -1, -2), height: LIFTED }
+    { kind: "leaf", cell: new HexagonTile(-2, 1, 1), height: 0 },
+    { kind: "leaf", cell: new HexagonTile(-1, 0, 1), height: 0 },
+    { kind: "leaf", cell: new HexagonTile(0, -1, 1), height: LIFTED },
+    { kind: "berry", cell: new HexagonTile(1, -2, 1), height: LIFTED }
   ];
   var GuideExample = class extends Component3 {
     tiles = [];
@@ -36918,10 +36918,10 @@
     return useGameServices().settingsService;
   }
 
-  // js/ui/components/main-menu/layoutThumbnail.tsx
-  var layoutThumbnail_exports = {};
-  __export(layoutThumbnail_exports, {
-    LayoutThumbnail: () => LayoutThumbnail
+  // js/ui/components/guide/guide.tsx
+  var guide_exports = {};
+  __export(guide_exports, {
+    Guide: () => Guide
   });
 
   // node_modules/@wonderlandengine/react-ui/dist/helpers/props-helpers.js
@@ -40390,8 +40390,104 @@
     ElementSpirit: "#ad02aa"
   };
 
-  // js/ui/components/main-menu/layoutThumbnail.tsx
+  // js/ui/components/menuButton.tsx
   var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+  var MenuButton = (props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    Panel,
+    {
+      onClick: props.onClick,
+      height: props.height ?? 80,
+      width: props.width ?? 160,
+      rounding: 1,
+      backgroundColor: props.color ?? colorSwatch.MainButton,
+      justifyContent: Justify.Center,
+      alignItems: Align.Center,
+      children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { fontSize: 20, text: props.label })
+    }
+  );
+
+  // js/ui/components/guide/useGuideViewModel.ts
+  var import_react14 = __toESM(require_react(), 1);
+
+  // js/ui/hooks/useSignalValue.ts
+  var import_react13 = __toESM(require_react(), 1);
+  function useSignalValue(signal) {
+    const [value, setValue] = (0, import_react13.useState)(signal.value);
+    (0, import_react13.useEffect)(() => {
+      return signal.subscribe(setValue);
+    }, [signal]);
+    return value;
+  }
+
+  // js/ui/components/guide/useGuideViewModel.ts
+  var PLACE = {
+    mouse: "Place: click a space.",
+    touch: "Place: tap a space.",
+    controllers: "Place: point at a space and pull the trigger.",
+    hands: "Place: point at a space and pinch."
+  };
+  function getTurnText(mode, leftHanded) {
+    switch (mode) {
+      case "mouse":
+        return "Turn: scroll or press Space.";
+      case "touch":
+        return "Turn: tap the Next tray.";
+      case "controllers":
+        return `Turn: push the ${leftHanded ? "left" : "right"} stick sideways.`;
+      case "hands":
+        return "Turn: point at the Next tray and pinch.";
+    }
+  }
+  function useGuideViewModel() {
+    const flow = useGameFlowService();
+    const mode = useSignalValue(useInputModeService().inputMode);
+    const { leftHandedRotation } = useSignalValue(useSettingsService().settings);
+    const play = (0, import_react14.useCallback)(() => flow.startGame(), [flow]);
+    const menu = (0, import_react14.useCallback)(() => flow.returnToMenu(), [flow]);
+    return { place: PLACE[mode], turn: getTurnText(mode, leftHandedRotation), play, menu };
+  }
+
+  // js/ui/components/guide/guide.tsx
+  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var Guide = () => {
+    const vm = useGuideViewModel();
+    const lines = [
+      "Connect 3 or more matching tiles to clear them.",
+      "The raised leaf would complete a group of 3.",
+      vm.place,
+      vm.turn
+    ];
+    return (
+      // The card stands behind the example on the board.
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Column, { width: "100%", height: "100%", justifyContent: Justify.FlexEnd, alignItems: Align.Center, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+        Panel,
+        {
+          backgroundColor: colorSwatch.Card,
+          rounding: 24,
+          padding: 28,
+          gap: 12,
+          minWidth: 520,
+          justifyContent: Justify.Center,
+          alignItems: Align.Center,
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 30, color: colorSwatch.Text, text: "How to play" }),
+            lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: line }, line)),
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { gap: 16, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Play", onClick: vm.play }),
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
+            ] })
+          ]
+        }
+      ) })
+    );
+  };
+
+  // js/ui/components/main-menu/layoutThumbnail.tsx
+  var layoutThumbnail_exports = {};
+  __export(layoutThumbnail_exports, {
+    LayoutThumbnail: () => LayoutThumbnail
+  });
+  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   var CELL_SIZE = 26;
   var CELL_GAP = 4;
   var BLOCKED_SIZE = 12;
@@ -40400,9 +40496,9 @@
     for (const cell of layout2.cells) {
       rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { gap: CELL_GAP, children: cells.map((cell) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { gap: CELL_GAP, children: cells.map((cell) => {
       const size = cell.blocked ? BLOCKED_SIZE : CELL_SIZE;
-      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         Panel,
         {
           width: size,
@@ -40423,7 +40519,7 @@
   __export(leaderboard_exports, {
     Leaderboard: () => Leaderboard
   });
-  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
   var formatDate = (playedAt) => new Date(playedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   function getHeading({ isPersonalBest, historyKnown, leaderboard }) {
     if (!historyKnown) {
@@ -40431,8 +40527,8 @@
     }
     return isPersonalBest ? "New personal best!" : `Personal best: ${formatNumber(leaderboard[0].score)}`;
   }
-  var Leaderboard = ({ run }) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Column, { gap: 8, width: 360, alignItems: Align.Center, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+  var Leaderboard = ({ run }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Column, { gap: 8, width: 360, alignItems: Align.Center, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       Text,
       {
         fontSize: 20,
@@ -40443,12 +40539,12 @@
     run.leaderboard.map((record, index) => {
       const isThisRun = record === run.entry;
       const color = isThisRun ? colorSwatch.MainButtonHover : colorSwatch.Text;
-      return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 18, color, text: `${index + 1}.  ${formatNumber(record.score)}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 18, color, text: isThisRun ? "This game" : formatDate(record.playedAt) })
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 18, color, text: `${index + 1}.  ${formatNumber(record.score)}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 18, color, text: isThisRun ? "This game" : formatDate(record.playedAt) })
       ] }, `${record.playedAt}:${index}`);
     }),
-    !run.saved && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This score could not be saved on this device." })
+    !run.saved && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "This score could not be saved on this device." })
   ] });
 
   // js/ui/components/main-menu/mainMenu.tsx
@@ -40458,24 +40554,8 @@
     MainMenu: () => MainMenu
   });
 
-  // js/ui/components/menuButton.tsx
-  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
-  var MenuButton = (props) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-    Panel,
-    {
-      onClick: props.onClick,
-      height: props.height ?? 80,
-      width: props.width ?? 160,
-      rounding: 1,
-      backgroundColor: props.color ?? colorSwatch.MainButton,
-      justifyContent: Justify.Center,
-      alignItems: Align.Center,
-      children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { fontSize: 20, text: props.label })
-    }
-  );
-
   // js/ui/components/layout-editor/useLayoutEditorViewModel.ts
-  var import_react13 = __toESM(require_react(), 1);
+  var import_react15 = __toESM(require_react(), 1);
   function getHint({ hasStartingMove, isolated }) {
     if (!hasStartingMove) {
       return "Leave two open spaces side by side for a first move.";
@@ -40491,33 +40571,33 @@
   }
   function useLayoutEditorViewModel(onClose) {
     const layouts = useLayoutService();
-    const [source] = (0, import_react13.useState)(() => layouts.selectedLayout.value);
-    const [cells, setCells] = (0, import_react13.useState)(source.cells);
-    const analysis = (0, import_react13.useMemo)(() => analyzeLayout(cells), [cells]);
+    const [source] = (0, import_react15.useState)(() => layouts.selectedLayout.value);
+    const [cells, setCells] = (0, import_react15.useState)(source.cells);
+    const analysis = (0, import_react15.useMemo)(() => analyzeLayout(cells), [cells]);
     const editedId = source.definition.custom ? source.definition.id : void 0;
-    const [question, setQuestion] = (0, import_react13.useState)();
-    const toggleCell = (0, import_react13.useCallback)((target) => {
+    const [question, setQuestion] = (0, import_react15.useState)();
+    const toggleCell = (0, import_react15.useCallback)((target) => {
       setCells(
         (current) => current.map(
           (cell) => cell.q === target.q && cell.r === target.r ? { ...cell, blocked: !cell.blocked } : cell
         )
       );
     }, []);
-    const clear = (0, import_react13.useCallback)(() => setCells((current) => current.map((cell) => ({ ...cell, blocked: false }))), []);
-    const duplicate = (0, import_react13.useMemo)(() => layouts.findDuplicate(cells, editedId), [layouts, cells, editedId]);
-    const commit = (0, import_react13.useCallback)(() => {
+    const clear = (0, import_react15.useCallback)(() => setCells((current) => current.map((cell) => ({ ...cell, blocked: false }))), []);
+    const duplicate = (0, import_react15.useMemo)(() => layouts.findDuplicate(cells, editedId), [layouts, cells, editedId]);
+    const commit = (0, import_react15.useCallback)(() => {
       layouts.saveCustom(cells, editedId);
       onClose();
     }, [layouts, cells, editedId, onClose]);
-    const save = (0, import_react13.useCallback)(() => {
+    const save = (0, import_react15.useCallback)(() => {
       if (editedId && duplicate) {
         setQuestion("merge");
       } else {
         commit();
       }
     }, [editedId, duplicate, commit]);
-    const askRemove = (0, import_react13.useCallback)(() => setQuestion("delete"), []);
-    const confirm = (0, import_react13.useCallback)(() => {
+    const askRemove = (0, import_react15.useCallback)(() => setQuestion("delete"), []);
+    const confirm = (0, import_react15.useCallback)(() => {
       if (question === "merge") {
         commit();
       } else if (editedId) {
@@ -40525,7 +40605,7 @@
         onClose();
       }
     }, [question, commit, layouts, editedId, onClose]);
-    const back = (0, import_react13.useCallback)(() => setQuestion(void 0), []);
+    const back = (0, import_react15.useCallback)(() => setQuestion(void 0), []);
     return {
       title: editedId ? `Edit ${source.definition.name}` : "New layout",
       cells,
@@ -40545,11 +40625,11 @@
   }
 
   // js/ui/components/layout-editor/layoutEditor.tsx
-  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
   var CELL_SIZE2 = 60;
   var CELL_GAP2 = 6;
   var STONE_SIZE = 32;
-  var EditorCell = ({ blocked, isolated, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+  var EditorCell = ({ blocked, isolated, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
     Panel,
     {
       onClick,
@@ -40561,7 +40641,7 @@
       justifyContent: Justify.Center,
       alignItems: Align.Center,
       children: [
-        blocked && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        blocked && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
           Panel,
           {
             width: STONE_SIZE,
@@ -40571,7 +40651,7 @@
             backgroundColor: colorSwatch.DisabledButton
           }
         ),
-        isolated && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: "!" })
+        isolated && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: "!" })
       ]
     }
   );
@@ -40581,9 +40661,9 @@
     for (const cell of vm.cells) {
       rows.set(cell.r, [...rows.get(cell.r) ?? [], cell]);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: `${vm.title} - ${vm.playableCount} spaces` }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { gap: CELL_GAP2, children: cells.map((cell) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 28, color: colorSwatch.Text, text: `${vm.title} - ${vm.playableCount} spaces` }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Column, { gap: 0, alignItems: Align.Center, children: [...rows].map(([r2, cells]) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Row, { gap: CELL_GAP2, children: cells.map((cell) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
         EditorCell,
         {
           blocked: cell.blocked,
@@ -40592,12 +40672,12 @@
         },
         cell.q
       )) }, r2)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: vm.question?.text ?? vm.hint }),
-      vm.question ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { gap: 12, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Back", width: 120, onClick: vm.back }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: vm.question.confirm, width: 120, onClick: vm.confirm })
-      ] }, "question") : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Row, { gap: 12, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: vm.question?.text ?? vm.hint }),
+      vm.question ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Row, { gap: 12, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MenuButton, { label: "Back", width: 120, onClick: vm.back }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MenuButton, { label: vm.question.confirm, width: 120, onClick: vm.confirm })
+      ] }, "question") : /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Row, { gap: 12, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
           MenuButton,
           {
             label: "Save",
@@ -40606,9 +40686,9 @@
             onClick: () => vm.canSave && vm.save()
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Clear", width: 120, onClick: vm.clear }),
-        vm.canDelete && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Delete", width: 120, onClick: vm.askRemove }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MenuButton, { label: "Cancel", width: 120, onClick: onClose })
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MenuButton, { label: "Clear", width: 120, onClick: vm.clear }),
+        vm.canDelete && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MenuButton, { label: "Delete", width: 120, onClick: vm.askRemove }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MenuButton, { label: "Cancel", width: 120, onClick: onClose })
       ] }, "actions")
     ] });
   };
@@ -40618,19 +40698,7 @@
   __export(settingsPanel_exports, {
     SettingsPanel: () => SettingsPanel
   });
-
-  // js/ui/hooks/useSignalValue.ts
-  var import_react14 = __toESM(require_react(), 1);
-  function useSignalValue(signal) {
-    const [value, setValue] = (0, import_react14.useState)(signal.value);
-    (0, import_react14.useEffect)(() => {
-      return signal.subscribe(setValue);
-    }, [signal]);
-    return value;
-  }
-
-  // js/ui/components/main-menu/settingsPanel.tsx
-  var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
   var OPTIONS = [
     { key: "sound", label: "Sound effects" },
     { key: "music", label: "Music" },
@@ -40650,10 +40718,10 @@
     const settings = useSignalValue(service.settings);
     const { reducedMotion } = useSignalValue(service.choices);
     const saved = useSignalValue(service.saved);
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Column, { gap: 8, width: 420, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, alignItems: Align.Center, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: "Reduced motion" }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Column, { gap: 8, width: 420, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, alignItems: Align.Center, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: "Reduced motion" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           MenuButton,
           {
             label: reducedMotion === void 0 ? "System" : reducedMotion ? "On" : "Off",
@@ -40664,9 +40732,9 @@
           }
         )
       ] }),
-      OPTIONS.map(({ key, label }) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, alignItems: Align.Center, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: label }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      OPTIONS.map(({ key, label }) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { width: "100%", justifyContent: Justify.SpaceBetween, alignItems: Align.Center, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: label }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           MenuButton,
           {
             label: settings[key] ? "On" : "Off",
@@ -40677,7 +40745,7 @@
           }
         )
       ] }, key)),
-      !saved && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "Settings could not be saved on this device." })
+      !saved && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "Settings could not be saved on this device." })
     ] });
   };
 
@@ -40686,7 +40754,7 @@
   __export(useMenuViewModel_exports, {
     useMenuViewModel: () => useMenuViewModel
   });
-  var import_react15 = __toESM(require_react(), 1);
+  var import_react16 = __toESM(require_react(), 1);
   function useMenuViewModel() {
     const flow = useGameFlowService();
     const gameOver = useSignalValue(flow.gameState) === "game-over" /* GameOver */;
@@ -40696,7 +40764,7 @@
     const layout2 = useSignalValue(layouts.selectedLayout);
     const records = useRecordsService();
     const lastRun = useSignalValue(records.lastRun);
-    const personalBest = (0, import_react15.useMemo)(
+    const personalBest = (0, import_react16.useMemo)(
       () => records.getLeaderboard(layout2.definition.id)[0]?.score,
       [records, layout2, lastRun]
     );
@@ -40709,22 +40777,22 @@
       useSignalValue(useSettingsService().saved)
     ].every(Boolean);
     const daily = useSignalValue(useChallengeService().daily);
-    const dailyBest = (0, import_react15.useMemo)(
+    const dailyBest = (0, import_react16.useMemo)(
       () => records.getLeaderboard(daily.recordId)[0]?.score,
       [records, daily.recordId, lastRun]
     );
-    const [screen, setScreen] = (0, import_react15.useState)("home");
-    const showHome = (0, import_react15.useCallback)(() => setScreen("home"), []);
-    const openSettings = (0, import_react15.useCallback)(() => setScreen("settings"), []);
-    const openEditor = (0, import_react15.useCallback)(() => setScreen("editor"), []);
-    const replay = (0, import_react15.useCallback)(() => flow.startGame(), [flow]);
-    const playDaily = (0, import_react15.useCallback)(() => flow.playDaily(), [flow]);
-    const continueRun = (0, import_react15.useCallback)(() => flow.continueRun(), [flow]);
-    const play = (0, import_react15.useCallback)(() => flow.play(), [flow]);
-    const guide = (0, import_react15.useCallback)(() => flow.showGuide(), [flow]);
-    const menu = (0, import_react15.useCallback)(() => flow.returnToMenu(), [flow]);
-    const previousLayout = (0, import_react15.useCallback)(() => layouts.selectNext(-1), [layouts]);
-    const nextLayout = (0, import_react15.useCallback)(() => layouts.selectNext(1), [layouts]);
+    const [screen, setScreen] = (0, import_react16.useState)("home");
+    const showHome = (0, import_react16.useCallback)(() => setScreen("home"), []);
+    const openSettings = (0, import_react16.useCallback)(() => setScreen("settings"), []);
+    const openEditor = (0, import_react16.useCallback)(() => setScreen("editor"), []);
+    const replay = (0, import_react16.useCallback)(() => flow.startGame(), [flow]);
+    const playDaily = (0, import_react16.useCallback)(() => flow.playDaily(), [flow]);
+    const continueRun = (0, import_react16.useCallback)(() => flow.continueRun(), [flow]);
+    const play = (0, import_react16.useCallback)(() => flow.play(), [flow]);
+    const guide = (0, import_react16.useCallback)(() => flow.showGuide(), [flow]);
+    const menu = (0, import_react16.useCallback)(() => flow.returnToMenu(), [flow]);
+    const previousLayout = (0, import_react16.useCallback)(() => layouts.selectNext(-1), [layouts]);
+    const nextLayout = (0, import_react16.useCallback)(() => layouts.selectNext(1), [layouts]);
     return {
       gameOver,
       tileStatus,
@@ -40754,17 +40822,17 @@
   }
 
   // js/ui/components/main-menu/mainMenu.tsx
-  var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
   var LayoutPicker = ({ vm }) => {
     const { definition, playableCount } = vm.layout;
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Column, { gap: 8, alignItems: Align.Center, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { gap: 24, alignItems: Align.Center, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "<", width: 80, onClick: vm.previousLayout }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(LayoutThumbnail, { layout: vm.layout }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: ">", width: 80, onClick: vm.nextLayout })
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Column, { gap: 8, alignItems: Align.Center, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Row, { gap: 24, alignItems: Align.Center, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "<", width: 80, onClick: vm.previousLayout }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(LayoutThumbnail, { layout: vm.layout }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: ">", width: 80, onClick: vm.nextLayout })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 26, color: colorSwatch.Text, text: definition.name }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 26, color: colorSwatch.Text, text: definition.name }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         Text,
         {
           fontSize: 18,
@@ -40772,7 +40840,7 @@
           text: definition.difficulty === void 0 ? `Your layout - ${playableCount} spaces` : `Difficulty ${definition.difficulty} of 5 - ${playableCount} spaces`
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         Text,
         {
           fontSize: 18,
@@ -40782,10 +40850,10 @@
       )
     ] });
   };
-  var HomeButtons = ({ vm }) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-    vm.savedRun && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Continue", width: 412, onClick: vm.continueRun }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+  var HomeButtons = ({ vm }) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+    vm.savedRun && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Continue", width: 412, onClick: vm.continueRun }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         Text,
         {
           fontSize: 18,
@@ -40794,11 +40862,11 @@
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { gap: 12, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Play", width: 200, onClick: vm.play }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Play daily", width: 200, onClick: vm.playDaily })
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Row, { gap: 12, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Play", width: 200, onClick: vm.play }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Play daily", width: 200, onClick: vm.playDaily })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       Text,
       {
         fontSize: 18,
@@ -40806,9 +40874,9 @@
         text: `${vm.daily.name}${vm.dailyBest === void 0 ? "" : ` - Best: ${formatNumber(vm.dailyBest)}`}`
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { gap: 12, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "How to play", width: 150, height: 60, onClick: vm.guide }),
-      vm.canEdit && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Row, { gap: 12, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "How to play", width: 150, height: 60, onClick: vm.guide }),
+      vm.canEdit && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         MenuButton,
         {
           label: vm.layout.definition.custom ? "Edit layout" : "New layout",
@@ -40817,12 +40885,12 @@
           onClick: vm.openEditor
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Settings", width: 150, height: 60, onClick: vm.openSettings })
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Settings", width: 150, height: 60, onClick: vm.openSettings })
     ] }),
-    vm.savedRun && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "A new game replaces this one after its first move." }),
-    !vm.allSaved && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "Storage is unavailable. Changes last until you leave." })
+    vm.savedRun && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "A new game replaces this one after its first move." }),
+    !vm.allSaved && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 16, color: colorSwatch.Text, text: "Storage is unavailable. Changes last until you leave." })
   ] });
-  var Card = ({ children }) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+  var Card = ({ children }) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
     Panel,
     {
       backgroundColor: colorSwatch.Card,
@@ -40838,19 +40906,19 @@
   var MainMenu = () => {
     const vm = useMenuViewModel();
     if (vm.screen === "settings") {
-      return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Card, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: "Settings" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(SettingsPanel, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Done", onClick: vm.showHome })
+      return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Card, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: "Settings" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(SettingsPanel, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Done", onClick: vm.showHome })
       ] });
     }
     if (vm.screen === "editor") {
-      return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Card, { children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(LayoutEditor, { onClose: vm.showHome }) });
+      return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Card, { children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(LayoutEditor, { onClose: vm.showHome }) });
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Card, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: vm.gameOver ? "Game over" : "-=[ Element Weaver ]=-" }),
-      vm.gameOver ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Card, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { fontSize: 32, color: colorSwatch.Text, text: vm.gameOver ? "Game over" : "-=[ Element Weaver ]=-" }),
+      vm.gameOver ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
           Text,
           {
             fontSize: 24,
@@ -40858,12 +40926,12 @@
             text: `${vm.runName} - Score: ${formatNumber(vm.score)}`
           }
         ),
-        vm.lastRun && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Leaderboard, { run: vm.lastRun })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(LayoutPicker, { vm }),
-      vm.tileStatus === "ready" ? vm.gameOver ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { gap: 16, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Replay", onClick: vm.replay }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(HomeButtons, { vm }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+        vm.lastRun && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Leaderboard, { run: vm.lastRun })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(LayoutPicker, { vm }),
+      vm.tileStatus === "ready" ? vm.gameOver ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Row, { gap: 16, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Replay", onClick: vm.replay }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(HomeButtons, { vm }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         Text,
         {
           fontSize: 20,
@@ -40919,10 +40987,10 @@
   }
 
   // js/ui/components/hud/hud.tsx
-  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
   var Hud = () => {
     const vm = useHudViewModel();
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
       Column,
       {
         gap: 10,
@@ -40932,9 +41000,9 @@
         justifyContent: Justify.SpaceBetween,
         alignItems: Align.FlexStart,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Column, { gap: 10, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Column, { gap: 10, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { color: colorSwatch.Text, fontSize: 24, textAlign: "left", text: `Score: ${formatNumber(vm.score)}` }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
               Text,
               {
                 color: colorSwatch.Text,
@@ -40944,82 +41012,18 @@
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Column, { gap: 6, children: vm.turnLines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { color: colorSwatch.Text, fontSize: 18, textAlign: "left", text: line }, line)) })
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Column, { gap: 6, children: vm.turnLines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { color: colorSwatch.Text, fontSize: 18, textAlign: "left", text: line }, line)) })
         ]
       }
     );
   };
 
   // js/ui/utils/menu-theme-context.ts
-  var import_react16 = __toESM(require_react(), 1);
   var import_react17 = __toESM(require_react(), 1);
-  var MenuThemeContext = (0, import_react17.createContext)(
+  var import_react18 = __toESM(require_react(), 1);
+  var MenuThemeContext = (0, import_react18.createContext)(
     null
   );
-
-  // js/ui/components/guide/useGuideViewModel.ts
-  var import_react18 = __toESM(require_react(), 1);
-  var PLACE = {
-    mouse: "Place: click a space.",
-    touch: "Place: tap a space.",
-    controllers: "Place: point at a space and pull the trigger.",
-    hands: "Place: point at a space and pinch."
-  };
-  function getTurnText(mode, leftHanded) {
-    switch (mode) {
-      case "mouse":
-        return "Turn: scroll or press Space.";
-      case "touch":
-        return "Turn: tap the Next tray.";
-      case "controllers":
-        return `Turn: push the ${leftHanded ? "left" : "right"} stick sideways.`;
-      case "hands":
-        return "Turn: point at the Next tray and pinch.";
-    }
-  }
-  function useGuideViewModel() {
-    const flow = useGameFlowService();
-    const mode = useSignalValue(useInputModeService().inputMode);
-    const { leftHandedRotation } = useSignalValue(useSettingsService().settings);
-    const play = (0, import_react18.useCallback)(() => flow.startGame(), [flow]);
-    const menu = (0, import_react18.useCallback)(() => flow.returnToMenu(), [flow]);
-    return { place: PLACE[mode], turn: getTurnText(mode, leftHandedRotation), play, menu };
-  }
-
-  // js/ui/components/guide/guide.tsx
-  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
-  var Guide = () => {
-    const vm = useGuideViewModel();
-    const lines = [
-      "Connect 3 or more matching tiles to clear them.",
-      "The raised leaf would complete a group of 3.",
-      vm.place,
-      vm.turn
-    ];
-    return (
-      // The card stays low so the example on the board remains visible above it.
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Column, { width: "100%", height: "100%", padding: 150, justifyContent: Justify.FlexEnd, alignItems: Align.Center, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
-        Panel,
-        {
-          backgroundColor: colorSwatch.Card,
-          rounding: 24,
-          padding: 28,
-          gap: 12,
-          minWidth: 520,
-          justifyContent: Justify.Center,
-          alignItems: Align.Center,
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { fontSize: 30, color: colorSwatch.Text, text: "How to play" }),
-            lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { fontSize: 20, color: colorSwatch.Text, text: line }, line)),
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Row, { gap: 16, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(MenuButton, { label: "Play", onClick: vm.play }),
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(MenuButton, { label: "Menu", onClick: vm.menu })
-            ] })
-          ]
-        }
-      ) })
-    );
-  };
 
   // js/ui/components/pause/pauseMenu.tsx
   var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
@@ -41067,7 +41071,7 @@
       {
         width: comp.width,
         height: comp.height,
-        justifyContent: Justify.Center,
+        justifyContent: Justify.FlexEnd,
         alignItems: Align.Center,
         children: [
           (gameState === "menu" /* Menu */ || gameState === "game-over" /* GameOver */) && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(MainMenu, {}),
@@ -41078,23 +41082,30 @@
       }
     ) }) });
   };
+  var MENU_TILT = 55;
+  var MENU_SCALE = 0.8;
+  var MENU_HEIGHT = 0.02;
+  var MENU_DISTANCE = 0.1;
   var PAUSED_HEIGHT = 0.135;
   var MainMenuRootUI = class extends ReactUiBase {
     width = 1e3;
     height = 1e3;
     unsubscribeGameState = null;
     hiddenComponents = null;
-    restingHeight = 0;
+    flatPosition = new Float32Array(3);
+    flatRotation = new Float32Array(4);
+    flatScaling = new Float32Array(3);
     async start() {
       await super.start();
       if (this.isDestroyed) {
         return;
       }
       super.update();
-      this.restingHeight = this.object.getPositionLocal()[1];
+      this.object.getPositionLocal(this.flatPosition);
+      this.object.getRotationLocal(this.flatRotation);
+      this.object.getScalingLocal(this.flatScaling);
       this.unsubscribeGameState = gameFlowService.gameState.subscribe((state) => {
-        const [x2, , z] = this.object.getPositionLocal();
-        this.object.setPositionLocal([x2, state === "paused" /* Paused */ ? PAUSED_HEIGHT : this.restingHeight, z]);
+        this.applyPose(state);
         this.setUiVisible(state === "playing" /* Playing */ || this.isMenuVisible());
         this.setUiInteractive(this.isMenuVisible());
       });
@@ -41106,6 +41117,29 @@
     updateLayout() {
       super.updateLayout();
       this.setUiInteractive(this.isMenuVisible());
+    }
+    /** The score lies flat on the table during play. Every other screen tilts toward the player. */
+    applyPose(state) {
+      if (state === "playing" /* Playing */) {
+        this.object.setPositionLocal(this.flatPosition);
+        this.object.setRotationLocal(this.flatRotation);
+        this.object.setScalingLocal(this.flatScaling);
+      } else {
+        const tilt = MENU_TILT * Math.PI / 180;
+        const scaling = this.flatScaling.map((value) => value * MENU_SCALE);
+        const width = this.width * this.scaling[0] * scaling[0];
+        const height = this.height * this.scaling[1] * scaling[1];
+        const bottom = state === "paused" /* Paused */ ? PAUSED_HEIGHT : MENU_HEIGHT;
+        this.object.setPositionLocal([
+          -width / 2,
+          bottom + Math.sin(tilt) * height,
+          -MENU_DISTANCE - Math.cos(tilt) * height
+        ]);
+        this.object.resetRotation();
+        this.object.rotateAxisAngleDegObject([1, 0, 0], MENU_TILT - 90);
+        this.object.setScalingLocal(scaling);
+      }
+      this.needsUpdate = true;
     }
     isMenuVisible() {
       const state = gameFlowService.gameState.value;
@@ -41210,6 +41244,7 @@
   _registerEditor(tile_preview_exports);
   _registerEditor(tiles_exports);
   _registerEditor(GameServicesProvider_exports);
+  _registerEditor(guide_exports);
   _registerEditor(layoutThumbnail_exports);
   _registerEditor(leaderboard_exports);
   _registerEditor(mainMenu_exports);

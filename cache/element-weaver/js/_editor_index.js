@@ -38,6 +38,8 @@ import * as _C__dev_element_weaver_js_tiles_js from 'C:/dev/element-weaver/js/ti
 _registerEditor(_C__dev_element_weaver_js_tiles_js);
 import * as _C__dev_element_weaver_js_ui_GameServicesProvider_tsx from 'C:/dev/element-weaver/js/ui/GameServicesProvider.tsx';
 _registerEditor(_C__dev_element_weaver_js_ui_GameServicesProvider_tsx);
+import * as _C__dev_element_weaver_js_ui_components_guide_guide_tsx from 'C:/dev/element-weaver/js/ui/components/guide/guide.tsx';
+_registerEditor(_C__dev_element_weaver_js_ui_components_guide_guide_tsx);
 import * as _C__dev_element_weaver_js_ui_components_main_menu_layoutThumbnail_tsx from 'C:/dev/element-weaver/js/ui/components/main-menu/layoutThumbnail.tsx';
 _registerEditor(_C__dev_element_weaver_js_ui_components_main_menu_layoutThumbnail_tsx);
 import * as _C__dev_element_weaver_js_ui_components_main_menu_leaderboard_tsx from 'C:/dev/element-weaver/js/ui/components/main-menu/leaderboard.tsx';

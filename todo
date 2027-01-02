@@ -8,8 +8,8 @@ Element Weaver:
             ✓ Do not replace placeholders. @done(26-08-05 08:51)
             ~ These need to stay but eventually be invisible.
             ~ It does mean changing the logic around how tiles are placed since now they are explicitly replaced
-        ☐ Create parameter for scale of table and tiles.
-            ~ Grid and TilePreview now share the Board object's transform in ElementWeaver.wlp; scale that root.
+        ✔ Create parameter for scale of table and tiles. @done(26-12-22 07:11)
+            ~ Scale the Board object in ElementWeaver.wlp; the grid, previews, colliders and UI follow.
         ~ Ideally the tiles would start as a 1:1 scale and then be scaled accordingly to a parameter. Same for the table. Not sure how this would work with the position of the UI. Maybe it should all be 1:1 so the root can be scaled and the rest is relative to that or something.
         ✓ Add matching of tiles @done(26-08-05 08:51)
         ✓ implement removing of tiles @done(26-08-05 08:51)
@@ -26,14 +26,52 @@ Element Weaver:
         ✔ Pause automatically when the page, headset or VR session is interrupted. @done(26-12-22 23:30)
         ☐ Check the automatic pause on a headset: system menu, headset off and leaving VR.
 
+    Release 1.0 (details in docs/release-plan.md):
+        Fixes:
+            ~ VR is the focus. Desktop is mainly for testing and a bonus if it works.
+            ☐ Remove the WASD and arrow key movement: delete wasd-controls from Player in the editor.
+            ☐ Check the console of a hosted build, including the live-reload connection (ws-wle).
+        Page and loading:
+            ☐ Set the page name, description, icon and sharing image. @high
+            ☐ Make the VR button on the page clear and easy to hit from a headset browser. @high
+            ☐ Add a loading screen with progress, visible within 3 seconds. @high
+            ☐ Offer Retry when the tiles fail to load.
+            ☐ Measure a cold start on a headset over Wi-Fi.
+        Build:
+            ☐ Write a release script: empty folder, no .map or .gz files, ZIP with forward slashes. @high
+            ☐ Add a version number and a changelog.
+            ☐ Check that saves survive an update.
+        Legal:
+            ☐ Review the licenses of fonts, icons, libraries and the particle runtime, and show credits in the game. @high
+            ☐ Add a short privacy note: progress stays on the device.
+            ☐ Decide what to fill in for the AI disclosure on itch.io.
+        Headset checks (Quest 3):
+            ☐ Play a full run with controllers, with both hands and with hand tracking. @high
+            ☐ Check sound when entering VR without touching the page first, in the system menu and after leaving VR.
+            ☐ Check the symbols on the far row and both table heights.
+            ☐ Measure a long session.
+        Store material:
+            ☐ Make the cover and thumbnail, and at least five screenshots. @high
+            ☐ Record a trailer of 30 to 60 seconds in VR.
+            ☐ Write the short and long description, controls and tags.
+        Publish:
+            ☐ itch.io: upload a draft and test VR entry, sound and saved scores.
+            ☐ heyVR: create the organization and project, test the preview and submit for review.
+            ☐ VIVERSE: test the upload with the node_modules folder in the build. @high
+            ☐ VIVERSE: turn on xr-spatial-tracking, declare VR, and submit for review.
+                ~ Add desktop only if a quick check goes well; phones stay off.
+        Nice to have:
+            ☐ Add a short, skippable interactive tutorial.
+            ☐ Replace the sound switches with volume levels.
+            ☐ Show dominoes placed, largest group and best multiplier in the results.
+            ☐ Turn the preview smoothly and celebrate a new personal best.
+
     Scoring and Balancing:
         ✔ Make score values configurable and account for tiles removed, group size, multiple groups, and multiple types matched in one placement. @done(26-12-21 21:30)
         ✔ Show the per-move score breakdown from PlacementResult in the HUD. @done(26-12-22 02:00)
+        ✔ Compare the layouts with simulated players. @done(26-12-22 01:55)
+        ☐ Playtest with people who have not seen the game before.
         ☐ Playtest difficulty and tune board size, layouts, number of tile types, and domino type distribution without gravity, refill, board growth, or cascades.
-
-    AR:
-        ☐ Describe AR-mode in the GDD
-        ☐ Figure out a way to have objects be disabled when in AR mode
 
     Design:
         ☐ Replace the Quest 1 style VR controllers with a custom design that fits the garden, before release. @high
@@ -43,24 +81,45 @@ Element Weaver:
             ~ Maybe make them wooden and a bit thicker that normal dominos
         ✔ Create particle effects for when tiles are placed. @done(26-12-30 19:45)
         ✔ Create unique tile particles for each tile type for when removed. @done(26-12-30 19:45)
+        ✔ Light up all matched tiles together before they go. @done(26-12-31 12:26)
         ☐ Measure the particles during a large clear on a Quest 3.
         ☐ Redesign the placement highlights so they fit the garden style.
             ~ The meaning is clear (gold rim: fits, broken rim and cross: does not fit), but they don't look very good. Keep the meaning.
         ☐ Rethink tile types. Not all types are as strong as others.
         ✔ Places that are blocked from placing tiles will have a gray tile with a rock @done(26-12-22 01:35)
         ✓ When rotating the tiles they don't just rotate it's position, but the 2 tiles rotate together @done(26-08-05 08:51)
-        ☐ Design the board on which the tiles are placed.
+        ✔ Design the board on which the tiles are placed. @done(26-12-22 01:37)
+            ~ Done as one fixed garden worktable; layouts only block cells.
             ~ should this be generated like it is now? or go with a fixed board for now?
             ~ If in the feature there might be different design I can model more.
 
     UI:
-        ☐ Figure out a way to make the UI work for VR and for Desktop
+        ✔ Figure out a way to make the UI work for VR and for Desktop @done(27-01-02 11:00)
+            ~ One panel in the scene for both. Phones are still open, see After 1.0.
+        ☐ Replace the placeholder title and give the menus the garden style, with hover and press feedback. @high
         ☐ Figure out a way to slightly modify the Z in UI elements
+            ~ react-ui has a "z" style property that the game does not use yet; try that first.
         ☐ Figure out a way to animate the UI
-        ☐ Create multiple parts of the UI that are different objects
-            ~ Maybe these can share the same baseclass?
-            ☐ Title screen - Floating above the play area
-            ☐ Score On the table.
+        ✘ Create multiple parts of the UI that are different objects @cancelled(27-01-02 11:00)
+            ~ Not needed: one panel lies flat for the score and tilts up for every other screen.
+            ✔ Title screen - Floating above the play area @done(27-01-02 11:00)
+            ✔ Score On the table. @done(26-12-21 21:30)
         ✓ Show next domino @done(26-08-01 10:36)
         ✔ show current domino @done(26-08-08 11:20)
         ✔ Indicate domino is not placable @done(26-12-22 02:20)
+
+    After 1.0:
+        ☐ Add online scores with UPSDK, starting with the Daily on heyVR.
+            ~ One PlatformService next to RecordsService; local scores keep working without it.
+            ☐ Handle heyVR players who are not logged in; the provider throws and score reads never finish.
+            ☐ Add leaderboards and cloud saves to the UPSDK provider for VIVERSE; it only has login.
+            ☐ Remove the unused UPSDK cookie provider.
+        Desktop and phones (optional):
+            ☐ Stop the mouse wheel from scrolling the page around the game while turning a domino.
+            ☐ Hide the VR button when VR is not supported and keep it clear of the board.
+            ☐ Decide whether looking around with the mouse is worth keeping.
+            ☐ Make the menu larger in the desktop view.
+            ☐ Frame the board and menu for phones, in portrait and landscape.
+        AR:
+            ☐ Describe AR-mode in the GDD
+            ☐ Figure out a way to have objects be disabled when in AR mode

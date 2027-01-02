@@ -7,12 +7,12 @@ import {TilePrefabs} from './tile-prefabs.ts';
 
 const LIFTED = 0.6;
 
-/** Two resting leaves and a lifted leaf-berry domino that would complete the group. */
+/** Two resting leaves and a lifted leaf-berry domino that would complete the group, in front of the guide card. */
 const EXAMPLE = [
-    {kind: 'leaf', cell: new HexagonTile(0, 2, -2), height: 0},
-    {kind: 'leaf', cell: new HexagonTile(1, 1, -2), height: 0},
-    {kind: 'leaf', cell: new HexagonTile(2, 0, -2), height: LIFTED},
-    {kind: 'berry', cell: new HexagonTile(3, -1, -2), height: LIFTED},
+    {kind: 'leaf', cell: new HexagonTile(-2, 1, 1), height: 0},
+    {kind: 'leaf', cell: new HexagonTile(-1, 0, 1), height: 0},
+    {kind: 'leaf', cell: new HexagonTile(0, -1, 1), height: LIFTED},
+    {kind: 'berry', cell: new HexagonTile(1, -2, 1), height: LIFTED},
 ];
 
 /** Shows a matching example on the board while the guide is open. */

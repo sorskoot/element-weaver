@@ -255,7 +255,8 @@ Visible during gameplay:
 - Points earned by the last move, itemized in the near-left corner. Only the parts that earned points are listed.
 - Pause button, in the far-right corner.
 
-All screens share one world-space UI panel on the table. The HUD is display-only: the panel's raycast collider is off
+All screens share one world-space UI panel. During play it lies flat on the table for the score. For every other screen
+it tilts to 55° and stands on the table, facing the player. The HUD is display-only: the panel's raycast collider is off
 during play, so hover and placement input reaches the board beneath it. It is on for the menu, guide, pause card, layout
 editor and results. The next preview shows the queued domino in its starting orientation.
 

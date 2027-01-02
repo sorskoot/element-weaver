@@ -13,8 +13,8 @@ export const Guide = () => {
         vm.turn,
     ];
     return (
-        // The card stays low so the example on the board remains visible above it.
-        <Column width="100%" height="100%" padding={150} justifyContent={Justify.FlexEnd} alignItems={Align.Center}>
+        // The card stands behind the example on the board.
+        <Column width="100%" height="100%" justifyContent={Justify.FlexEnd} alignItems={Align.Center}>
             <Panel
                 backgroundColor={colorSwatch.Card}
                 rounding={24}

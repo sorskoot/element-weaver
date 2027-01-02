@@ -250,7 +250,7 @@ outline and shadow change. Touch and pinch must work without a preceding hover.
 | --- | --- | --- |
 | Pause | Small card with the score and a wide Resume button | Keep Restart and Quit apart from Resume. |
 | Settings | Labels on the left, toggles on the right, one Done button | Show On or Off in words and by position. |
-| How to play | Low card with the example domino visible above it | Show the current device's place and turn controls. |
+| How to play | Tilted card with the example domino visible in front of it | Show the current device's place and turn controls. |
 | Layout editor | Centered grid, count above, actions below | Mark stones with discs and isolated cells with `!`. |
 
 Pause must leave the board recognizable without letting tiles poke through the card. Explain that Restart and

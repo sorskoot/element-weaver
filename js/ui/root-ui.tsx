@@ -53,7 +53,8 @@ const App = (props: {comp: MainMenuRootUI}) => {
                 <Container
                     width={comp.width}
                     height={comp.height}
-                    justifyContent={Justify.Center}
+                    // The bottom edge of the panel rests on the table while tilted, so cards stand on it.
+                    justifyContent={Justify.FlexEnd}
                     alignItems={Align.Center}
                 >
                     {(gameState === GameState.Menu || gameState === GameState.GameOver) && <MainMenu />}
@@ -66,7 +67,14 @@ const App = (props: {comp: MainMenuRootUI}) => {
     );
 };
 
-/** The UI lies on the table, so the pause card is lifted above the tiles that stay on the board. */
+/** Degrees between the table and the menu cards. 0 lies flat, 90 stands upright. */
+const MENU_TILT = 55;
+/** Size of the menu cards relative to the flat panel. */
+const MENU_SCALE = 0.8;
+/** Where the bottom edge of the menu cards rests: height above the table and distance behind its center, in meters. */
+const MENU_HEIGHT = 0.02;
+const MENU_DISTANCE = 0.1;
+/** The pause card is lifted above the tiles that stay on the board. */
 const PAUSED_HEIGHT = 0.135;
 
 export class MainMenuRootUI extends ReactUiBase {
@@ -81,7 +89,9 @@ export class MainMenuRootUI extends ReactUiBase {
 
     private unsubscribeGameState: (() => void) | null = null;
     private hiddenComponents: Map<Component, boolean> | null = null;
-    private restingHeight = 0;
+    private flatPosition = new Float32Array(3);
+    private flatRotation = new Float32Array(4);
+    private flatScaling = new Float32Array(3);
 
     public override async start() {
         await super.start();
@@ -89,11 +99,12 @@ export class MainMenuRootUI extends ReactUiBase {
             return;
         }
         super.update();
-        this.restingHeight = this.object.getPositionLocal()[1];
+        this.object.getPositionLocal(this.flatPosition);
+        this.object.getRotationLocal(this.flatRotation);
+        this.object.getScalingLocal(this.flatScaling);
         this.unsubscribeGameState = gameFlowService.gameState.subscribe((state) => {
-            // Move before enabling the collider, so it is recreated at the new height.
-            const [x, , z] = this.object.getPositionLocal();
-            this.object.setPositionLocal([x, state === GameState.Paused ? PAUSED_HEIGHT : this.restingHeight, z]);
+            // Move before enabling the collider, so it is recreated in the new pose.
+            this.applyPose(state);
             this.setUiVisible(state === GameState.Playing || this.isMenuVisible());
             this.setUiInteractive(this.isMenuVisible());
         });
@@ -107,6 +118,32 @@ export class MainMenuRootUI extends ReactUiBase {
     public override updateLayout(): void {
         super.updateLayout();
         this.setUiInteractive(this.isMenuVisible());
+    }
+
+    /** The score lies flat on the table during play. Every other screen tilts toward the player. */
+    private applyPose(state: GameState): void {
+        if (state === GameState.Playing) {
+            this.object.setPositionLocal(this.flatPosition);
+            this.object.setRotationLocal(this.flatRotation);
+            this.object.setScalingLocal(this.flatScaling);
+        } else {
+            const tilt = (MENU_TILT * Math.PI) / 180;
+            const scaling = this.flatScaling.map((value) => value * MENU_SCALE);
+            const width = this.width * this.scaling[0] * scaling[0];
+            const height = this.height * this.scaling[1] * scaling[1];
+            const bottom = state === GameState.Paused ? PAUSED_HEIGHT : MENU_HEIGHT;
+            // The panel's origin is its top left corner.
+            this.object.setPositionLocal([
+                -width / 2,
+                bottom + Math.sin(tilt) * height,
+                -MENU_DISTANCE - Math.cos(tilt) * height,
+            ]);
+            this.object.resetRotation();
+            this.object.rotateAxisAngleDegObject([1, 0, 0], MENU_TILT - 90);
+            this.object.setScalingLocal(scaling);
+        }
+        // The collider size depends on the scaling.
+        this.needsUpdate = true;
     }
 
     private isMenuVisible(): boolean {
